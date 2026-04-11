@@ -20,6 +20,32 @@ services:
       timeout: 5s
       retries: 5
 
+  pgbouncer-transaction:
+    image: edoburu/pgbouncer:1.23.1-p2
+    container_name: pgbouncer-transaction
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "6432:6432"
+    volumes:
+      - ./pgbouncer/transaction/pgbouncer.ini:/etc/pgbouncer/pgbouncer.ini:ro
+      - ./pgbouncer/userlist.txt:/etc/pgbouncer/userlist.txt:ro
+
+  pgbouncer-session:
+    image: edoburu/pgbouncer:1.23.1-p2
+    container_name: pgbouncer-session
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "6433:6433"
+    volumes:
+      - ./pgbouncer/session/pgbouncer.ini:/etc/pgbouncer/pgbouncer.ini:ro
+      - ./pgbouncer/userlist.txt:/etc/pgbouncer/userlist.txt:ro
+
 volumes:
   postgres_data:
     driver: local

@@ -1,12 +1,280 @@
 {
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "create": "Create",
+    "back": "Back",
+    "next": "Next",
+    "loading": "Loading...",
+    "search": "Search",
+    "noResults": "No results found",
+    "confirm": "Confirm",
+    "close": "Close",
+    "yes": "Yes",
+    "no": "No",
+    "required": "Required",
+    "optional": "Optional",
+    "actions": "Actions",
+    "status": "Status",
+    "date": "Date",
+    "time": "Time",
+    "name": "Name",
+    "email": "Email",
+    "phone": "Phone",
+    "address": "Address",
+    "notes": "Notes",
+    "description": "Description",
+    "price": "Price",
+    "total": "Total",
+    "amount": "Amount"
+  },
+  "auth": {
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "signUp": "Sign up",
+    "phone": "Phone number",
+    "otp": "One-time password",
+    "password": "Password",
+    "newPassword": "New password",
+    "currentPassword": "Current password",
+    "forgotPassword": "Forgot password?",
+    "sendOtp": "Send code",
+    "verifyOtp": "Verify code",
+    "setPassword": "Set password",
+    "changePassword": "Change password"
+  },
+  "nav": {
+    "bookings": "Bookings",
+    "recurringBookings": "Recurring Bookings",
+    "services": "Services",
+    "clients": "Clients",
+    "team": "Team",
+    "money": "Money",
+    "invoicing": "Invoicing",
+    "settings": "Settings",
+    "notifications": "Notifications",
+    "subscription": "Subscription",
+    "helpSupport": "Help & Support",
+    "profile": "My Profile",
+    "resources": "My Resources",
+    "payments": "Payments",
+    "invoices": "Invoices",
+    "guests": "Guests",
+    "contactBusiness": "Contact Business",
+    "appSupport": "App Support",
+    "termsAndPolicies": "Terms and Policies",
+    "calendar": "Calendar",
+    "newBooking": "New Booking",
+    "businessDetails": "Business Details",
+    "verifyPaymentAccount": "Verify Payment Account"
+  },
+  "superAdmin": {
+    "dashboard": "Dashboard",
+    "companies": "Companies",
+    "users": "Users",
+    "subscriptions": "Subscriptions",
+    "instanceConfig": "Instance Config",
+    "system": "System",
+    "auditLog": "Audit Log",
+    "maintenance": "Data Maintenance"
+  },
+  "booking": {
+    "title": "Booking",
+    "newBooking": "New Booking",
+    "selectService": "Select a service",
+    "selectDates": "Select dates",
+    "selectResources": "Select resources",
+    "selectTime": "Select time",
+    "summary": "Booking Summary",
+    "confirm": "Confirm Booking",
+    "cancel": "Cancel Booking",
+    "reschedule": "Reschedule",
+    "cancelled": "Cancelled",
+    "completed": "Completed",
+    "scheduled": "Scheduled",
+    "inProgress": "In Progress"
+  },
+  "flowType": {
+    "drop_off_first": {
+      "label": "Drop-off First",
+      "startTime": "Drop-off Time",
+      "endTime": "Collection Time",
+      "statuses": {
+        "scheduled": "Scheduled",
+        "dropped_off": "Dropped Off",
+        "in_progress": "In Progress",
+        "ready_for_collection": "Ready for Collection",
+        "collected": "Collected",
+        "completed": "Completed",
+        "cancelled": "Cancelled"
+      }
+    },
+    "pickup_first": {
+      "label": "Pick-up First",
+      "startTime": "Pick-up Time",
+      "endTime": "Drop-off Time",
+      "statuses": {
+        "scheduled": "Scheduled",
+        "en_route_to_pickup": "En Route to Pick-up",
+        "picked_up": "Picked Up",
+        "in_progress": "In Progress",
+        "en_route_to_dropoff": "En Route to Drop-off",
+        "dropped_off": "Dropped Off",
+        "completed": "Completed",
+        "cancelled": "Cancelled"
+      }
+    },
+    "check_in_out": {
+      "label": "Check-in/Check-out",
+      "startTime": "Check-in Time",
+      "endTime": "Check-out Time",
+      "statuses": {
+        "scheduled": "Scheduled",
+        "checked_in": "Checked In",
+        "in_progress": "In Progress",
+        "checked_out": "Checked Out",
+        "completed": "Completed",
+        "cancelled": "Cancelled"
+      }
+    },
+    "bidirectional": {
+      "label": "Bidirectional",
+      "startTime": "Outbound Time",
+      "endTime": "Return Time",
+      "statuses": {
+        "scheduled": "Scheduled",
+        "outbound_completed": "Outbound Completed",
+        "active": "Active",
+        "return_due": "Return Due",
+        "returned": "Returned",
+        "overdue": "Overdue",
+        "completed": "Completed",
+        "cancelled": "Cancelled"
+      }
+    }
+  },
+  "service": {
+    "title": "Service",
+    "services": "Services",
+    "name": "Service Name",
+    "type": "Service Type",
+    "pricing": "Pricing",
+    "flowType": "Booking Flow Type",
+    "enabled": "Enabled",
+    "discounts": "Discounts",
+    "cancellationPolicy": "Cancellation Policy",
+    "exclusions": "Exclusions",
+    "customPrices": "Custom Prices",
+    "workdays": "Workdays"
+  },
+  "resource": {
+    "title": "Resource",
+    "resources": "Resources",
+    "name": "Name",
+    "records": "Records",
+    "photos": "Photos",
+    "addRecord": "Add Record",
+    "addPhoto": "Add Photo"
+  },
+  "client": {
+    "title": "Client",
+    "clients": "Clients",
+    "addClient": "Add Client",
+    "bulkAdd": "Bulk Add",
+    "search": "Search clients...",
+    "groups": "Groups",
+    "bookingDisabled": "Booking Disabled",
+    "defaultStaff": "Default Staff"
+  },
+  "staff": {
+    "title": "Staff",
+    "addStaff": "Add Staff",
+    "permissions": "Permissions",
+    "assignPermissions": "Assign Permissions"
+  },
+  "invoice": {
+    "title": "Invoice",
+    "invoices": "Invoices",
+    "createInvoice": "Create Invoice",
+    "dueDate": "Due Date",
+    "items": "Items",
+    "addItem": "Add Item",
+    "total": "Total",
+    "draft": "Draft",
+    "sent": "Sent",
+    "paid": "Paid",
+    "overdue": "Overdue"
+  },
+  "payout": {
+    "title": "Payout",
+    "payouts": "Payouts",
+    "pending": "Pending",
+    "completed": "Completed",
+    "balance": "Balance"
+  },
+  "chat": {
+    "title": "Chat",
+    "directMessages": "Direct Messages",
+    "groupChats": "Group Chats",
+    "support": "Support",
+    "typeMessage": "Type a message...",
+    "newGroup": "New Group",
+    "noMessages": "No messages yet"
+  },
+  "recurring": {
+    "title": "Recurring Booking",
+    "mandates": "Recurring Bookings",
+    "createMandate": "Create Recurring Booking",
+    "scheduleType": "Schedule Type",
+    "weekly": "Weekly",
+    "monthlyByDay": "Monthly by Day",
+    "monthlyByWeekday": "Monthly by Weekday",
+    "endOfMonth": "End of Month",
+    "skipDates": "Skip Dates",
+    "startDate": "Start Date",
+    "endDate": "End Date"
+  },
+  "settings": {
+    "company": "Company Settings",
+    "app": "App Settings",
+    "notifications": "Notification Settings",
+    "subscription": "Subscription"
+  },
+  "profile": {
+    "title": "My Profile",
+    "editProfile": "Edit Profile",
+    "changePhoto": "Change Photo",
+    "deleteAccount": "Delete Account",
+    "identityVerification": "Identity Verification"
+  },
+  "notification": {
+    "ready_for_collection": "Ready for collection",
+    "provider_on_the_way": "Provider is on the way",
+    "checkout_reminder": "Check-out reminder",
+    "return_due_tomorrow": "Return due tomorrow"
+  },
+  "theme": {
+    "light": "Light",
+    "dark": "Dark",
+    "toggle": "Toggle theme"
+  },
+  "error": {
+    "generic": "Something went wrong",
+    "notFound": "Page not found",
+    "unauthorized": "Please sign in to continue",
+    "forbidden": "You don't have permission to access this",
+    "validation": "Please check the form for errors"
+  },
   "index": {
     "welcome": {
-      "title": "Sample 1"
+      "title": "Welcome to Toimi"
     }
   },
   "sample": {
     "welcome": {
-      "title": "Sample 2"
+      "title": "Sample Page"
     }
   }
 }

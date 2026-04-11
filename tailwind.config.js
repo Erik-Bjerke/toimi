@@ -1,6 +1,13 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: [
+    "./app/components/**/*.{js,vue,ts}",
+    "./app/layouts/**/*.vue",
+    "./app/pages/**/*.vue",
+    "./app/plugins/**/*.{js,ts}",
+    "./app/composables/**/*.{js,ts}",
+    "./app/app.vue",
+    "./app/error.vue",
     "./components/**/*.{js,vue,ts}",
     "./layouts/**/*.vue",
     "./pages/**/*.vue",
@@ -84,5 +91,41 @@ export default {
   },
   plugins: [
     require('@tailwindcss/typography'),
+    require('daisyui'),
   ],
+  daisyui: {
+    themes: [
+      {
+        light: {
+          "primary": "#3b82f6",
+          "secondary": "#8b5cf6",
+          "accent": "#f59e0b",
+          "neutral": "#374151",
+          "base-100": "#ffffff",
+          "base-200": "#f9fafb",
+          "base-300": "#f3f4f6",
+          "info": "#3b82f6",
+          "success": "#22c55e",
+          "warning": "#f59e0b",
+          "error": "#ef4444",
+        },
+      },
+      {
+        dark: {
+          "primary": "#60a5fa",
+          "secondary": "#a78bfa",
+          "accent": "#fbbf24",
+          "neutral": "#1f2937",
+          "base-100": "#111827",
+          "base-200": "#1f2937",
+          "base-300": "#374151",
+          "info": "#60a5fa",
+          "success": "#4ade80",
+          "warning": "#fbbf24",
+          "error": "#f87171",
+        },
+      },
+    ],
+    darkTheme: "dark",
+  },
 }

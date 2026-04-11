@@ -1,0 +1,280 @@
+{
+  "common": {
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "create": "Crear",
+    "back": "Atrás",
+    "next": "Siguiente",
+    "loading": "Cargando...",
+    "search": "Buscar",
+    "noResults": "No se encontraron resultados",
+    "confirm": "Confirmar",
+    "close": "Cerrar",
+    "yes": "Sí",
+    "no": "No",
+    "required": "Obligatorio",
+    "optional": "Opcional",
+    "actions": "Acciones",
+    "status": "Estado",
+    "date": "Fecha",
+    "time": "Hora",
+    "name": "Nombre",
+    "email": "Correo electrónico",
+    "phone": "Teléfono",
+    "address": "Dirección",
+    "notes": "Notas",
+    "description": "Descripción",
+    "price": "Precio",
+    "total": "Total",
+    "amount": "Importe"
+  },
+  "auth": {
+    "signIn": "Iniciar sesión",
+    "signOut": "Cerrar sesión",
+    "signUp": "Registrarse",
+    "phone": "Número de teléfono",
+    "otp": "Contraseña de un solo uso",
+    "password": "Contraseña",
+    "newPassword": "Nueva contraseña",
+    "currentPassword": "Contraseña actual",
+    "forgotPassword": "¿Olvidaste tu contraseña?",
+    "sendOtp": "Enviar código",
+    "verifyOtp": "Verificar código",
+    "setPassword": "Establecer contraseña",
+    "changePassword": "Cambiar contraseña"
+  },
+  "nav": {
+    "bookings": "Reservas",
+    "recurringBookings": "Reservas Recurrentes",
+    "services": "Servicios",
+    "clients": "Clientes",
+    "team": "Equipo",
+    "money": "Dinero",
+    "invoicing": "Facturación",
+    "settings": "Configuración",
+    "notifications": "Notificaciones",
+    "subscription": "Suscripción",
+    "helpSupport": "Ayuda y Soporte",
+    "profile": "Mi Perfil",
+    "resources": "Mis Recursos",
+    "payments": "Pagos",
+    "invoices": "Facturas",
+    "guests": "Invitados",
+    "contactBusiness": "Contactar Empresa",
+    "appSupport": "Soporte de la App",
+    "termsAndPolicies": "Términos y Políticas",
+    "calendar": "Calendario",
+    "newBooking": "Nueva Reserva",
+    "businessDetails": "Datos de la Empresa",
+    "verifyPaymentAccount": "Verificar Cuenta de Pago"
+  },
+  "superAdmin": {
+    "dashboard": "Panel de Control",
+    "companies": "Empresas",
+    "users": "Usuarios",
+    "subscriptions": "Suscripciones",
+    "instanceConfig": "Configuración de Instancia",
+    "system": "Sistema",
+    "auditLog": "Registro de Auditoría",
+    "maintenance": "Mantenimiento de Datos"
+  },
+  "booking": {
+    "title": "Reserva",
+    "newBooking": "Nueva Reserva",
+    "selectService": "Seleccionar un servicio",
+    "selectDates": "Seleccionar fechas",
+    "selectResources": "Seleccionar recursos",
+    "selectTime": "Seleccionar hora",
+    "summary": "Resumen de la Reserva",
+    "confirm": "Confirmar Reserva",
+    "cancel": "Cancelar Reserva",
+    "reschedule": "Reprogramar",
+    "cancelled": "Cancelada",
+    "completed": "Completada",
+    "scheduled": "Programada",
+    "inProgress": "En Progreso"
+  },
+  "flowType": {
+    "drop_off_first": {
+      "label": "Entrega Primero",
+      "startTime": "Hora de Entrega",
+      "endTime": "Hora de Recogida",
+      "statuses": {
+        "scheduled": "Programada",
+        "dropped_off": "Entregado",
+        "in_progress": "En Progreso",
+        "ready_for_collection": "Listo para Recoger",
+        "collected": "Recogido",
+        "completed": "Completada",
+        "cancelled": "Cancelada"
+      }
+    },
+    "pickup_first": {
+      "label": "Recogida Primero",
+      "startTime": "Hora de Recogida",
+      "endTime": "Hora de Entrega",
+      "statuses": {
+        "scheduled": "Programada",
+        "en_route_to_pickup": "En Camino a Recogida",
+        "picked_up": "Recogido",
+        "in_progress": "En Progreso",
+        "en_route_to_dropoff": "En Camino a Entrega",
+        "dropped_off": "Entregado",
+        "completed": "Completada",
+        "cancelled": "Cancelada"
+      }
+    },
+    "check_in_out": {
+      "label": "Entrada/Salida",
+      "startTime": "Hora de Entrada",
+      "endTime": "Hora de Salida",
+      "statuses": {
+        "scheduled": "Programada",
+        "checked_in": "Registrado",
+        "in_progress": "En Progreso",
+        "checked_out": "Salida Realizada",
+        "completed": "Completada",
+        "cancelled": "Cancelada"
+      }
+    },
+    "bidirectional": {
+      "label": "Bidireccional",
+      "startTime": "Hora de Ida",
+      "endTime": "Hora de Vuelta",
+      "statuses": {
+        "scheduled": "Programada",
+        "outbound_completed": "Ida Completada",
+        "active": "Activa",
+        "return_due": "Vuelta Pendiente",
+        "returned": "Devuelto",
+        "overdue": "Vencida",
+        "completed": "Completada",
+        "cancelled": "Cancelada"
+      }
+    }
+  },
+  "service": {
+    "title": "Servicio",
+    "services": "Servicios",
+    "name": "Nombre del Servicio",
+    "type": "Tipo de Servicio",
+    "pricing": "Precios",
+    "flowType": "Tipo de Flujo de Reserva",
+    "enabled": "Habilitado",
+    "discounts": "Descuentos",
+    "cancellationPolicy": "Política de Cancelación",
+    "exclusions": "Exclusiones",
+    "customPrices": "Precios Personalizados",
+    "workdays": "Días Laborables"
+  },
+  "resource": {
+    "title": "Recurso",
+    "resources": "Recursos",
+    "name": "Nombre",
+    "records": "Registros",
+    "photos": "Fotos",
+    "addRecord": "Añadir Registro",
+    "addPhoto": "Añadir Foto"
+  },
+  "client": {
+    "title": "Cliente",
+    "clients": "Clientes",
+    "addClient": "Añadir Cliente",
+    "bulkAdd": "Añadir en Masa",
+    "search": "Buscar clientes...",
+    "groups": "Grupos",
+    "bookingDisabled": "Reservas Deshabilitadas",
+    "defaultStaff": "Personal Predeterminado"
+  },
+  "staff": {
+    "title": "Personal",
+    "addStaff": "Añadir Personal",
+    "permissions": "Permisos",
+    "assignPermissions": "Asignar Permisos"
+  },
+  "invoice": {
+    "title": "Factura",
+    "invoices": "Facturas",
+    "createInvoice": "Crear Factura",
+    "dueDate": "Fecha de Vencimiento",
+    "items": "Artículos",
+    "addItem": "Añadir Artículo",
+    "total": "Total",
+    "draft": "Borrador",
+    "sent": "Enviada",
+    "paid": "Pagada",
+    "overdue": "Vencida"
+  },
+  "payout": {
+    "title": "Pago",
+    "payouts": "Pagos",
+    "pending": "Pendiente",
+    "completed": "Completado",
+    "balance": "Saldo"
+  },
+  "chat": {
+    "title": "Chat",
+    "directMessages": "Mensajes Directos",
+    "groupChats": "Chats de Grupo",
+    "support": "Soporte",
+    "typeMessage": "Escribe un mensaje...",
+    "newGroup": "Nuevo Grupo",
+    "noMessages": "Aún no hay mensajes"
+  },
+  "recurring": {
+    "title": "Reserva Recurrente",
+    "mandates": "Reservas Recurrentes",
+    "createMandate": "Crear Reserva Recurrente",
+    "scheduleType": "Tipo de Programación",
+    "weekly": "Semanal",
+    "monthlyByDay": "Mensual por Día",
+    "monthlyByWeekday": "Mensual por Día de la Semana",
+    "endOfMonth": "Fin de Mes",
+    "skipDates": "Omitir Fechas",
+    "startDate": "Fecha de Inicio",
+    "endDate": "Fecha de Fin"
+  },
+  "settings": {
+    "company": "Configuración de la Empresa",
+    "app": "Configuración de la App",
+    "notifications": "Configuración de Notificaciones",
+    "subscription": "Suscripción"
+  },
+  "profile": {
+    "title": "Mi Perfil",
+    "editProfile": "Editar Perfil",
+    "changePhoto": "Cambiar Foto",
+    "deleteAccount": "Eliminar Cuenta",
+    "identityVerification": "Verificación de Identidad"
+  },
+  "notification": {
+    "ready_for_collection": "Listo para recoger",
+    "provider_on_the_way": "El proveedor está en camino",
+    "checkout_reminder": "Recordatorio de salida",
+    "return_due_tomorrow": "Devolución pendiente mañana"
+  },
+  "theme": {
+    "light": "Claro",
+    "dark": "Oscuro",
+    "toggle": "Cambiar tema"
+  },
+  "error": {
+    "generic": "Algo salió mal",
+    "notFound": "Página no encontrada",
+    "unauthorized": "Inicia sesión para continuar",
+    "forbidden": "No tienes permiso para acceder a esto",
+    "validation": "Por favor revisa el formulario en busca de errores"
+  },
+  "index": {
+    "welcome": {
+      "title": "Bienvenido a Toimi"
+    }
+  },
+  "sample": {
+    "welcome": {
+      "title": "Página de Ejemplo"
+    }
+  }
+}
