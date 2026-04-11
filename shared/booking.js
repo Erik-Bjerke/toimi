@@ -1,4 +1,13 @@
 /**
+ * @typedef {Object} AddressPayload
+ * @property {string} [line1]
+ * @property {string} [line2]
+ * @property {string} [city]
+ * @property {string} [postcode]
+ * @property {string} [country]
+ */
+
+/**
  * @typedef {Object} CreateBookingPayload
  * @property {string} serviceId
  * @property {number[]} dates
@@ -7,6 +16,8 @@
  * @property {string} [endTime]
  * @property {string} [comment]
  * @property {string} [paymentMethod]
+ * @property {AddressPayload} [pickupAddress]
+ * @property {AddressPayload} [dropoffAddress]
  */
 
 /**

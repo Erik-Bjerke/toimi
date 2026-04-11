@@ -153,6 +153,8 @@ CREATE TABLE app.clients_groups (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   company_id UUID NOT NULL REFERENCES app.companies(id),
   name TEXT NOT NULL,
+  color TEXT DEFAULT '#8bc34a',
+  deleted BOOLEAN DEFAULT FALSE,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -162,6 +164,8 @@ CREATE TABLE app.bookings_groups (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   company_id UUID NOT NULL REFERENCES app.companies(id),
   name TEXT NOT NULL,
+  assigned_staff UUID REFERENCES auth.users(id),
+  notes TEXT,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
