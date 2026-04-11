@@ -15,11 +15,13 @@
     "migrate": "node server/db/migrate.js"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1029.0",
+    "@aws-sdk/s3-request-presigner": "^3.1029.0",
     "@nuxt/fonts": "^0.14.0",
     "@nuxt/icon": "^2.2.1",
     "@nuxt/image": "^1.9.0",
-    "@nuxtjs/tailwindcss": "^6.14.0",
     "@nuxtjs/i18n": "^10.2.4",
+    "@nuxtjs/tailwindcss": "^6.14.0",
     "@tailwindcss/typography": "^0.5.19",
     "@vite-pwa/nuxt": "^0.10.6",
     "@vueuse/nuxt": "^13.5.0",
