@@ -5,7 +5,7 @@
         <!-- Hero Section -->
         <div class="mb-12 animate-fade-in">
           <h1 class="text-5xl md:text-7xl font-bold text-gray-900 dark:text-white mb-6">
-            {{ $t('welcome.title') }}
+            {{ $t('sample.welcome.title') }}
           </h1>
         </div>
       </div>

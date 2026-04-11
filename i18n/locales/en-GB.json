@@ -1,0 +1,12 @@
+{
+  "index": {
+    "welcome": {
+      "title": "Sample 1"
+    }
+  },
+  "sample": {
+    "welcome": {
+      "title": "Sample 2"
+    }
+  }
+}

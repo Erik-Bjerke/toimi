@@ -6,28 +6,31 @@ export default defineNuxtConfig({
   modules: [
     '@nuxt/icon',
     '@nuxt/fonts',
-    'nuxt-i18n-micro',
+    '@nuxtjs/i18n',
     '@nuxtjs/tailwindcss'
   ],
   i18n: {
-    translationDir: 'locales',
     defaultLocale: 'en-GB',
-    meta: false,
     strategy: 'no_prefix',
-    autoDetectLanguage: true,
-    redirects: false,
+    detectBrowserLanguage: {
+      useCookie: true,
+      cookieKey: 'i18n_redirected',
+      redirectOn: 'root'
+    },
     locales: [
       {
         code: 'en-GB',
-        iso: 'en-GB',
+        language: 'en-GB',
         name: 'English (UK)',
-        dir: 'ltr'
+        dir: 'ltr',
+        file: 'en-GB.json'
       },
       // {
       //   code: 'es-ES',
-      //   iso: 'es-ES',
+      //   language: 'es-ES',
       //   name: 'Español (España)',
-      //  dir: 'ltr'
+      //   dir: 'ltr',
+      //   file: 'es-ES.json'
       // },
     ]
   },
