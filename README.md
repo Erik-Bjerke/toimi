@@ -178,7 +178,8 @@ toimi/
 │   └── userlist.txt
 ├── public/                     # Static files (favicon, manifest, robots.txt)
 │
-├── docker-compose.yml          # PostgreSQL + 2x PgBouncer
+├── docker-compose.yml          # Production: app + PostgreSQL + PgBouncer + MinIO
+├── docker-compose.dev.yml      # Dev overrides: disables app container, adds Mailpit
 ├── Dockerfile                  # Multi-stage production build
 ├── nuxt.config.ts              # Nuxt configuration
 ├── vitest.config.js            # Test configuration
@@ -199,61 +200,104 @@ toimi/
 
 ## Prerequisites
 
-- **Node.js 22.20.0** — managed via [mise](https://mise.jdx.dev/) (`mise.toml` included) or nvm
-- **Docker** and **Docker Compose** — for PostgreSQL and PgBouncer
-- **npm** — package manager
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Docker Engine + Compose plugin)
+- [Node.js 22.20.0](https://nodejs.org/) — managed via [mise](https://mise.jdx.dev/) (`mise.toml` included) or nvm
+- npm (ships with Node.js)
 
 ---
 
 ## Getting Started
 
-1. **Clone and install:**
-
 ```bash
 cd toimi
-npm install
-```
-
-2. **Start the database stack:**
-
-```bash
-docker compose up -d
-```
-
-This starts:
-- PostgreSQL 18 on port `5432`
-- PgBouncer (transaction mode) on port `6432`
-- PgBouncer (session mode) on port `6433`
-
-3. **Configure environment:**
-
-```bash
-cp .env.example .env
-```
-
-Edit `.env` with your values. The defaults work with the Docker Compose setup out of the box.
-
-4. **Run migrations:**
-
-```bash
-npm run migrate
-```
-
-This connects directly to PostgreSQL (port 5432, bypassing PgBouncer) and applies all pending `.sql` files from `server/db/migrations/` in order.
-
-5. **Start the dev server:**
-
-```bash
+npm run setup
 npm run dev
 ```
 
-The app is available at `http://localhost:3000`.
+That's it. The app is at `http://localhost:3000`.
+
+`npm run setup` copies `.env.dev` → `.env` (won't overwrite if `.env` already exists), starts Docker Compose, installs dependencies, and runs migrations — all in one command.
+
+### Environment files
+
+| File | Purpose | Committed |
+|---|---|---|
+| `.env.dev` | Ready-to-use dev defaults. Rename/copy to `.env` to get started. | Yes |
+| `.env.example` | Full variable reference with documentation for all environments. | Yes |
+| `.env` | Your local config (created by `npm run setup` or manually). | No (gitignored) |
+
+### What's running
+
+Infrastructure is split into two Compose files:
+
+| File | Purpose |
+|---|---|
+| `docker-compose.yml` | Production baseline — app, PostgreSQL, PgBouncer, MinIO |
+| `docker-compose.dev.yml` | Dev overrides — disables the app container (you run `npm run dev` instead), adds Mailpit |
+
+All `npm run infra:*` scripts automatically use both files. In production, use `docker compose up -d` (base file only).
+
+| Service | Port | Dev | Prod | Purpose |
+|---|---|---|---|---|
+| Toimi app | `3000` | — | ✓ | Nuxt production build (in dev, run `npm run dev` instead) |
+| PostgreSQL 18 | `5432` | ✓ | ✓ | Primary database |
+| PgBouncer (transaction) | `6432` | ✓ | ✓ | Connection pool — most queries |
+| PgBouncer (session) | `6433` | ✓ | ✓ | Connection pool — LISTEN/NOTIFY, advisory locks, RLS |
+| MinIO (S3 API) | `9000` | ✓ | ✓ | S3-compatible file storage |
+| MinIO Console | [`localhost:9001`](http://localhost:9001) | ✓ | ✓ | MinIO web UI (`minioadmin` / `minioadmin`) |
+| Mailpit | [`localhost:8025`](http://localhost:8025) | ✓ | — | Email inbox — catches all outgoing mail |
+| Mailpit SMTP | `1025` | ✓ | — | SMTP server (set `SMTP_HOST`/`SMTP_PORT` in `.env`) |
+
+### Default credentials
+
+All pre-configured in `.env.dev`. No manual setup needed.
+
+| Service | User | Password |
+|---|---|---|
+| PostgreSQL | `user` | `password` |
+| MinIO | `minioadmin` | `minioadmin` |
+
+### npm scripts
+
+| Script | Description |
+|---|---|
+| `npm run setup` | One-time setup: copies `.env.dev` → `.env`, starts infra, installs deps, runs migrations |
+| `npm run dev` | Start the Nuxt dev server |
+| `npm run migrate` | Run pending database migrations |
+| `npm run db:up` | Start only the database stack (PostgreSQL + PgBouncer) |
+| `npm run db:reset` | Wipe database volumes and re-migrate from scratch |
+| `npm run infra:up` | Start all infrastructure containers |
+| `npm run infra:down` | Stop and remove containers (keeps data volumes) |
+| `npm run infra:reset` | Wipe everything and start fresh (volumes + migrations) |
+| `npm run infra:logs` | Tail logs from all containers |
+| `npm run infra:status` | Show container status |
+| `npm test` | Run tests (single run) |
+| `npm run test:watch` | Run tests in watch mode |
+| `npm run test:coverage` | Run tests with coverage |
+
+### Troubleshooting
+
+**Port conflicts** — if a port is already in use, create a `docker-compose.override.yml`:
+
+```yaml
+services:
+  postgres:
+    ports:
+      - "5433:5432"
+```
+
+**Migrations fail** — make sure PostgreSQL is healthy first: `npm run infra:status`
+
+**MinIO bucket missing** — the `minio-setup` container creates it on first run. If it failed: `docker compose run --rm minio-setup`
 
 ---
 
 ## Environment Variables
 
-See `.env.example` for the full template with comments. Copy it to `.env` and fill in your values — the defaults work with Docker Compose for local dev.
+Two env templates are provided:
+
+- **`.env.dev`** — pre-filled with dev defaults, ready to rename to `.env` and go (committed to git)
+- **`.env.example`** — full reference with documentation for all variables including production (committed to git)
 
 ### Core
 
@@ -325,6 +369,15 @@ Generate a VAPID key pair with `npx web-push generate-vapid-keys`.
 | Variable | Description | Default |
 |---|---|---|
 | `SEND_OTP_IN_RESPONSE` | When `true`, OTP codes are returned in API responses. **Never enable in production.** | _(unset)_ |
+
+### SMTP (external service)
+
+| Variable | Description |
+|---|---|
+| `SMTP_HOST` | SMTP server host. For local dev, use Mailpit (`localhost:1025`, included in `docker-compose.dev.yml`). |
+| `SMTP_PORT` | SMTP server port. |
+| `SMTP_FROM` | Sender address for outgoing emails. |
+| `SMTP_SECURE` | Set to `true` for TLS connections (production). |
 
 ---
 

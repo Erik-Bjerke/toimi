@@ -1,0 +1,22 @@
+# Development overrides
+# Usage: docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+#
+# Or use the shorthand: npm run infra:up
+
+services:
+  # Disable the production app container in dev (run `npm run dev` instead)
+  app:
+    profiles: [production]
+
+  # ─── Mailpit — catches all outgoing emails ─────────────────────────────────
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: toimi-mailpit
+    restart: unless-stopped
+    ports:
+      - "8025:8025"   # Web UI
+      - "1025:1025"   # SMTP
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: 1
+      MP_SMTP_AUTH_ALLOW_INSECURE: 1
