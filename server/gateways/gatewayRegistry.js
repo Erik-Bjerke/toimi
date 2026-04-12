@@ -7,7 +7,7 @@
  *
  * Gateway credentials are stored in the database (app.gateway_configs),
  * managed via the Super Admin dashboard, and loaded at startup via the
- * config store. No payment-related env vars except GATEWAY_ENCRYPTION_KEY.
+ * config store. No payment-related env vars.
  */
 
 import { loadConfigs, getDefaultGatewayName, isGatewayEnabled } from './configStore.js'
@@ -101,6 +101,7 @@ export function getGatewayByName(name) {
  * @returns {Array<{ name: string, configSchema: import('./paymentGateway.js').GatewayConfigSchema, enabled: boolean, isDefault: boolean }>}
  */
 export function listGateways() {
+  const defaultName = getDefaultGatewayName()
   const result = []
   for (const [name, impl] of gateways) {
     result.push({
@@ -108,6 +109,7 @@ export function listGateways() {
       configSchema: impl.configSchema || { fields: [], groups: [] },
       onboardingSchema: impl.onboardingSchema || { fields: [], groups: [], documentPurposes: [], supportsPersons: false, personRoles: [] },
       enabled: isGatewayEnabled(name),
+      isDefault: name === defaultName,
     })
   }
   return result

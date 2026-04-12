@@ -10,6 +10,7 @@
     "loading": "Loading...",
     "search": "Search",
     "noResults": "No results found",
+    "select": "Select...",
     "confirm": "Confirm",
     "close": "Close",
     "yes": "Yes",
@@ -485,6 +486,57 @@
   "sample": {
     "welcome": {
       "title": "Sample Page"
+    }
+  },
+  "gateway": {
+    "title": "Payment Gateways",
+    "description": "Configure payment provider credentials, enable or disable gateways, and set the default provider.",
+    "noGateways": "No payment gateways are registered.",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "default": "Default",
+    "testMode": "Test",
+    "liveMode": "Live",
+    "activeMode": "Active mode",
+    "webhookUrl": "Webhook URL",
+    "connectWebhookUrl": "Connect Webhook URL",
+    "group": {
+      "test": "Test Credentials",
+      "live": "Live Credentials",
+      "credentials": "API Credentials",
+      "webhooks": "Webhook Secrets",
+      "connect": "Connect / OAuth",
+      "general": "General"
+    },
+    "stripe": {
+      "secretKey": "Secret Key",
+      "webhookSecret": "Webhook Secret",
+      "connectWebhookSecret": "Connect Webhook Secret",
+      "help": {
+        "secretKey": "Get this from dashboard.stripe.com/apikeys",
+        "webhookSecret": "Stripe Dashboard → Webhooks → Signing secret",
+        "connectWebhookSecret": "Separate signing secret for Connect account events"
+      },
+      "validation": {
+        "secretKey": "Must start with sk_test_ or sk_live_",
+        "testSecretKey": "Test key must start with sk_test_",
+        "liveSecretKey": "Live key must start with sk_live_"
+      }
+    },
+    "mollie": {
+      "apiKey": "API Key",
+      "clientId": "Client ID",
+      "appUrl": "Application URL",
+      "help": {
+        "apiKey": "Get this from my.mollie.com/dashboard/developers/api-keys",
+        "clientId": "OAuth app client ID for Connect onboarding",
+        "appUrl": "Public URL used for webhook and redirect URLs"
+      },
+      "validation": {
+        "apiKey": "Must start with test_ or live_",
+        "testApiKey": "Test key must start with test_",
+        "liveApiKey": "Live key must start with live_"
+      }
     }
   }
 }

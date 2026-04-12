@@ -162,6 +162,27 @@ export function useSuperAdmin() {
     return await $fetch('/api/super-admin/audit', { params: filters })
   }
 
+  /**
+   * Fetch all registered payment gateways with config schemas and current values.
+   * @returns {Promise<{ gateways: Object[] }>}
+   */
+  async function fetchGateways() {
+    return await $fetch('/api/super-admin/gateways')
+  }
+
+  /**
+   * Update a payment gateway's configuration.
+   * @param {string} name - Gateway name (e.g., 'stripe', 'mollie')
+   * @param {{ config?: Object, enabled?: boolean, isDefault?: boolean }} data
+   * @returns {Promise<Object>}
+   */
+  async function updateGatewayConfig(name, data) {
+    return await $fetch(`/api/super-admin/gateways/${name}`, {
+      method: 'PUT',
+      body: data,
+    })
+  }
+
   return {
     stats,
     loading,
@@ -178,5 +199,7 @@ export function useSuperAdmin() {
     updateConfig,
     runMaintenance,
     fetchAuditLog,
+    fetchGateways,
+    updateGatewayConfig,
   }
 }

@@ -1,107 +1,52 @@
 /**
  * Gateway config store — reads and writes gateway configurations from the database.
  *
- * Secret fields (type: 'secret' in the configSchema) are encrypted before
- * storage and decrypted on read using pgcrypto's symmetric encryption.
- * The encryption key is the only gateway-related env var: GATEWAY_ENCRYPTION_KEY.
- *
- * Config values are cached in memory after first load. Call `invalidateCache()`
- * or `loadConfigs()` to refresh after a Super Admin saves new settings.
+ * Each gateway stores separate test and live credentials. The `mode` field
+ * controls which set is active. The store resolves the active config
+ * transparently — callers always get the credentials for the current mode.
  */
 
 import { sql } from '../db/index.js'
 
-/** @type {Map<string, Object>} gateway name → decrypted config */
+/** @type {Map<string, { test: Object, live: Object }>} gateway name → configs by mode */
 const configCache = new Map()
 
-/** @type {Map<string, { enabled: boolean, isDefault: boolean }>} */
+/** @type {Map<string, { enabled: boolean, isDefault: boolean, mode: string }>} */
 const statusCache = new Map()
 
 let loaded = false
 
 /**
- * Get the encryption key for secret fields.
- * This is the ONLY payment-related env var — everything else is in the DB.
- * @returns {string}
- */
-function getEncryptionKey() {
-  const key = process.env.GATEWAY_ENCRYPTION_KEY
-  if (!key) {
-    throw new Error(
-      'GATEWAY_ENCRYPTION_KEY environment variable is not set. ' +
-      'This is required to encrypt/decrypt payment gateway credentials.',
-    )
-  }
-  return key
-}
-
-/**
- * Encrypt a secret value using pgcrypto symmetric encryption.
- * @param {string} value
- * @returns {Promise<string>} hex-encoded encrypted value
- */
-async function encryptValue(value) {
-  const key = getEncryptionKey()
-  const [row] = await sql`
-    SELECT encode(pgp_sym_encrypt(${value}, ${key}), 'hex') AS encrypted
-  `
-  return row.encrypted
-}
-
-/**
- * Decrypt a secret value.
- * @param {string} encrypted - hex-encoded encrypted value
- * @returns {Promise<string>}
- */
-async function decryptValue(encrypted) {
-  const key = getEncryptionKey()
-  const [row] = await sql`
-    SELECT pgp_sym_decrypt(decode(${encrypted}, 'hex'), ${key}) AS decrypted
-  `
-  return row.decrypted
-}
-
-/**
  * Load all gateway configs from the database into the cache.
- * Decrypts secret fields based on the gateway's configSchema.
- * @param {Map<string, import('./paymentGateway.js').default>} gateways - registered gateway modules
+ * @param {Map<string, import('./paymentGateway.js').default>} gateways
  * @returns {Promise<void>}
  */
 export async function loadConfigs(gateways) {
-  const rows = await sql`
-    SELECT gateway_name, enabled, is_default, config
-    FROM app.gateway_configs
-  `
+  let rows = []
+  try {
+    rows = await sql`
+      SELECT gateway_name, enabled, is_default, mode,
+             test_config, live_config, config
+      FROM app.gateway_configs
+    `
+  } catch (err) {
+    console.warn('[gateway:config] Could not load configs:', err.message)
+    loaded = true
+    return
+  }
 
   configCache.clear()
   statusCache.clear()
 
   for (const row of rows) {
-    const gateway = gateways.get(row.gateway_name)
-    const config = row.config || {}
-
-    // Decrypt secret fields
-    if (gateway?.configSchema?.fields) {
-      const secretKeys = gateway.configSchema.fields
-        .filter((f) => f.type === 'secret')
-        .map((f) => f.key)
-
-      for (const key of secretKeys) {
-        if (config[key] && typeof config[key] === 'string' && config[key].length > 0) {
-          try {
-            config[key] = await decryptValue(config[key])
-          } catch {
-            console.warn(`[gateway:config] Failed to decrypt ${row.gateway_name}.${key}`)
-            config[key] = ''
-          }
-        }
-      }
-    }
-
-    configCache.set(row.gateway_name, config)
+    configCache.set(row.gateway_name, {
+      test: row.test_config || row.config || {},
+      live: row.live_config || {},
+    })
     statusCache.set(row.gateway_name, {
       enabled: row.enabled,
       isDefault: row.is_default,
+      mode: row.mode || 'test',
     })
   }
 
@@ -109,26 +54,46 @@ export async function loadConfigs(gateways) {
 }
 
 /**
- * Get the decrypted config for a gateway.
+ * Get the ACTIVE config for a gateway (resolved by current mode).
  * @param {string} gatewayName
- * @returns {Object} config key-value pairs
+ * @returns {Object}
  */
 export function getConfig(gatewayName) {
-  if (!loaded) {
-    throw new Error('Gateway configs not loaded yet — call loadConfigs() at startup')
-  }
-  return configCache.get(gatewayName) || {}
+  const configs = configCache.get(gatewayName)
+  if (!configs) return {}
+  const mode = statusCache.get(gatewayName)?.mode || 'test'
+  return configs[mode] || {}
 }
 
 /**
- * Get a single config value for a gateway.
+ * Get a single config value for a gateway (from the active mode).
  * @param {string} gatewayName
  * @param {string} key
  * @returns {*}
  */
 export function getConfigValue(gatewayName, key) {
-  const config = getConfig(gatewayName)
-  return config[key] ?? null
+  return getConfig(gatewayName)[key] ?? null
+}
+
+/**
+ * Get configs for a specific mode (used by the Super Admin UI to show both).
+ * @param {string} gatewayName
+ * @param {'test'|'live'} mode
+ * @returns {Object}
+ */
+export function getConfigForMode(gatewayName, mode) {
+  const configs = configCache.get(gatewayName)
+  if (!configs) return {}
+  return configs[mode] || {}
+}
+
+/**
+ * Get the current mode for a gateway.
+ * @param {string} gatewayName
+ * @returns {'test'|'live'}
+ */
+export function getGatewayMode(gatewayName) {
+  return statusCache.get(gatewayName)?.mode || 'test'
 }
 
 /**
@@ -148,7 +113,6 @@ export function getDefaultGatewayName() {
   for (const [name, status] of statusCache) {
     if (status.isDefault && status.enabled) return name
   }
-  // Fallback: first enabled gateway
   for (const [name, status] of statusCache) {
     if (status.enabled) return name
   }
@@ -156,78 +120,69 @@ export function getDefaultGatewayName() {
 }
 
 /**
- * Save gateway config to the database.
- * Encrypts secret fields before storage.
+ * Save gateway config for a specific mode.
  * @param {string} gatewayName
- * @param {Object} config - key-value pairs
- * @param {{ enabled?: boolean, isDefault?: boolean }} [options]
- * @param {import('./paymentGateway.js').default} gateway - the gateway module (for schema)
+ * @param {'test'|'live'} mode - Which credential set to update
+ * @param {Object} config - Key-value pairs for this mode
+ * @param {{ enabled?: boolean, isDefault?: boolean, activeMode?: string }} [options]
  * @returns {Promise<void>}
  */
-export async function saveConfig(gatewayName, config, options = {}, gateway) {
-  const encryptedConfig = { ...config }
-
-  // Encrypt secret fields
-  if (gateway?.configSchema?.fields) {
-    const secretKeys = gateway.configSchema.fields
-      .filter((f) => f.type === 'secret')
-      .map((f) => f.key)
-
-    for (const key of secretKeys) {
-      if (encryptedConfig[key] && typeof encryptedConfig[key] === 'string' && encryptedConfig[key].length > 0) {
-        encryptedConfig[key] = await encryptValue(encryptedConfig[key])
-      }
-    }
-  }
-
-  // If setting as default, clear other defaults first
+export async function saveConfig(gatewayName, mode, config, options = {}) {
   if (options.isDefault) {
     await sql`UPDATE app.gateway_configs SET is_default = FALSE WHERE is_default = TRUE`
   }
 
+  const configColumn = mode === 'live' ? 'live_config' : 'test_config'
+
   await sql`
-    INSERT INTO app.gateway_configs (gateway_name, enabled, is_default, config)
+    INSERT INTO app.gateway_configs (gateway_name, enabled, is_default, mode, ${sql(configColumn)})
     VALUES (
       ${gatewayName},
       ${options.enabled ?? false},
       ${options.isDefault ?? false},
-      ${sql.json(encryptedConfig)}
+      ${options.activeMode || 'test'},
+      ${sql.json(config)}
     )
     ON CONFLICT (gateway_name) DO UPDATE SET
-      config = ${sql.json(encryptedConfig)},
+      ${sql(configColumn)} = ${sql.json(config)},
       enabled = COALESCE(${options.enabled ?? null}, app.gateway_configs.enabled),
       is_default = COALESCE(${options.isDefault ?? null}, app.gateway_configs.is_default),
+      mode = COALESCE(${options.activeMode ?? null}, app.gateway_configs.mode),
       updated_at = NOW()
   `
 
   // Update cache
-  configCache.set(gatewayName, config)
-  if (options.enabled != null || options.isDefault != null) {
-    const existing = statusCache.get(gatewayName) || { enabled: false, isDefault: false }
-    statusCache.set(gatewayName, {
-      enabled: options.enabled ?? existing.enabled,
-      isDefault: options.isDefault ?? existing.isDefault,
-    })
-  }
+  const existing = configCache.get(gatewayName) || { test: {}, live: {} }
+  existing[mode] = config
+  configCache.set(gatewayName, existing)
+
+  const existingStatus = statusCache.get(gatewayName) || { enabled: false, isDefault: false, mode: 'test' }
+  statusCache.set(gatewayName, {
+    enabled: options.enabled ?? existingStatus.enabled,
+    isDefault: options.isDefault ?? existingStatus.isDefault,
+    mode: options.activeMode ?? existingStatus.mode,
+  })
 }
 
 /**
- * Validate a config object against a gateway's configSchema.
- * Returns an array of error messages (empty if valid).
+ * Validate a config object against a gateway's configSchema for a specific mode.
+ * Only validates fields belonging to the given mode group.
  * @param {Object} config
  * @param {import('./paymentGateway.js').GatewayConfigSchema} schema
- * @returns {string[]}
+ * @param {'test'|'live'} mode
+ * @returns {string[]} error messages (empty if valid)
  */
-export function validateConfig(config, schema) {
+export function validateConfig(config, schema, mode) {
   const errors = []
-  for (const field of schema.fields) {
+  const modeFields = schema.fields.filter((f) => f.group === mode)
+
+  for (const field of modeFields) {
     const value = config[field.key]
     if (field.required && (!value || (typeof value === 'string' && value.trim() === ''))) {
       errors.push(`${field.label || field.key} is required`)
     }
     if (value && field.validation?.pattern) {
-      const regex = new RegExp(field.validation.pattern)
-      if (!regex.test(String(value))) {
+      if (!new RegExp(field.validation.pattern).test(String(value))) {
         errors.push(field.validation.message || `${field.label || field.key} is invalid`)
       }
     }
@@ -236,8 +191,18 @@ export function validateConfig(config, schema) {
 }
 
 /**
- * Invalidate the config cache. Call after saving new settings.
+ * Validate that a gateway can be enabled — checks that the active mode's
+ * required fields are all filled.
+ * @param {string} gatewayName
+ * @param {import('./paymentGateway.js').GatewayConfigSchema} schema
+ * @param {'test'|'live'} mode
+ * @returns {string[]} error messages (empty if ready to enable)
  */
+export function validateCanEnable(gatewayName, schema, mode) {
+  const config = getConfigForMode(gatewayName, mode)
+  return validateConfig(config, schema, mode)
+}
+
 export function invalidateCache() {
   configCache.clear()
   statusCache.clear()

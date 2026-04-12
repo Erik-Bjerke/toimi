@@ -169,8 +169,9 @@ toimi/
 │   ├── services/               # Business logic by domain
 │   ├── gateways/
 │   │   ├── paymentGateway.js   # Gateway interface (JSDoc contract + onboarding schema types)
-│   │   ├── gatewayRegistry.js  # Registry: register, select, get gateway (validates env vars)
-│   │   ├── webhookHandlers.js  # Shared normalized webhook event handlers
+│   │   ├── gatewayRegistry.js  # Registry: register, select, get gateway
+│   │   ├── configStore.js     # DB-backed config store (encrypted credentials)
+│   │   ├── webhookHandlers.js # Shared normalized webhook event handlers
 │   │   ├── stripe/             # Stripe implementation
 │   │   │   ├── stripeModule.js #   PaymentGateway implementation (Custom accounts, API-only)
 │   │   │   ├── helpers.js      #   SDK init, status mapping, account normalization
@@ -349,13 +350,13 @@ The migration runner (`server/db/migrate.js`) connects directly to PostgreSQL, b
 | `PGBOUNCER_USER` | Database user | `user` |
 | `PGBOUNCER_PASSWORD` | Database password | `password` |
 
-### Payment Gateway Encryption
+### Payment Gateways
+
+Payment gateway credentials (API keys, webhook secrets, etc.) are configured entirely through the Super Admin dashboard at `/super-admin/gateways`. There are no payment-related environment variables.
 
 | Variable | Description | Required |
 |---|---|---|
-| `GATEWAY_ENCRYPTION_KEY` | Encryption key for gateway credentials stored in the database. **Change in production.** | Yes |
-
-Payment gateway credentials (API keys, webhook secrets, etc.) are stored encrypted in the database and managed via the Super Admin dashboard — not in env vars. `GATEWAY_ENCRYPTION_KEY` is the only payment-related env var.
+| _(none)_ | All gateway settings are managed in Super Admin → Payment Gateways | — |
 
 ### S3-Compatible File Storage
 
@@ -460,6 +461,8 @@ Migrations are plain `.sql` files in `server/db/migrations/`, applied in alphabe
 007_infrastructure.sql  — Cache, queues, rate limiting, audit
 008_files.sql           — File metadata
 009_partitioning.sql    — pg_partman partitioning for large tables
+010_super_admin_root.sql — Root super admin user
+011_gateway_configs.sql  — Payment gateway configuration storage (encrypted credentials)
 ```
 
 The migration runner (`server/db/migrate.js`) connects directly to PostgreSQL (bypassing PgBouncer) and tracks applied migrations in a `public.migrations` table. Only pending migrations are applied — files already recorded in that table are skipped.
@@ -604,8 +607,8 @@ Payments use a modular gateway interface (`server/gateways/paymentGateway.js`). 
 - All payment operations go through the provider's API exclusively — no hosted payment pages, no provider widgets, no embedded components.
 - Card details are tokenized client-side by the provider's JS library (Stripe.js / Mollie.js) and passed as a `cardToken` to the server. The user only sees the Toimi UI.
 - Connected account onboarding is fully API-driven — admins fill in business details, identity, and bank account info within Toimi. No redirect to Stripe Dashboard or Mollie Dashboard.
-- Gateway credentials (API keys, webhook secrets) are stored encrypted in the database and managed via the Super Admin dashboard — not in env vars. The only payment-related env var is `GATEWAY_ENCRYPTION_KEY`.
-- Each gateway module declares a `configSchema` — the Super Admin dashboard renders a settings form from it. Secret fields are encrypted at rest using pgcrypto.
+- Gateway credentials (API keys, webhook secrets) are stored in the database and managed via the Super Admin dashboard — zero payment-related env vars.
+- Each gateway module declares a `configSchema` — the Super Admin dashboard renders a settings form from it.
 - Each gateway module declares an `onboardingSchema` — the frontend renders the KYC form dynamically from this schema, enforcing required fields per provider.
 - The only external redirect is 3DS authentication (card issuer's bank page) — this is a regulatory requirement, not a provider UI.
 
@@ -695,7 +698,6 @@ The production server runs `node .output/server/index.mjs` (Nitro output).
 - [ ] Point `PG_*` variables at your production PostgreSQL (for migrations)
 - [ ] Point `PGBOUNCER_*` variables at your production PgBouncer/PostgreSQL
 - [ ] Run `npm run migrate` against the production database
-- [ ] Set a strong `GATEWAY_ENCRYPTION_KEY` (random 32+ character string)
 - [ ] Configure payment gateway credentials in Super Admin → Payment Gateways (after first login)
 - [ ] Configure S3 storage: `S3_PRIMARY_ENDPOINT`, `S3_PRIMARY_BUCKET`, `S3_PRIMARY_ACCESS_KEY`, `S3_PRIMARY_SECRET_KEY`
 - [ ] Set `FCM_PROJECT_ID`, `GOOGLE_APPLICATION_CREDENTIALS` (or `FCM_SERVICE_ACCOUNT_JSON`), `NUXT_PUBLIC_VAPID_PUBLIC_KEY`, and `VAPID_PRIVATE_KEY` for push notifications (see [`docs/push-notifications-setup.md`](docs/push-notifications-setup.md))
@@ -775,6 +777,7 @@ Both the client-side route middleware (`app/middleware/super-admin.js`) and ever
 | `/super-admin/users` | Browse and edit all users |
 | `/super-admin/subscriptions` | View and manage subscriptions |
 | `/super-admin/config` | Instance-wide configuration and terminology overrides |
+| `/super-admin/gateways` | Payment gateway configuration (API keys, webhook secrets, enable/disable) |
 | `/super-admin/system` | System information |
 | `/super-admin/maintenance` | Run maintenance operations |
 | `/super-admin/audit` | Searchable audit log of super admin actions |
@@ -790,7 +793,7 @@ Both the client-side route middleware (`app/middleware/super-admin.js`) and ever
 | No ORM | Raw parameterized SQL via `postgres.js`. Full control over queries, no abstraction leaks, easier to optimize. |
 | No TypeScript (app code) | Plain JS + JSDoc. Reduces build complexity, faster iteration. Framework configs stay in TS as that's the Nuxt default. |
 | No Pinia | Composables with `useState` are sufficient. One less dependency, simpler mental model. |
-| Modular payment gateway | Provider-agnostic interface with self-describing modules. Each gateway declares its env vars, onboarding field schema, and KYC requirements. Stripe and Mollie are included; switching or adding providers requires no changes outside `server/gateways/`. The user never sees provider UI — all card input, onboarding, and account management happens within Toimi. |
+| Modular payment gateway | Provider-agnostic interface with self-describing modules. Each gateway declares its config schema (rendered in Super Admin), onboarding field schema, and KYC requirements. Stripe and Mollie are included; switching or adding providers requires no changes outside `server/gateways/`. Gateway credentials are stored in the database — zero payment env vars. The user never sees provider UI — all card input, onboarding, and account management happens within Toimi. |
 | Presigned URLs for files | The server never proxies file bytes. Clients upload/download directly to/from S3. PostgreSQL stores all metadata. |
 | PgBouncer dual-pool | Transaction pooling for high-concurrency short queries. Session pooling for features that need connection affinity (LISTEN/NOTIFY, SET LOCAL). |
 | Co-located tests | Tests live next to source files. No separate `__tests__/` directory. Easier to find and maintain. |

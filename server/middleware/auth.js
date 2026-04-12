@@ -30,6 +30,7 @@ export default defineEventHandler(async (event) => {
       path.startsWith('/api/auth/super-admin-login') ||
       path.startsWith('/api/auth/super-admin-me') ||
       path.startsWith('/api/auth/super-admin-logout') ||
+      path.startsWith('/api/gateway/webhook') ||
       !path.startsWith('/api/')) {
     return
   }
