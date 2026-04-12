@@ -1,5 +1,5 @@
-import { validateOtpRequest } from '~/shared/auth.js'
-import { requestOtp } from '~/server/services/authService.js'
+import { validateOtpRequest } from '~~/shared/auth.js'
+import { requestOtp } from '~~/server/services/authService.js'
 
 export default defineEventHandler(async (event) => {
   const body = await readBody(event)

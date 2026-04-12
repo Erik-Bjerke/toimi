@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-2">
     <label class="label">
-      <span class="label-text font-medium">{{ label }}</span>
+      <span class="text-sm font-medium">{{ label }}</span>
     </label>
 
     <div v-if="loading" class="flex items-center gap-2 text-sm text-base-content/60">

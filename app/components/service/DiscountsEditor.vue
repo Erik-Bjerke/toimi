@@ -14,21 +14,21 @@
       <div class="collapse-content">
         <!-- Early Booking -->
         <template v-if="dt.type === 'early_booking'">
-          <div class="form-control mb-2">
-            <label class="label"><span class="label-text">Days before booking</span></label>
+          <div class="flex flex-col mb-2">
+            <label class="label"><span class="text-sm">Days before booking</span></label>
             <input
               type="number"
-              class="input input-bordered input-sm w-32"
+              class="input-sm w-32"
               min="1"
               :value="getDiscount(dt.type).days_before || 7"
               @input="updateField(dt.type, 'days_before', +$event.target.value)"
             />
           </div>
-          <div class="form-control">
-            <label class="label"><span class="label-text">Discount (%)</span></label>
+          <div class="flex flex-col">
+            <label class="label"><span class="text-sm">Discount (%)</span></label>
             <input
               type="number"
-              class="input input-bordered input-sm w-32"
+              class="input-sm w-32"
               min="0"
               max="100"
               :value="getDiscount(dt.type).percentage || 0"
@@ -39,21 +39,21 @@
 
         <!-- Late Booking -->
         <template v-if="dt.type === 'late_booking'">
-          <div class="form-control mb-2">
-            <label class="label"><span class="label-text">Hours before booking</span></label>
+          <div class="flex flex-col mb-2">
+            <label class="label"><span class="text-sm">Hours before booking</span></label>
             <input
               type="number"
-              class="input input-bordered input-sm w-32"
+              class="input-sm w-32"
               min="1"
               :value="getDiscount(dt.type).hours_before || 24"
               @input="updateField(dt.type, 'hours_before', +$event.target.value)"
             />
           </div>
-          <div class="form-control">
-            <label class="label"><span class="label-text">Discount (%)</span></label>
+          <div class="flex flex-col">
+            <label class="label"><span class="text-sm">Discount (%)</span></label>
             <input
               type="number"
-              class="input input-bordered input-sm w-32"
+              class="input-sm w-32"
               min="0"
               max="100"
               :value="getDiscount(dt.type).percentage || 0"
@@ -70,18 +70,18 @@
               :key="ti"
               class="flex items-center gap-2"
             >
-              <label class="label label-text text-sm">From</label>
+              <label class="label text-sm text-sm">From</label>
               <input
                 type="number"
-                class="input input-bordered input-sm w-20"
+                class="input-sm w-20"
                 min="2"
                 :value="tier.from"
                 @input="updateTier(dt.type, ti, 'from', +$event.target.value)"
               />
-              <label class="label label-text text-sm">resources →</label>
+              <label class="label text-sm text-sm">resources →</label>
               <input
                 type="number"
-                class="input input-bordered input-sm w-20"
+                class="input-sm w-20"
                 min="0"
                 max="100"
                 :value="tier.percentage"
@@ -96,7 +96,7 @@
 
         <!-- Multiple Bookings (tiered) -->
         <template v-if="dt.type === 'multiple_bookings'">
-          <div class="form-control mb-2">
+          <div class="flex flex-col mb-2">
             <label class="label cursor-pointer justify-start gap-2">
               <input
                 type="checkbox"
@@ -104,7 +104,7 @@
                 :checked="getDiscount(dt.type).limit_to_week || false"
                 @change="updateField(dt.type, 'limit_to_week', $event.target.checked)"
               />
-              <span class="label-text">Limit to same week</span>
+              <span class="text-sm">Limit to same week</span>
             </label>
           </div>
           <div class="space-y-2">
@@ -113,18 +113,18 @@
               :key="ti"
               class="flex items-center gap-2"
             >
-              <label class="label label-text text-sm">From</label>
+              <label class="label text-sm text-sm">From</label>
               <input
                 type="number"
-                class="input input-bordered input-sm w-20"
+                class="input-sm w-20"
                 min="2"
                 :value="tier.from"
                 @input="updateTier(dt.type, ti, 'from', +$event.target.value)"
               />
-              <label class="label label-text text-sm">bookings →</label>
+              <label class="label text-sm text-sm">bookings →</label>
               <input
                 type="number"
-                class="input input-bordered input-sm w-20"
+                class="input-sm w-20"
                 min="0"
                 max="100"
                 :value="tier.percentage"
@@ -148,7 +148,7 @@
               <span class="w-24 text-sm">{{ day.label }}</span>
               <input
                 type="number"
-                class="input input-bordered input-sm w-24"
+                class="input-sm w-24"
                 min="0"
                 max="100"
                 placeholder="0"

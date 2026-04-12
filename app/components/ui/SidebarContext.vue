@@ -19,7 +19,7 @@
       <div v-else-if="control.type === 'select'">
         <label v-if="!collapsed" class="text-xs text-base-content/50">{{ control.label }}</label>
         <select
-          class="select select-sm select-bordered w-full mt-1"
+          class="select-sm select w-full mt-1"
           :value="control.value"
           @change="control.onChange?.($event.target.value)"
         >

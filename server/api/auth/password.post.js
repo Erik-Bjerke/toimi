@@ -1,5 +1,5 @@
-import { validatePasswordPayload } from '~/shared/auth.js'
-import { setPassword } from '~/server/services/authService.js'
+import { validatePasswordPayload } from '~~/shared/auth.js'
+import { setPassword } from '~~/server/services/authService.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

@@ -1,6 +1,6 @@
-import { validateCreateMandate } from '~/shared/recurringBooking.js'
-import { createMandate } from '~/server/services/recurringService.js'
-import { PERMISSIONS } from '~/server/utils/permissions.js'
+import { validateCreateMandate } from '~~/shared/recurringBooking.js'
+import { createMandate } from '~~/server/services/recurringService.js'
+import { PERMISSIONS } from '~~/server/utils/permissions.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

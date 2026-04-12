@@ -19,7 +19,7 @@
           v-for="svc in services"
           :key="svc.id"
           type="button"
-          class="card card-compact bg-base-100 border cursor-pointer text-left transition-shadow hover:shadow-md"
+          class="card card-sm bg-base-100 border cursor-pointer text-left transition-shadow hover:shadow-md"
           :class="form.serviceId === svc.id ? 'border-primary shadow-md' : 'border-base-300'"
           @click="selectService(svc)"
         >
@@ -45,9 +45,9 @@
     <div v-if="step === 2" class="space-y-4">
       <h2 class="text-lg font-semibold">Select Date &amp; Time</h2>
 
-      <div class="form-control">
-        <label class="label"><span class="label-text">Date</span></label>
-        <input v-model="dateInput" type="date" class="input input-bordered input-sm w-full" />
+      <div class="flex flex-col">
+        <label class="label"><span class="text-sm">Date</span></label>
+        <input v-model="dateInput" type="date" class="input-sm w-full" />
         <button
           v-if="dateInput && !form.dates.includes(dateInput)"
           type="button"
@@ -76,21 +76,21 @@
 
       <!-- Location fields for pickup_first / bidirectional -->
       <template v-if="showLocationFields">
-        <div class="form-control">
-          <label class="label"><span class="label-text">Pickup Address</span></label>
+        <div class="flex flex-col">
+          <label class="label"><span class="text-sm">Pickup Address</span></label>
           <input
             v-model="form.pickupAddress.line1"
             type="text"
-            class="input input-bordered input-sm w-full"
+            class="input-sm w-full"
             placeholder="Address line 1"
           />
         </div>
-        <div class="form-control">
-          <label class="label"><span class="label-text">Drop-off Address (optional)</span></label>
+        <div class="flex flex-col">
+          <label class="label"><span class="text-sm">Drop-off Address (optional)</span></label>
           <input
             v-model="form.dropoffAddress.line1"
             type="text"
-            class="input input-bordered input-sm w-full"
+            class="input-sm w-full"
             placeholder="Address line 1"
           />
         </div>
@@ -158,11 +158,11 @@
       </div>
 
       <!-- Comment -->
-      <div class="form-control">
-        <label class="label"><span class="label-text">Comment (optional)</span></label>
+      <div class="flex flex-col">
+        <label class="label"><span class="text-sm">Comment (optional)</span></label>
         <textarea
           v-model="form.comment"
-          class="textarea textarea-bordered textarea-sm w-full"
+          class="textarea textarea-sm w-full"
           rows="2"
           placeholder="Any notes for the service provider…"
         />
@@ -189,7 +189,7 @@
 </template>
 
 <script setup>
-import { validateCreateBooking } from '~/shared/booking.js'
+import { validateCreateBooking } from '~~/shared/booking.js'
 
 /**
  * BookingForm — multi-step booking form with flow-type awareness.

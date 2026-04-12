@@ -1,4 +1,4 @@
-import { listStaff } from '~/server/services/staffService.js'
+import { listStaff } from '~~/server/services/staffService.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

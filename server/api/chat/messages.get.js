@@ -1,4 +1,4 @@
-import { getMessages } from '~/server/services/chatService.js'
+import { getMessages } from '~~/server/services/chatService.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

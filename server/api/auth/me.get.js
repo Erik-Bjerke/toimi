@@ -1,4 +1,4 @@
-import { getCurrentUser } from '~/server/services/authService.js'
+import { getCurrentUser } from '~~/server/services/authService.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

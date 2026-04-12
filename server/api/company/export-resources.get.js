@@ -1,4 +1,4 @@
-import { exportResourcesCsv } from '~/server/services/companyService.js'
+import { exportResourcesCsv } from '~~/server/services/companyService.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

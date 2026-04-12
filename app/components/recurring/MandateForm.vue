@@ -7,14 +7,14 @@
 
       <form @submit.prevent="handleSubmit">
         <!-- Client selector (create mode only) -->
-        <div v-if="!mandate" class="form-control">
+        <div v-if="!mandate" class="flex flex-col">
           <label class="label">
-            <span class="label-text">{{ $t('recurring.client') }}</span>
+            <span class="text-sm">{{ $t('recurring.client') }}</span>
           </label>
           <input
             v-model="clientSearch"
             type="text"
-            class="input input-bordered w-full"
+            class="input w-full"
             :placeholder="$t('recurring.searchClient')"
             @input="onClientSearch"
           />
@@ -32,11 +32,11 @@
         </div>
 
         <!-- Service selector -->
-        <div class="form-control">
+        <div class="flex flex-col">
           <label class="label">
-            <span class="label-text">{{ $t('recurring.service') }}</span>
+            <span class="text-sm">{{ $t('recurring.service') }}</span>
           </label>
-          <select v-model="form.serviceId" class="select select-bordered w-full">
+          <select v-model="form.serviceId" class="select w-full">
             <option value="">{{ $t('recurring.selectService') }}</option>
             <option v-for="svc in services" :key="svc.id" :value="svc.id">
               {{ svc.name }}
@@ -45,9 +45,9 @@
         </div>
 
         <!-- Resource selector -->
-        <div class="form-control">
+        <div class="flex flex-col">
           <label class="label">
-            <span class="label-text">{{ $t('recurring.resources') }}</span>
+            <span class="text-sm">{{ $t('recurring.resources') }}</span>
           </label>
           <div class="flex flex-wrap gap-2">
             <label
@@ -62,7 +62,7 @@
                 :checked="form.resourceIds.includes(res.id)"
                 @change="toggleResource(res.id)"
               />
-              <span class="label-text" :class="{ 'text-primary-content': form.resourceIds.includes(res.id) }">{{ res.name }}</span>
+              <span class="text-sm" :class="{ 'text-primary-content': form.resourceIds.includes(res.id) }">{{ res.name }}</span>
             </label>
           </div>
         </div>
@@ -76,28 +76,28 @@
         />
 
         <!-- Start date -->
-        <div class="form-control">
+        <div class="flex flex-col">
           <label class="label">
-            <span class="label-text">{{ $t('recurring.startDate') }}</span>
+            <span class="text-sm">{{ $t('recurring.startDate') }}</span>
           </label>
-          <input v-model="form.startDate" type="date" class="input input-bordered w-full" />
+          <input v-model="form.startDate" type="date" class="input w-full" />
         </div>
 
         <!-- End date (optional) -->
-        <div class="form-control">
+        <div class="flex flex-col">
           <label class="label">
-            <span class="label-text">{{ $t('recurring.endDate') }}</span>
+            <span class="text-sm">{{ $t('recurring.endDate') }}</span>
           </label>
-          <input v-model="form.endDate" type="date" class="input input-bordered w-full" />
+          <input v-model="form.endDate" type="date" class="input w-full" />
         </div>
 
         <!-- Skip dates -->
-        <div class="form-control">
+        <div class="flex flex-col">
           <label class="label">
-            <span class="label-text">{{ $t('recurring.skipDates') }}</span>
+            <span class="text-sm">{{ $t('recurring.skipDates') }}</span>
           </label>
           <div class="flex gap-2">
-            <input v-model="skipDateInput" type="date" class="input input-bordered flex-1" />
+            <input v-model="skipDateInput" type="date" class="input flex-1" />
             <button type="button" class="btn btn-ghost btn-sm" @click="addSkipDate">+</button>
           </div>
           <div v-if="form.skipDates.length" class="flex flex-wrap gap-1 mt-2">
@@ -109,45 +109,45 @@
         </div>
 
         <!-- Payment timing -->
-        <div class="form-control">
+        <div class="flex flex-col">
           <label class="label">
-            <span class="label-text">{{ $t('recurring.paymentTiming') }}</span>
+            <span class="text-sm">{{ $t('recurring.paymentTiming') }}</span>
           </label>
-          <select v-model="form.paymentTiming" class="select select-bordered w-full">
+          <select v-model="form.paymentTiming" class="select w-full">
             <option value="advance">{{ $t('recurring.advance') }}</option>
             <option value="arrears">{{ $t('recurring.arrears') }}</option>
           </select>
         </div>
 
         <!-- Payment interval -->
-        <div class="form-control">
+        <div class="flex flex-col">
           <label class="label">
-            <span class="label-text">{{ $t('recurring.paymentInterval') }}</span>
+            <span class="text-sm">{{ $t('recurring.paymentInterval') }}</span>
           </label>
-          <select v-model="form.paymentInterval" class="select select-bordered w-full">
+          <select v-model="form.paymentInterval" class="select w-full">
             <option value="weekly">{{ $t('recurring.weekly') }}</option>
             <option value="monthly">{{ $t('recurring.monthly') }}</option>
           </select>
         </div>
 
         <!-- Lead time months -->
-        <div class="form-control">
+        <div class="flex flex-col">
           <label class="label">
-            <span class="label-text">{{ $t('recurring.leadTimeMonths') }}</span>
+            <span class="text-sm">{{ $t('recurring.leadTimeMonths') }}</span>
           </label>
           <input
             v-model.number="form.leadTimeMonths"
             type="number"
             min="1"
             max="12"
-            class="input input-bordered w-full"
+            class="input w-full"
           />
         </div>
 
         <!-- Reschedule checkbox (edit mode only) -->
-        <div v-if="mandate" class="form-control mt-2">
+        <div v-if="mandate" class="flex flex-col mt-2">
           <label class="label cursor-pointer gap-2">
-            <span class="label-text">{{ $t('recurring.reschedule') }}</span>
+            <span class="text-sm">{{ $t('recurring.reschedule') }}</span>
             <input v-model="form.reschedule" type="checkbox" class="toggle toggle-primary toggle-sm" />
           </label>
           <span class="text-xs text-base-content/50 ml-1">{{ $t('recurring.rescheduleHint') }}</span>
@@ -175,7 +175,7 @@
 </template>
 
 <script setup>
-import { validateCreateMandate } from '~/shared/recurringBooking.js'
+import { validateCreateMandate } from '~~/shared/recurringBooking.js'
 
 /**
  * MandateForm — create/edit mandate form.

@@ -1,5 +1,5 @@
-import { sqlSession } from '~/server/db/index.js'
-import * as chatQueries from '~/server/db/queries/chat.js'
+import { sqlSession } from '~~/server/db/index.js'
+import * as chatQueries from '~~/server/db/queries/chat.js'
 
 /**
  * SSE endpoint for real-time chat events.

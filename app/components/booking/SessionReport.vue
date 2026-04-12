@@ -5,31 +5,31 @@
 
       <form @submit.prevent="onSubmit">
         <!-- Check-in time -->
-        <div class="form-control mb-3">
-          <label class="label"><span class="label-text">Check-in Time</span></label>
+        <div class="flex flex-col mb-3">
+          <label class="label"><span class="text-sm">Check-in Time</span></label>
           <input
             v-model="form.checkInTime"
             type="datetime-local"
-            class="input input-bordered input-sm w-full"
+            class="input-sm w-full"
           />
         </div>
 
         <!-- Check-out time -->
-        <div class="form-control mb-3">
-          <label class="label"><span class="label-text">Check-out Time</span></label>
+        <div class="flex flex-col mb-3">
+          <label class="label"><span class="text-sm">Check-out Time</span></label>
           <input
             v-model="form.checkOutTime"
             type="datetime-local"
-            class="input input-bordered input-sm w-full"
+            class="input-sm w-full"
           />
         </div>
 
         <!-- General notes -->
-        <div class="form-control mb-3">
-          <label class="label"><span class="label-text">General Notes</span></label>
+        <div class="flex flex-col mb-3">
+          <label class="label"><span class="text-sm">General Notes</span></label>
           <textarea
             v-model="form.notes"
-            class="textarea textarea-bordered textarea-sm w-full"
+            class="textarea textarea-sm w-full"
             rows="3"
             placeholder="Session notes…"
           />
@@ -37,7 +37,7 @@
 
         <!-- Per-resource notes -->
         <div v-if="resources?.length" class="space-y-2 mb-3">
-          <label class="label"><span class="label-text">Per-Resource Notes</span></label>
+          <label class="label"><span class="text-sm">Per-Resource Notes</span></label>
           <div
             v-for="res in resources"
             :key="res.id"
@@ -46,7 +46,7 @@
             <span class="badge badge-sm badge-outline mt-2 shrink-0">{{ res.name }}</span>
             <textarea
               v-model="resourceNotes[res.id]"
-              class="textarea textarea-bordered textarea-xs w-full"
+              class="textarea textarea-xs w-full"
               rows="2"
               :placeholder="`Notes for ${res.name}…`"
             />

@@ -1,4 +1,4 @@
-import { findRoutesByCompany } from '~/server/db/queries/routes.js'
+import { findRoutesByCompany } from '~~/server/db/queries/routes.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

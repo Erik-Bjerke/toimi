@@ -77,7 +77,7 @@
         <textarea
           ref="messageInput"
           v-model="messageText"
-          class="textarea textarea-bordered flex-1 min-h-[40px] max-h-32 resize-none text-sm"
+          class="textarea flex-1 min-h-[40px] max-h-32 resize-none text-sm"
           placeholder="Type a message..."
           rows="1"
           @keydown.enter.exact.prevent="handleSend"

@@ -13,26 +13,26 @@
     <template v-else>
       <!-- Step 1: Input -->
       <div v-if="step === 'input'" class="space-y-4">
-        <div class="card card-bordered bg-base-100">
+        <div class="card card-border bg-base-100">
           <div class="card-body space-y-4">
             <p class="text-sm text-base-content/70">
               Paste CSV data or upload a CSV file. Expected columns: <code>name, phone, email</code> (email is optional).
             </p>
 
             <!-- File upload -->
-            <div class="form-control">
-              <label class="label"><span class="label-text">Upload CSV file</span></label>
-              <input type="file" accept=".csv,text/csv" class="file-input file-input-bordered w-full" @change="onFileUpload" />
+            <div class="flex flex-col">
+              <label class="label"><span class="text-sm">Upload CSV file</span></label>
+              <input type="file" accept=".csv,text/csv" class="file-input w-full" @change="onFileUpload" />
             </div>
 
             <div class="divider">OR</div>
 
             <!-- Paste CSV -->
-            <div class="form-control">
-              <label class="label"><span class="label-text">Paste CSV data</span></label>
+            <div class="flex flex-col">
+              <label class="label"><span class="text-sm">Paste CSV data</span></label>
               <textarea
                 v-model="csvText"
-                class="textarea textarea-bordered w-full font-mono text-sm"
+                class="textarea w-full font-mono text-sm"
                 rows="8"
                 placeholder="name,phone,email&#10;John Smith,+447123456789,john@example.com&#10;Jane Doe,+447987654321,"
               />
@@ -144,7 +144,7 @@
 </template>
 
 <script setup>
-import { validateCreateUser, isValidPhone, isValidEmail } from '~/shared/user.js'
+import { validateCreateUser, isValidPhone, isValidEmail } from '~~/shared/user.js'
 
 /**
  * Bulk add clients page — CSV parsing and validation preview.

@@ -1,4 +1,4 @@
-import { getUnreadCounts } from '~/server/services/chatService.js'
+import { getUnreadCounts } from '~~/server/services/chatService.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

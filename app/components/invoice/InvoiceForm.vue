@@ -7,14 +7,14 @@
 
       <form @submit.prevent="handleSubmit">
         <!-- Client selector (create mode only) -->
-        <div v-if="mode === 'create'" class="form-control">
+        <div v-if="mode === 'create'" class="flex flex-col">
           <label class="label">
-            <span class="label-text">{{ $t('invoice.client') }}</span>
+            <span class="text-sm">{{ $t('invoice.client') }}</span>
           </label>
           <input
             v-model="form.clientSearch"
             type="text"
-            class="input input-bordered w-full"
+            class="input w-full"
             :placeholder="$t('invoice.searchClient')"
             @input="onClientSearch"
           />
@@ -32,31 +32,31 @@
         </div>
 
         <!-- Due date -->
-        <div class="form-control">
+        <div class="flex flex-col">
           <label class="label">
-            <span class="label-text">{{ $t('invoice.dueDate') }}</span>
+            <span class="text-sm">{{ $t('invoice.dueDate') }}</span>
           </label>
           <input
             v-model="form.dueDate"
             type="date"
-            class="input input-bordered w-full"
+            class="input w-full"
           />
         </div>
 
         <!-- VAT toggle + rate -->
         <div class="flex items-center gap-4 mt-2">
           <label class="label cursor-pointer gap-2">
-            <span class="label-text">{{ $t('invoice.includeVat') }}</span>
+            <span class="text-sm">{{ $t('invoice.includeVat') }}</span>
             <input v-model="form.includeVat" type="checkbox" class="toggle toggle-primary toggle-sm" />
           </label>
-          <div v-if="form.includeVat" class="form-control w-32">
+          <div v-if="form.includeVat" class="flex flex-col w-32">
             <input
               v-model.number="form.taxRate"
               type="number"
               min="0"
               max="100"
               step="0.01"
-              class="input input-bordered input-sm"
+              class="input-sm"
               :placeholder="$t('invoice.vatRate')"
             />
           </div>
@@ -76,19 +76,19 @@
             :key="idx"
             class="flex gap-2 items-start"
           >
-            <div class="form-control flex-1">
+            <div class="flex flex-col flex-1">
               <input
                 v-model="item.description"
                 type="text"
-                class="input input-bordered input-sm w-full"
+                class="input-sm w-full"
                 :placeholder="$t('common.description')"
               />
             </div>
-            <div class="form-control w-28">
+            <div class="flex flex-col w-28">
               <input
                 v-model.number="item.amount"
                 type="number"
-                class="input input-bordered input-sm w-full"
+                class="input-sm w-full"
                 :placeholder="$t('common.amount')"
               />
             </div>
@@ -103,13 +103,13 @@
         </div>
 
         <!-- Notes -->
-        <div class="form-control mt-4">
+        <div class="flex flex-col mt-4">
           <label class="label">
-            <span class="label-text">{{ $t('common.notes') }}</span>
+            <span class="text-sm">{{ $t('common.notes') }}</span>
           </label>
           <textarea
             v-model="form.notes"
-            class="textarea textarea-bordered w-full"
+            class="textarea w-full"
             rows="3"
           />
         </div>

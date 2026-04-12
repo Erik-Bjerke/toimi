@@ -1,4 +1,4 @@
-import { sendSupportMessage, deleteSupportMessage } from '~/server/services/chatService.js'
+import { sendSupportMessage, deleteSupportMessage } from '~~/server/services/chatService.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

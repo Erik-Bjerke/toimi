@@ -1,5 +1,5 @@
-import { validateStatusTransition } from '~/shared/serviceSession.js'
-import { transitionStatus, getSession } from '~/server/services/sessionService.js'
+import { validateStatusTransition } from '~~/shared/serviceSession.js'
+import { transitionStatus, getSession } from '~~/server/services/sessionService.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

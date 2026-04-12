@@ -1,7 +1,7 @@
 <template>
   <div>
     <label class="label">
-      <span class="label-text">{{ label }}</span>
+      <span class="text-sm">{{ label }}</span>
     </label>
     <div class="flex gap-2 justify-center">
       <input
@@ -12,7 +12,7 @@
         inputmode="numeric"
         autocomplete="one-time-code"
         maxlength="1"
-        class="input input-bordered w-12 h-14 text-center text-xl font-mono"
+        class="input w-12 h-14 text-center text-xl font-mono"
         :class="{ 'input-error': error }"
         :value="digits[i]"
         :disabled="disabled"
@@ -22,7 +22,7 @@
       />
     </div>
     <label v-if="error" class="label">
-      <span class="label-text-alt text-error">{{ error }}</span>
+      <span class="text-xs text-error">{{ error }}</span>
     </label>
   </div>
 </template>

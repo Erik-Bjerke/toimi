@@ -1,4 +1,4 @@
-import { deleteStaff } from '~/server/services/staffService.js'
+import { deleteStaff } from '~~/server/services/staffService.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

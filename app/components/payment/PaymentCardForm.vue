@@ -1,5 +1,5 @@
 <template>
-  <div class="card card-bordered bg-base-100 shadow-sm">
+  <div class="card card-border bg-base-100 shadow-sm">
     <div class="card-body">
       <h3 class="card-title text-base">{{ $t('payment.addCard') }}</h3>
 
@@ -10,13 +10,13 @@
       </div>
 
       <!-- Stripe Elements placeholder -->
-      <div class="form-control">
+      <div class="flex flex-col">
         <label class="label">
-          <span class="label-text">{{ $t('payment.cardDetails') }}</span>
+          <span class="text-sm">{{ $t('payment.cardDetails') }}</span>
         </label>
         <div
           id="card-element"
-          class="input input-bordered flex items-center min-h-[2.5rem] px-3"
+          class="input flex items-center min-h-[2.5rem] px-3"
         >
           <!-- Stripe Elements mounts here -->
         </div>

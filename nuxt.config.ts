@@ -1,4 +1,6 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+import tailwindcss from '@tailwindcss/vite'
+
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
@@ -11,11 +13,35 @@ export default defineNuxtConfig({
     '@nuxt/icon',
     '@nuxt/fonts',
     '@nuxtjs/i18n',
-    '@nuxtjs/tailwindcss',
     '@vueuse/nuxt',
     '@nuxt/image',
     '@vite-pwa/nuxt'
   ],
+
+  css: ['~/assets/css/main.css'],
+
+  vite: {
+    plugins: [
+      tailwindcss(),
+      {
+        name: 'suppress-sourcemap-warnings',
+        apply: 'build',
+        config(config) {
+          if (!config.build) config.build = {}
+          if (!config.build.rollupOptions) config.build.rollupOptions = {}
+          const existingOnwarn = config.build.rollupOptions.onwarn
+          config.build.rollupOptions.onwarn = (warning, defaultHandler) => {
+            if (warning.message?.includes('Sourcemap is likely to be incorrect')) return
+            if (existingOnwarn) return existingOnwarn(warning, defaultHandler)
+            defaultHandler(warning)
+          }
+        },
+      },
+    ],
+    css: {
+      devSourcemap: true,
+    },
+  },
 
   i18n: {
     defaultLocale: 'en-GB',
@@ -46,7 +72,10 @@ export default defineNuxtConfig({
   nitro: {
     prerender: {
       routes: ['/']
-    }
+    },
+    rollupConfig: {
+      external: ['stripe'],
+    },
   },
 
   image: {

@@ -5,7 +5,7 @@
       <select
         v-if="filter.type === 'select'"
         :value="modelValue[filter.key] || ''"
-        class="select select-bordered w-full sm:w-48"
+        class="select w-full sm:w-48"
         @change="updateFilter(filter.key, $event.target.value)"
       >
         <option value="">{{ filter.label }}</option>
@@ -23,7 +23,7 @@
         v-else-if="filter.type === 'date'"
         type="date"
         :value="modelValue[filter.key] || ''"
-        class="input input-bordered w-full sm:w-44"
+        class="input w-full sm:w-44"
         :placeholder="filter.label"
         @change="updateFilter(filter.key, $event.target.value)"
       />
@@ -33,14 +33,14 @@
         <input
           type="date"
           :value="modelValue[filter.key + 'Start'] || ''"
-          class="input input-bordered w-full sm:w-44"
+          class="input w-full sm:w-44"
           :placeholder="filter.label"
           @change="updateFilter(filter.key + 'Start', $event.target.value)"
         />
         <input
           type="date"
           :value="modelValue[filter.key + 'End'] || ''"
-          class="input input-bordered w-full sm:w-44"
+          class="input w-full sm:w-44"
           :placeholder="filter.label"
           @change="updateFilter(filter.key + 'End', $event.target.value)"
         />
@@ -51,7 +51,7 @@
         v-else-if="filter.type === 'text'"
         type="text"
         :value="modelValue[filter.key] || ''"
-        class="input input-bordered w-full sm:w-48"
+        class="input w-full sm:w-48"
         :placeholder="filter.label"
         @input="updateFilter(filter.key, $event.target.value)"
       />

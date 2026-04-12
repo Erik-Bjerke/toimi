@@ -1,4 +1,4 @@
-import { registerToken } from '~/server/services/notificationService.js'
+import { registerToken } from '~~/server/services/notificationService.js'
 
 /**
  * POST /api/push/register

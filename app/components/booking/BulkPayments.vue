@@ -42,9 +42,9 @@
         </div>
 
         <!-- Payment method -->
-        <div class="form-control">
-          <label class="label"><span class="label-text text-sm">Payment Method</span></label>
-          <select v-model="paymentMethod" class="select select-bordered select-sm w-full">
+        <div class="flex flex-col">
+          <label class="label"><span class="text-sm text-sm">Payment Method</span></label>
+          <select v-model="paymentMethod" class="select select-sm w-full">
             <option value="cash">Cash</option>
             <option value="card">Card</option>
             <option value="bank_transfer">Bank Transfer</option>

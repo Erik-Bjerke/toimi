@@ -26,7 +26,7 @@
       <ClientCard :client="currentClient" />
 
       <!-- Tabs -->
-      <div role="tablist" class="tabs tabs-bordered">
+      <div role="tablist" class="tabs tabs-border">
         <button
           v-for="tab in tabs"
           :key="tab.key"
@@ -55,7 +55,7 @@
             v-for="res in clientResources"
             :key="res.id"
             :to="`/resources/${res.id}`"
-            class="card card-bordered bg-base-100 shadow-sm hover:shadow-md transition-shadow"
+            class="card card-border bg-base-100 shadow-sm hover:shadow-md transition-shadow"
           >
             <div class="card-body p-4 flex-row items-center gap-3">
               <div class="avatar placeholder">

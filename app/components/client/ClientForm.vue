@@ -1,7 +1,7 @@
 <template>
   <form class="space-y-4" @submit.prevent="handleSubmit">
     <!-- Tabs -->
-    <div role="tablist" class="tabs tabs-bordered">
+    <div role="tablist" class="tabs tabs-border">
       <button
         v-for="tab in visibleTabs"
         :key="tab.key"
@@ -18,34 +18,34 @@
     <!-- Basic Info Tab -->
     <div v-show="activeTab === 'basic'" class="space-y-4">
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div class="form-control">
-          <label class="label"><span class="label-text">Name *</span></label>
-          <input v-model="form.name" type="text" class="input input-bordered w-full" placeholder="Full name" required />
+        <div class="flex flex-col">
+          <label class="label"><span class="text-sm">Name *</span></label>
+          <input v-model="form.name" type="text" class="input w-full" placeholder="Full name" required />
         </div>
-        <div class="form-control">
-          <label class="label"><span class="label-text">Phone *</span></label>
-          <input v-model="form.phone" type="tel" class="input input-bordered w-full" placeholder="+44..." required />
+        <div class="flex flex-col">
+          <label class="label"><span class="text-sm">Phone *</span></label>
+          <input v-model="form.phone" type="tel" class="input w-full" placeholder="+44..." required />
         </div>
       </div>
 
-      <div class="form-control">
-        <label class="label"><span class="label-text">Email</span></label>
-        <input v-model="form.email" type="email" class="input input-bordered w-full" placeholder="email@example.com" />
+      <div class="flex flex-col">
+        <label class="label"><span class="text-sm">Email</span></label>
+        <input v-model="form.email" type="email" class="input w-full" placeholder="email@example.com" />
       </div>
 
       <div class="divider text-sm">Address</div>
-      <div class="form-control">
-        <label class="label"><span class="label-text">Address</span></label>
-        <input v-model="form.address" type="text" class="input input-bordered w-full" />
+      <div class="flex flex-col">
+        <label class="label"><span class="text-sm">Address</span></label>
+        <input v-model="form.address" type="text" class="input w-full" />
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div class="form-control">
-          <label class="label"><span class="label-text">City</span></label>
-          <input v-model="form.city" type="text" class="input input-bordered w-full" />
+        <div class="flex flex-col">
+          <label class="label"><span class="text-sm">City</span></label>
+          <input v-model="form.city" type="text" class="input w-full" />
         </div>
-        <div class="form-control">
-          <label class="label"><span class="label-text">Postcode</span></label>
-          <input v-model="form.postcode" type="text" class="input input-bordered w-full" />
+        <div class="flex flex-col">
+          <label class="label"><span class="text-sm">Postcode</span></label>
+          <input v-model="form.postcode" type="text" class="input w-full" />
         </div>
       </div>
     </div>
@@ -53,26 +53,26 @@
     <!-- Emergency Tab -->
     <div v-show="activeTab === 'emergency'" class="space-y-4">
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div class="form-control">
-          <label class="label"><span class="label-text">Emergency contact name</span></label>
-          <input v-model="form.emergencyName" type="text" class="input input-bordered w-full" />
+        <div class="flex flex-col">
+          <label class="label"><span class="text-sm">Emergency contact name</span></label>
+          <input v-model="form.emergencyName" type="text" class="input w-full" />
         </div>
-        <div class="form-control">
-          <label class="label"><span class="label-text">Emergency phone</span></label>
-          <input v-model="form.emergencyNumber" type="tel" class="input input-bordered w-full" />
+        <div class="flex flex-col">
+          <label class="label"><span class="text-sm">Emergency phone</span></label>
+          <input v-model="form.emergencyNumber" type="tel" class="input w-full" />
         </div>
       </div>
-      <div class="form-control">
-        <label class="label"><span class="label-text">Emergency email</span></label>
-        <input v-model="form.emergencyEmail" type="email" class="input input-bordered w-full" />
+      <div class="flex flex-col">
+        <label class="label"><span class="text-sm">Emergency email</span></label>
+        <input v-model="form.emergencyEmail" type="email" class="input w-full" />
       </div>
     </div>
 
     <!-- House Access Tab -->
     <div v-show="activeTab === 'access'" class="space-y-4">
-      <div class="form-control">
-        <label class="label"><span class="label-text">House access</span></label>
-        <select v-model="form.houseAccess" class="select select-bordered w-full">
+      <div class="flex flex-col">
+        <label class="label"><span class="text-sm">House access</span></label>
+        <select v-model="form.houseAccess" class="select w-full">
           <option value="">Not specified</option>
           <option value="key_safe">Key safe</option>
           <option value="key_held">Key held by business</option>
@@ -80,46 +80,46 @@
           <option value="other">Other</option>
         </select>
       </div>
-      <div class="form-control">
-        <label class="label"><span class="label-text">Access notes</span></label>
-        <textarea v-model="form.houseAccessNote" class="textarea textarea-bordered w-full" rows="3" placeholder="Key safe code, instructions, etc." />
+      <div class="flex flex-col">
+        <label class="label"><span class="text-sm">Access notes</span></label>
+        <textarea v-model="form.houseAccessNote" class="textarea w-full" rows="3" placeholder="Key safe code, instructions, etc." />
       </div>
     </div>
 
     <!-- Settings Tab -->
     <div v-show="activeTab === 'settings'" class="space-y-4">
-      <div class="form-control">
-        <label class="label"><span class="label-text">Default staff</span></label>
-        <input v-model="form.defaultStaffId" type="text" class="input input-bordered w-full" placeholder="Staff member ID" />
+      <div class="flex flex-col">
+        <label class="label"><span class="text-sm">Default staff</span></label>
+        <input v-model="form.defaultStaffId" type="text" class="input w-full" placeholder="Staff member ID" />
       </div>
-      <div class="form-control">
-        <label class="label"><span class="label-text">Group</span></label>
-        <select v-model="form.groupId" class="select select-bordered w-full">
+      <div class="flex flex-col">
+        <label class="label"><span class="text-sm">Group</span></label>
+        <select v-model="form.groupId" class="select w-full">
           <option value="">No group</option>
           <option v-for="g in groups" :key="g.id" :value="g.id">{{ g.name }}</option>
         </select>
       </div>
-      <div class="form-control">
-        <label class="label"><span class="label-text">Color</span></label>
-        <input v-model="form.color" type="color" class="input input-bordered w-16 h-10 p-1 cursor-pointer" />
+      <div class="flex flex-col">
+        <label class="label"><span class="text-sm">Color</span></label>
+        <input v-model="form.color" type="color" class="input w-16 h-10 p-1 cursor-pointer" />
       </div>
-      <div class="form-control">
+      <div class="flex flex-col">
         <label class="label cursor-pointer justify-start gap-2">
           <input v-model="form.canBook" type="checkbox" class="toggle toggle-primary" />
-          <span class="label-text">Booking enabled</span>
+          <span class="text-sm">Booking enabled</span>
         </label>
       </div>
     </div>
 
     <!-- Notes Tab -->
     <div v-show="activeTab === 'notes'" class="space-y-4">
-      <div class="form-control">
-        <label class="label"><span class="label-text">Notes (searchable)</span></label>
-        <textarea v-model="notesSearchableText" class="textarea textarea-bordered w-full" rows="4" placeholder="Notes visible in search results..." />
+      <div class="flex flex-col">
+        <label class="label"><span class="text-sm">Notes (searchable)</span></label>
+        <textarea v-model="notesSearchableText" class="textarea w-full" rows="4" placeholder="Notes visible in search results..." />
       </div>
-      <div class="form-control">
-        <label class="label"><span class="label-text">Private notes</span></label>
-        <textarea v-model="notesNonSearchableText" class="textarea textarea-bordered w-full" rows="4" placeholder="Private notes not included in search..." />
+      <div class="flex flex-col">
+        <label class="label"><span class="text-sm">Private notes</span></label>
+        <textarea v-model="notesNonSearchableText" class="textarea w-full" rows="4" placeholder="Private notes not included in search..." />
       </div>
     </div>
 
@@ -143,7 +143,7 @@
 </template>
 
 <script setup>
-import { validateCreateUser, validateUpdateUser } from '~/shared/user.js'
+import { validateCreateUser, validateUpdateUser } from '~~/shared/user.js'
 
 /**
  * ClientForm — merged form with mode prop (create/edit/profile).

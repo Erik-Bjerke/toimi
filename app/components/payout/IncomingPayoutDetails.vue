@@ -1,5 +1,5 @@
 <template>
-  <div class="card card-bordered bg-base-100 shadow-sm">
+  <div class="card card-border bg-base-100 shadow-sm">
     <div class="card-body p-4 space-y-3">
       <h3 class="card-title text-base">{{ $t('payout.incomingPayout') }}</h3>
 

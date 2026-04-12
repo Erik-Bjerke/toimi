@@ -1,5 +1,5 @@
-import { validateCreateUser } from '~/shared/user.js'
-import { createStaff } from '~/server/services/staffService.js'
+import { validateCreateUser } from '~~/shared/user.js'
+import { createStaff } from '~~/server/services/staffService.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

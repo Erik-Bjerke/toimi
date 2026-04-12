@@ -5,13 +5,13 @@
       <input
         v-model="search"
         type="text"
-        class="input input-bordered input-sm w-full"
+        class="input-sm w-full"
         placeholder="Search conversations..."
       />
     </div>
 
     <!-- Tabs -->
-    <div class="tabs tabs-boxed mx-3 mt-2">
+    <div class="tabs tabs-box mx-3 mt-2">
       <button
         class="tab tab-sm"
         :class="{ 'tab-active': activeTab === 'dm' }"

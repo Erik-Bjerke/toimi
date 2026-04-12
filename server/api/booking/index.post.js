@@ -1,5 +1,5 @@
-import { validateCreateBooking } from '~/shared/booking.js'
-import { createBooking } from '~/server/services/bookingService.js'
+import { validateCreateBooking } from '~~/shared/booking.js'
+import { createBooking } from '~~/server/services/bookingService.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

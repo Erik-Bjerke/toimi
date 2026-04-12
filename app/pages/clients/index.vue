@@ -16,16 +16,16 @@
     <template v-else>
       <!-- Search and filters -->
       <div class="flex flex-col sm:flex-row gap-3">
-        <div class="form-control flex-1">
+        <div class="flex flex-col flex-1">
           <input
             v-model="searchQuery"
             type="text"
-            class="input input-bordered w-full"
+            class="input w-full"
             placeholder="Search by name, phone, email..."
             @input="onSearchInput"
           />
         </div>
-        <select v-model="selectedGroupId" class="select select-bordered w-full sm:w-48" @change="loadClients">
+        <select v-model="selectedGroupId" class="select w-full sm:w-48" @change="loadClients">
           <option value="">All groups</option>
           <option v-for="g in groups" :key="g.id" :value="g.id">{{ g.name }}</option>
         </select>
@@ -57,7 +57,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="client in clients" :key="client.id || client.membership_id" class="hover">
+            <tr v-for="client in clients" :key="client.id || client.membership_id" class="hover:bg-base-200">
               <td>
                 <div class="flex items-center gap-3">
                   <div class="avatar placeholder">

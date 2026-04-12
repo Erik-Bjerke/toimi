@@ -1,5 +1,5 @@
-import { getSession } from '~/server/services/sessionService.js'
-import * as sessionQueries from '~/server/db/queries/serviceSessions.js'
+import { getSession } from '~~/server/services/sessionService.js'
+import * as sessionQueries from '~~/server/db/queries/serviceSessions.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

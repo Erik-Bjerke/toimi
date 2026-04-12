@@ -1,5 +1,5 @@
-import { getInvoice, deleteInvoice } from '~/server/services/invoiceService.js'
-import { PERMISSIONS } from '~/server/utils/permissions.js'
+import { getInvoice, deleteInvoice } from '~~/server/services/invoiceService.js'
+import { PERMISSIONS } from '~~/server/utils/permissions.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

@@ -17,15 +17,15 @@
         <div class="card-body space-y-4">
           <h2 class="card-title text-lg">General</h2>
 
-          <div class="form-control">
-            <label class="label"><span class="label-text">Calendar months ahead</span></label>
+          <div class="flex flex-col">
+            <label class="label"><span class="text-sm">Calendar months ahead</span></label>
             <div class="flex gap-2">
               <input
                 v-model.number="settingsMap.calendar_months_ahead"
                 type="number"
                 min="1"
                 max="12"
-                class="input input-bordered w-full"
+                class="input w-full"
               />
               <button class="btn btn-primary btn-sm" :disabled="savingKey === 'calendar_months_ahead'" @click="save('calendar_months_ahead')">
                 <span v-if="savingKey === 'calendar_months_ahead'" class="loading loading-spinner loading-xs" />
@@ -34,14 +34,14 @@
             </div>
           </div>
 
-          <div class="form-control">
-            <label class="label"><span class="label-text">Max resources per booking</span></label>
+          <div class="flex flex-col">
+            <label class="label"><span class="text-sm">Max resources per booking</span></label>
             <div class="flex gap-2">
               <input
                 v-model.number="settingsMap.max_resources_per_booking"
                 type="number"
                 min="1"
-                class="input input-bordered w-full"
+                class="input w-full"
               />
               <button class="btn btn-primary btn-sm" :disabled="savingKey === 'max_resources_per_booking'" @click="save('max_resources_per_booking')">
                 <span v-if="savingKey === 'max_resources_per_booking'" class="loading loading-spinner loading-xs" />
@@ -50,13 +50,13 @@
             </div>
           </div>
 
-          <div class="form-control">
-            <label class="label"><span class="label-text">Default currency</span></label>
+          <div class="flex flex-col">
+            <label class="label"><span class="text-sm">Default currency</span></label>
             <div class="flex gap-2">
               <input
                 v-model="settingsMap.default_currency"
                 type="text"
-                class="input input-bordered w-full"
+                class="input w-full"
                 placeholder="GBP"
               />
               <button class="btn btn-primary btn-sm" :disabled="savingKey === 'default_currency'" @click="save('default_currency')">
@@ -66,10 +66,10 @@
             </div>
           </div>
 
-          <div class="form-control">
-            <label class="label"><span class="label-text">Time format</span></label>
+          <div class="flex flex-col">
+            <label class="label"><span class="text-sm">Time format</span></label>
             <div class="flex gap-2">
-              <select v-model="settingsMap.time_format" class="select select-bordered w-full">
+              <select v-model="settingsMap.time_format" class="select w-full">
                 <option value="12h">12-hour</option>
                 <option value="24h">24-hour</option>
               </select>
@@ -87,9 +87,9 @@
         <div class="card-body space-y-4">
           <h2 class="card-title text-lg">Notifications &amp; Behaviour</h2>
 
-          <div class="form-control">
+          <div class="flex flex-col">
             <label class="label cursor-pointer">
-              <span class="label-text">Email notifications enabled</span>
+              <span class="text-sm">Email notifications enabled</span>
               <input
                 type="checkbox"
                 class="toggle toggle-primary"
@@ -99,9 +99,9 @@
             </label>
           </div>
 
-          <div class="form-control">
+          <div class="flex flex-col">
             <label class="label cursor-pointer">
-              <span class="label-text">SMS notifications enabled</span>
+              <span class="text-sm">SMS notifications enabled</span>
               <input
                 type="checkbox"
                 class="toggle toggle-primary"
@@ -111,9 +111,9 @@
             </label>
           </div>
 
-          <div class="form-control">
+          <div class="flex flex-col">
             <label class="label cursor-pointer">
-              <span class="label-text">Booking confirmation required</span>
+              <span class="text-sm">Booking confirmation required</span>
               <input
                 type="checkbox"
                 class="toggle toggle-primary"

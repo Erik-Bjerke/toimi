@@ -1,12 +1,12 @@
 <template>
   <div class="space-y-2">
-    <label class="label"><span class="label-text font-medium">Booking Flow Type</span></label>
+    <label class="label"><span class="text-sm font-medium">Booking Flow Type</span></label>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
       <button
         v-for="flow in flowTypes"
         :key="flow.value"
         type="button"
-        class="card card-bordered cursor-pointer transition-colors"
+        class="card card-border cursor-pointer transition-colors"
         :class="modelValue === flow.value ? 'border-primary bg-primary/10' : 'hover:border-base-300'"
         @click="$emit('update:modelValue', flow.value)"
       >

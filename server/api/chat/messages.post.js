@@ -1,5 +1,5 @@
-import { validateSendMessage } from '~/shared/chat.js'
-import { sendMessage, forwardMessage, deleteMessage } from '~/server/services/chatService.js'
+import { validateSendMessage } from '~~/shared/chat.js'
+import { sendMessage, forwardMessage, deleteMessage } from '~~/server/services/chatService.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

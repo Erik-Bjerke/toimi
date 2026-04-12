@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-4">
     <!-- Records grouped by type -->
-    <div v-for="group in groupedRecords" :key="group.type" class="card card-bordered bg-base-100">
+    <div v-for="group in groupedRecords" :key="group.type" class="card card-border bg-base-100">
       <div class="card-body p-4">
         <h3 class="card-title text-base capitalize">{{ group.type.replace(/_/g, ' ') }}</h3>
 
@@ -20,11 +20,11 @@
             <tbody>
               <tr v-for="record in group.records" :key="record.id || record._tempId">
                 <td>
-                  <input v-if="record._editing" v-model="record.name" type="text" class="input input-bordered input-xs w-32" />
+                  <input v-if="record._editing" v-model="record.name" type="text" class="input-xs w-32" />
                   <span v-else>{{ record.name || '—' }}</span>
                 </td>
                 <td>
-                  <select v-if="record._editing" v-model="record.status" class="select select-bordered select-xs">
+                  <select v-if="record._editing" v-model="record.status" class="select select-xs">
                     <option value="">None</option>
                     <option value="done">Done</option>
                     <option value="pending">Pending</option>
@@ -35,7 +35,7 @@
                   </span>
                 </td>
                 <td>
-                  <input v-if="record._editing" v-model="record.nextDueDate" type="date" class="input input-bordered input-xs" />
+                  <input v-if="record._editing" v-model="record.nextDueDate" type="date" class="input-xs" />
                   <span v-else>{{ record.next_due_date ? formatDate(record.next_due_date) : '—' }}</span>
                 </td>
                 <td>
@@ -45,7 +45,7 @@
                   <span v-else>—</span>
                 </td>
                 <td>
-                  <input v-if="record._editing" v-model="record.certificate" type="text" class="input input-bordered input-xs w-32" placeholder="Certificate ref" />
+                  <input v-if="record._editing" v-model="record.certificate" type="text" class="input-xs w-32" placeholder="Certificate ref" />
                   <span v-else>{{ record.certificate || '—' }}</span>
                 </td>
                 <td>
@@ -63,9 +63,9 @@
 
     <!-- Add new record type -->
     <div class="flex gap-2 items-end">
-      <div class="form-control">
-        <label class="label"><span class="label-text text-sm">New record type</span></label>
-        <input v-model="newRecordType" type="text" class="input input-bordered input-sm" placeholder="e.g. vaccination, treatment" />
+      <div class="flex flex-col">
+        <label class="label"><span class="text-sm text-sm">New record type</span></label>
+        <input v-model="newRecordType" type="text" class="input-sm" placeholder="e.g. vaccination, treatment" />
       </div>
       <button class="btn btn-sm btn-outline" :disabled="!newRecordType.trim()" @click="addRecordType">Add Type</button>
     </div>

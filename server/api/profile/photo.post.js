@@ -1,4 +1,4 @@
-import { updatePhoto } from '~/server/services/profileService.js'
+import { updatePhoto } from '~~/server/services/profileService.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

@@ -1,4 +1,4 @@
-import { sendToUser } from '~/server/services/notificationService.js'
+import { sendToUser } from '~~/server/services/notificationService.js'
 
 /**
  * POST /api/push/send

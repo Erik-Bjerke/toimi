@@ -1,4 +1,4 @@
-import { findSessionCountsByDateRange } from '~/server/db/queries/serviceSessions.js'
+import { findSessionCountsByDateRange } from '~~/server/db/queries/serviceSessions.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

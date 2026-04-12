@@ -1,4 +1,4 @@
-import { getService, updateExclusions } from '~/server/services/serviceService.js'
+import { getService, updateExclusions } from '~~/server/services/serviceService.js'
 
 const VALID_TARGET_TYPES = ['client', 'resource']
 const VALID_TIME_TYPES = ['wholeDay', 'timeRange']

@@ -1,4 +1,4 @@
-import { requestDownload } from '~/server/services/fileService.js'
+import { requestDownload } from '~~/server/services/fileService.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

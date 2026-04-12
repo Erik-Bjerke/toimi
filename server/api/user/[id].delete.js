@@ -1,4 +1,4 @@
-import { deleteClient } from '~/server/services/userService.js'
+import { deleteClient } from '~~/server/services/userService.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

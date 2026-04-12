@@ -14,7 +14,7 @@
 
     <template v-else-if="currentPayout">
       <!-- Payout header -->
-      <div class="card card-bordered bg-base-100 shadow-sm">
+      <div class="card card-border bg-base-100 shadow-sm">
         <div class="card-body space-y-3">
           <div class="flex items-center gap-3">
             <span class="badge badge-lg" :class="statusBadgeClass(currentPayout.status)">

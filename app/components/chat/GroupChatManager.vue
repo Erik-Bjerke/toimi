@@ -1,26 +1,26 @@
 <template>
-  <div class="card card-bordered bg-base-100 shadow-sm">
+  <div class="card card-border bg-base-100 shadow-sm">
     <div class="card-body p-4 space-y-4">
       <h3 class="card-title text-base">{{ isEditing ? 'Edit Group' : 'New Group' }}</h3>
 
       <!-- Group name -->
-      <div class="form-control">
-        <label class="label"><span class="label-text">Group Name</span></label>
+      <div class="flex flex-col">
+        <label class="label"><span class="text-sm">Group Name</span></label>
         <input
           v-model="groupName"
           type="text"
-          class="input input-bordered input-sm"
+          class="input-sm"
           placeholder="Enter group name"
         />
       </div>
 
       <!-- Member search -->
-      <div class="form-control">
-        <label class="label"><span class="label-text">Add Members</span></label>
+      <div class="flex flex-col">
+        <label class="label"><span class="text-sm">Add Members</span></label>
         <input
           v-model="memberSearch"
           type="text"
-          class="input input-bordered input-sm"
+          class="input-sm"
           placeholder="Search users..."
           @input="onSearchInput"
         />
@@ -41,7 +41,7 @@
 
       <!-- Selected members -->
       <div v-if="selectedMembers.length" class="space-y-1">
-        <label class="label"><span class="label-text text-sm">Members ({{ selectedMembers.length }})</span></label>
+        <label class="label"><span class="text-sm text-sm">Members ({{ selectedMembers.length }})</span></label>
         <div class="flex flex-wrap gap-1">
           <span
             v-for="member in selectedMembers"
@@ -56,7 +56,7 @@
 
       <!-- Existing members (edit mode) -->
       <div v-if="isEditing && existingMembers.length" class="space-y-1">
-        <label class="label"><span class="label-text text-sm">Current Members</span></label>
+        <label class="label"><span class="text-sm text-sm">Current Members</span></label>
         <div class="flex flex-wrap gap-1">
           <span
             v-for="member in existingMembers"

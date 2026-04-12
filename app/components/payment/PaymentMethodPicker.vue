@@ -1,7 +1,7 @@
 <template>
-  <div class="form-control">
+  <div class="flex flex-col">
     <label class="label">
-      <span class="label-text font-medium">{{ $t('payment.selectMethod') }}</span>
+      <span class="text-sm font-medium">{{ $t('payment.selectMethod') }}</span>
     </label>
 
     <div class="flex flex-col gap-2">

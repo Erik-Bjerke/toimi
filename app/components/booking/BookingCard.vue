@@ -1,6 +1,6 @@
 <template>
   <div
-    class="card card-compact bg-base-100 shadow-sm border border-base-300 cursor-pointer hover:shadow-md transition-shadow"
+    class="card card-sm bg-base-100 shadow-sm border border-base-300 cursor-pointer hover:shadow-md transition-shadow"
     @click="emit('click', session)"
   >
     <div class="card-body p-3 gap-2">

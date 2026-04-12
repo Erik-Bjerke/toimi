@@ -41,7 +41,7 @@ function formatLocation(location) {
 </script>
 
 <template>
-  <div class="card card-compact bg-base-100 shadow-sm border border-base-300">
+  <div class="card card-sm bg-base-100 shadow-sm border border-base-300">
     <div
       class="card-body cursor-pointer"
       @click="toggleExpanded"

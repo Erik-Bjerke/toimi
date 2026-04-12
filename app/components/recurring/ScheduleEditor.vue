@@ -1,13 +1,13 @@
 <template>
   <div class="space-y-4">
     <!-- Schedule type selector -->
-    <div class="form-control">
+    <div class="flex flex-col">
       <label class="label">
-        <span class="label-text">{{ $t('recurring.scheduleType') }}</span>
+        <span class="text-sm">{{ $t('recurring.scheduleType') }}</span>
       </label>
       <select
         :value="scheduleType"
-        class="select select-bordered w-full"
+        class="select w-full"
         @change="onTypeChange($event.target.value)"
       >
         <option value="weekly">{{ $t('recurring.weekly') }}</option>
@@ -18,9 +18,9 @@
     </div>
 
     <!-- Weekly: day checkboxes -->
-    <div v-if="scheduleType === 'weekly'" class="form-control">
+    <div v-if="scheduleType === 'weekly'" class="flex flex-col">
       <label class="label">
-        <span class="label-text">{{ $t('recurring.selectDays') }}</span>
+        <span class="text-sm">{{ $t('recurring.selectDays') }}</span>
       </label>
       <div class="flex flex-wrap gap-2">
         <label
@@ -35,15 +35,15 @@
             :checked="weeklyDays.includes(dayIndex)"
             @change="toggleWeeklyDay(dayIndex)"
           />
-          <span class="label-text" :class="{ 'text-primary-content': weeklyDays.includes(dayIndex) }">{{ dayLabel }}</span>
+          <span class="text-sm" :class="{ 'text-primary-content': weeklyDays.includes(dayIndex) }">{{ dayLabel }}</span>
         </label>
       </div>
     </div>
 
     <!-- Monthly by day: day-of-month multi-select -->
-    <div v-if="scheduleType === 'monthly_by_day'" class="form-control">
+    <div v-if="scheduleType === 'monthly_by_day'" class="flex flex-col">
       <label class="label">
-        <span class="label-text">{{ $t('recurring.selectDaysOfMonth') }}</span>
+        <span class="text-sm">{{ $t('recurring.selectDaysOfMonth') }}</span>
       </label>
       <div class="flex flex-wrap gap-1">
         <button
@@ -61,13 +61,13 @@
 
     <!-- Monthly by weekday: weekday + occurrence -->
     <div v-if="scheduleType === 'monthly_by_weekday'" class="flex flex-col sm:flex-row gap-3">
-      <div class="form-control flex-1">
+      <div class="flex flex-col flex-1">
         <label class="label">
-          <span class="label-text">{{ $t('recurring.weekday') }}</span>
+          <span class="text-sm">{{ $t('recurring.weekday') }}</span>
         </label>
         <select
           v-model.number="weekdayValue"
-          class="select select-bordered w-full"
+          class="select w-full"
           @change="emitWeekdayConfig"
         >
           <option v-for="(dayLabel, dayIndex) in dayLabels" :key="dayIndex" :value="dayIndex">
@@ -75,13 +75,13 @@
           </option>
         </select>
       </div>
-      <div class="form-control flex-1">
+      <div class="flex flex-col flex-1">
         <label class="label">
-          <span class="label-text">{{ $t('recurring.occurrence') }}</span>
+          <span class="text-sm">{{ $t('recurring.occurrence') }}</span>
         </label>
         <select
           v-model.number="occurrenceValue"
-          class="select select-bordered w-full"
+          class="select w-full"
           @change="emitWeekdayConfig"
         >
           <option :value="1">{{ $t('recurring.first') }}</option>

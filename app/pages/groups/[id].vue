@@ -42,7 +42,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="client in members" :key="client.id || client.membership_id" class="hover">
+            <tr v-for="client in members" :key="client.id || client.membership_id" class="hover:bg-base-200">
               <td>
                 <div class="flex items-center gap-3">
                   <div class="avatar placeholder">

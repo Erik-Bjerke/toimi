@@ -33,7 +33,7 @@
       <div class="flex flex-col sm:flex-row gap-3">
         <select
           v-model="enabledFilter"
-          class="select select-bordered w-full sm:w-48"
+          class="select w-full sm:w-48"
           @change="loadMandates"
         >
           <option value="">{{ $t('recurring.allStatuses') }}</option>

@@ -18,29 +18,29 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
-          <div class="form-control">
-            <label class="label"><span class="label-text">Phone</span></label>
+          <div class="flex flex-col">
+            <label class="label"><span class="text-sm">Phone</span></label>
             <input
               v-model="form.phone"
               type="tel"
-              class="input input-bordered"
+              class="input"
               placeholder="+44..."
             />
           </div>
-          <div class="form-control">
-            <label class="label"><span class="label-text">Name</span></label>
+          <div class="flex flex-col">
+            <label class="label"><span class="text-sm">Name</span></label>
             <input
               v-model="form.name"
               type="text"
-              class="input input-bordered"
+              class="input"
               placeholder="Guest name"
             />
           </div>
         </div>
 
-        <div class="form-control mt-2">
-          <label class="label"><span class="label-text">Permission Level</span></label>
-          <select v-model="form.permissionLevel" class="select select-bordered w-full sm:w-64">
+        <div class="flex flex-col mt-2">
+          <label class="label"><span class="text-sm">Permission Level</span></label>
+          <select v-model="form.permissionLevel" class="select w-full sm:w-64">
             <option value="read_only">Read Only</option>
             <option value="full">Full Access</option>
           </select>
@@ -82,7 +82,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="guest in guests" :key="guest.id" class="hover">
+          <tr v-for="guest in guests" :key="guest.id" class="hover:bg-base-200">
             <td>
               <div class="flex items-center gap-3">
                 <div class="avatar placeholder">

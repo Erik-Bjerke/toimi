@@ -35,7 +35,7 @@
                 :checked="selected.includes(perm.value)"
                 @change="togglePermission(perm.value)"
               />
-              <span class="label-text">{{ perm.label }}</span>
+              <span class="text-sm">{{ perm.label }}</span>
             </label>
           </div>
         </div>

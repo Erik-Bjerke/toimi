@@ -1,4 +1,4 @@
-import * as membershipQueries from '~/server/db/queries/memberships.js'
+import * as membershipQueries from '~~/server/db/queries/memberships.js'
 
 /**
  * Revoke guest access by soft-deleting the guest membership.

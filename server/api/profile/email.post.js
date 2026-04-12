@@ -1,5 +1,5 @@
-import { isValidEmail } from '~/shared/user.js'
-import { requestEmailChange } from '~/server/services/profileService.js'
+import { isValidEmail } from '~~/shared/user.js'
+import { requestEmailChange } from '~~/server/services/profileService.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

@@ -10,7 +10,7 @@ import {
   handleSubscriptionUpdated,
   handleSubscriptionDeleted,
   handlePaymentFailed,
-} from '~/server/services/subscriptionService.js'
+} from '~~/server/services/subscriptionService.js'
 
 /**
  * Handle platform-level Stripe webhook events.

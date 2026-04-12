@@ -1,6 +1,6 @@
-import { validateCreateInvoice } from '~/shared/invoice.js'
-import { createInvoice } from '~/server/services/invoiceService.js'
-import { PERMISSIONS } from '~/server/utils/permissions.js'
+import { validateCreateInvoice } from '~~/shared/invoice.js'
+import { createInvoice } from '~~/server/services/invoiceService.js'
+import { PERMISSIONS } from '~~/server/utils/permissions.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

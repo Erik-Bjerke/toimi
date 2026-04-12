@@ -1,4 +1,4 @@
-import { getService, updateDiscounts } from '~/server/services/serviceService.js'
+import { getService, updateDiscounts } from '~~/server/services/serviceService.js'
 
 const VALID_DISCOUNT_TYPES = ['early_booking', 'late_booking', 'multiple_resources', 'multiple_bookings', 'weekday']
 

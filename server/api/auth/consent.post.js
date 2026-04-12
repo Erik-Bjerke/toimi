@@ -1,4 +1,4 @@
-import { updateMembershipConsents } from '~/server/db/queries/auth.js'
+import { updateMembershipConsents } from '~~/server/db/queries/auth.js'
 
 /**
  * POST /api/auth/consent

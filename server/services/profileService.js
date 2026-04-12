@@ -1,6 +1,6 @@
 import crypto from 'node:crypto'
 import * as userQueries from '../db/queries/users.js'
-import { validateUpdateUser, isValidEmail } from '~/shared/user.js'
+import { validateUpdateUser, isValidEmail } from '~~/shared/user.js'
 
 const EMAIL_TOKEN_EXPIRY_MINUTES = 30
 

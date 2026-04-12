@@ -5,22 +5,22 @@
 
       <!-- Step 1: Phone number -->
       <form v-if="step === 'phone'" @submit.prevent="handleRequestOtp">
-        <div class="form-control mb-4">
+        <div class="flex flex-col mb-4">
           <label class="label">
-            <span class="label-text">Phone number</span>
+            <span class="text-sm">Phone number</span>
           </label>
           <input
             ref="phoneInputRef"
             v-model="phone"
             type="tel"
             inputmode="tel"
-            class="input input-bordered w-full"
+            class="input w-full"
             :class="{ 'input-error': errors.phone }"
             placeholder="+44 7700 900000"
             autocomplete="tel"
           />
           <label v-if="errors.phone" class="label">
-            <span class="label-text-alt text-error">{{ errors.phone }}</span>
+            <span class="text-xs text-error">{{ errors.phone }}</span>
           </label>
         </div>
         <button
@@ -95,7 +95,7 @@
 </template>
 
 <script setup>
-import { validateOtpRequest, validateLoginPayload } from '~/shared/auth.js'
+import { validateOtpRequest, validateLoginPayload } from '~~/shared/auth.js'
 
 definePageMeta({
   layout: 'auth',

@@ -35,19 +35,19 @@
 
       <!-- Quick links -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <NuxtLink to="/money/payouts" class="card card-bordered bg-base-100 shadow-sm hover:shadow-md transition-shadow">
+        <NuxtLink to="/money/payouts" class="card card-border bg-base-100 shadow-sm hover:shadow-md transition-shadow">
           <div class="card-body p-4 text-center">
             <h3 class="font-semibold">{{ $t('payout.payouts') }}</h3>
             <p class="text-sm text-base-content/60">{{ $t('money.viewPayouts') }}</p>
           </div>
         </NuxtLink>
-        <NuxtLink to="/money/payments" class="card card-bordered bg-base-100 shadow-sm hover:shadow-md transition-shadow">
+        <NuxtLink to="/money/payments" class="card card-border bg-base-100 shadow-sm hover:shadow-md transition-shadow">
           <div class="card-body p-4 text-center">
             <h3 class="font-semibold">{{ $t('nav.payments') }}</h3>
             <p class="text-sm text-base-content/60">{{ $t('money.viewPayments') }}</p>
           </div>
         </NuxtLink>
-        <NuxtLink to="/money/bank-account" class="card card-bordered bg-base-100 shadow-sm hover:shadow-md transition-shadow">
+        <NuxtLink to="/money/bank-account" class="card card-border bg-base-100 shadow-sm hover:shadow-md transition-shadow">
           <div class="card-body p-4 text-center">
             <h3 class="font-semibold">{{ $t('money.bankAccount') }}</h3>
             <p class="text-sm text-base-content/60">{{ $t('money.manageBankAccount') }}</p>

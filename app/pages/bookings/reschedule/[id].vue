@@ -24,12 +24,12 @@
         </div>
 
         <!-- New date -->
-        <div class="form-control">
-          <label class="label"><span class="label-text font-medium">New Date</span></label>
+        <div class="flex flex-col">
+          <label class="label"><span class="text-sm font-medium">New Date</span></label>
           <input
             v-model="newDate"
             type="date"
-            class="input input-bordered w-full"
+            class="input w-full"
           />
         </div>
 

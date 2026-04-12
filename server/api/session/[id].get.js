@@ -1,4 +1,4 @@
-import { getSession } from '~/server/services/sessionService.js'
+import { getSession } from '~~/server/services/sessionService.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

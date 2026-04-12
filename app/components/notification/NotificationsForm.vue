@@ -4,7 +4,7 @@
       <h2 class="card-title text-lg">{{ $t('notifications.preferences') }}</h2>
 
       <!-- Push notification permission -->
-      <div class="form-control mb-4">
+      <div class="flex flex-col mb-4">
         <label class="label cursor-pointer justify-start gap-3">
           <input
             type="checkbox"
@@ -15,7 +15,7 @@
             aria-label="Enable push notifications"
           />
           <div>
-            <span class="label-text font-medium">{{ $t('notifications.pushNotifications') }}</span>
+            <span class="text-sm font-medium">{{ $t('notifications.pushNotifications') }}</span>
             <p class="text-xs opacity-60">
               {{ pushSupported ? $t('notifications.pushDescription') : $t('notifications.pushNotSupported') }}
             </p>
@@ -30,7 +30,7 @@
         <div
           v-for="pref in preferenceOptions"
           :key="pref.key"
-          class="form-control"
+          class="flex flex-col"
         >
           <label class="label cursor-pointer justify-start gap-3 py-2">
             <input
@@ -42,7 +42,7 @@
               :aria-label="pref.label"
             />
             <div>
-              <span class="label-text text-sm">{{ pref.label }}</span>
+              <span class="text-sm text-sm">{{ pref.label }}</span>
               <p v-if="pref.description" class="text-xs opacity-60">{{ pref.description }}</p>
             </div>
           </label>

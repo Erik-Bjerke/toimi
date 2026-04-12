@@ -16,9 +16,9 @@
         <div class="card-body space-y-4">
           <h2 class="card-title text-lg">Notification Channels</h2>
 
-          <div class="form-control">
+          <div class="flex flex-col">
             <label class="label cursor-pointer">
-              <span class="label-text">Email notifications</span>
+              <span class="text-sm">Email notifications</span>
               <input
                 type="checkbox"
                 class="toggle toggle-primary"
@@ -28,9 +28,9 @@
             </label>
           </div>
 
-          <div class="form-control">
+          <div class="flex flex-col">
             <label class="label cursor-pointer">
-              <span class="label-text">SMS notifications</span>
+              <span class="text-sm">SMS notifications</span>
               <input
                 type="checkbox"
                 class="toggle toggle-primary"
@@ -40,9 +40,9 @@
             </label>
           </div>
 
-          <div class="form-control">
+          <div class="flex flex-col">
             <label class="label cursor-pointer">
-              <span class="label-text">Push notifications</span>
+              <span class="text-sm">Push notifications</span>
               <input
                 type="checkbox"
                 class="toggle toggle-primary"
@@ -52,9 +52,9 @@
             </label>
           </div>
 
-          <div class="form-control">
+          <div class="flex flex-col">
             <label class="label cursor-pointer">
-              <span class="label-text">Booking reminders</span>
+              <span class="text-sm">Booking reminders</span>
               <input
                 type="checkbox"
                 class="toggle toggle-primary"

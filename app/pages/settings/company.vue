@@ -31,31 +31,31 @@
         <div class="card-body">
           <h2 class="card-title text-lg">Business Details</h2>
           <form @submit.prevent="handleSave">
-            <div class="form-control mb-3">
-              <label class="label"><span class="label-text">Company name</span></label>
-              <input v-model="form.name" type="text" class="input input-bordered w-full" placeholder="Company name" />
+            <div class="flex flex-col mb-3">
+              <label class="label"><span class="text-sm">Company name</span></label>
+              <input v-model="form.name" type="text" class="input w-full" placeholder="Company name" />
             </div>
-            <div class="form-control mb-3">
-              <label class="label"><span class="label-text">Address</span></label>
-              <input v-model="form.address" type="text" class="input input-bordered w-full" placeholder="Address" />
+            <div class="flex flex-col mb-3">
+              <label class="label"><span class="text-sm">Address</span></label>
+              <input v-model="form.address" type="text" class="input w-full" placeholder="Address" />
             </div>
             <div class="grid grid-cols-2 gap-3 mb-3">
-              <div class="form-control">
-                <label class="label"><span class="label-text">City</span></label>
-                <input v-model="form.city" type="text" class="input input-bordered w-full" placeholder="City" />
+              <div class="flex flex-col">
+                <label class="label"><span class="text-sm">City</span></label>
+                <input v-model="form.city" type="text" class="input w-full" placeholder="City" />
               </div>
-              <div class="form-control">
-                <label class="label"><span class="label-text">Postcode</span></label>
-                <input v-model="form.postcode" type="text" class="input input-bordered w-full" placeholder="Postcode" />
+              <div class="flex flex-col">
+                <label class="label"><span class="text-sm">Postcode</span></label>
+                <input v-model="form.postcode" type="text" class="input w-full" placeholder="Postcode" />
               </div>
             </div>
-            <div class="form-control mb-3">
-              <label class="label"><span class="label-text">Business type</span></label>
-              <input v-model="form.business_type" type="text" class="input input-bordered w-full" placeholder="e.g. Dog Walking, Hair Salon" />
+            <div class="flex flex-col mb-3">
+              <label class="label"><span class="text-sm">Business type</span></label>
+              <input v-model="form.business_type" type="text" class="input w-full" placeholder="e.g. Dog Walking, Hair Salon" />
             </div>
-            <div class="form-control mb-4">
-              <label class="label"><span class="label-text">About us</span></label>
-              <textarea v-model="form.about" class="textarea textarea-bordered w-full" rows="4" placeholder="Tell clients about your business" />
+            <div class="flex flex-col mb-4">
+              <label class="label"><span class="text-sm">About us</span></label>
+              <textarea v-model="form.about" class="textarea w-full" rows="4" placeholder="Tell clients about your business" />
             </div>
 
             <div v-if="saveError" class="alert alert-error mb-3">
@@ -77,29 +77,29 @@
         <div class="card-body">
           <h2 class="card-title text-lg">Contact Information</h2>
           <form @submit.prevent="handleSaveContacts">
-            <div class="form-control mb-3">
-              <label class="label"><span class="label-text">Email</span></label>
-              <input v-model="contacts.email" type="email" class="input input-bordered w-full" placeholder="company@example.com" />
+            <div class="flex flex-col mb-3">
+              <label class="label"><span class="text-sm">Email</span></label>
+              <input v-model="contacts.email" type="email" class="input w-full" placeholder="company@example.com" />
             </div>
-            <div class="form-control mb-3">
-              <label class="label"><span class="label-text">Phone</span></label>
-              <input v-model="contacts.phone" type="tel" class="input input-bordered w-full" placeholder="+44 7700 900000" />
+            <div class="flex flex-col mb-3">
+              <label class="label"><span class="text-sm">Phone</span></label>
+              <input v-model="contacts.phone" type="tel" class="input w-full" placeholder="+44 7700 900000" />
             </div>
-            <div class="form-control mb-3">
-              <label class="label"><span class="label-text">Website</span></label>
-              <input v-model="contacts.website" type="url" class="input input-bordered w-full" placeholder="https://example.com" />
+            <div class="flex flex-col mb-3">
+              <label class="label"><span class="text-sm">Website</span></label>
+              <input v-model="contacts.website" type="url" class="input w-full" placeholder="https://example.com" />
             </div>
-            <div class="form-control mb-3">
-              <label class="label"><span class="label-text">Facebook</span></label>
-              <input v-model="contacts.facebook" type="url" class="input input-bordered w-full" placeholder="https://facebook.com/yourpage" />
+            <div class="flex flex-col mb-3">
+              <label class="label"><span class="text-sm">Facebook</span></label>
+              <input v-model="contacts.facebook" type="url" class="input w-full" placeholder="https://facebook.com/yourpage" />
             </div>
-            <div class="form-control mb-3">
-              <label class="label"><span class="label-text">Instagram</span></label>
-              <input v-model="contacts.instagram" type="text" class="input input-bordered w-full" placeholder="@yourhandle" />
+            <div class="flex flex-col mb-3">
+              <label class="label"><span class="text-sm">Instagram</span></label>
+              <input v-model="contacts.instagram" type="text" class="input w-full" placeholder="@yourhandle" />
             </div>
-            <div class="form-control mb-4">
-              <label class="label"><span class="label-text">Twitter</span></label>
-              <input v-model="contacts.twitter" type="text" class="input input-bordered w-full" placeholder="@yourhandle" />
+            <div class="flex flex-col mb-4">
+              <label class="label"><span class="text-sm">Twitter</span></label>
+              <input v-model="contacts.twitter" type="text" class="input w-full" placeholder="@yourhandle" />
             </div>
 
             <div v-if="contactsError" class="alert alert-error mb-3">
@@ -120,7 +120,7 @@
 </template>
 
 <script setup>
-import { validateUpdateCompany } from '~/shared/company.js'
+import { validateUpdateCompany } from '~~/shared/company.js'
 
 definePageMeta({
   layout: 'default',

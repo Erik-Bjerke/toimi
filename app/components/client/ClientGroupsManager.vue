@@ -8,15 +8,15 @@
     </div>
 
     <!-- Create form -->
-    <div v-if="showCreateForm" class="card card-bordered bg-base-200 p-4 space-y-3">
+    <div v-if="showCreateForm" class="card card-border bg-base-200 p-4 space-y-3">
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div class="form-control">
-          <label class="label"><span class="label-text">Group name</span></label>
-          <input v-model="newGroup.name" type="text" class="input input-bordered input-sm w-full" placeholder="Group name" />
+        <div class="flex flex-col">
+          <label class="label"><span class="text-sm">Group name</span></label>
+          <input v-model="newGroup.name" type="text" class="input-sm w-full" placeholder="Group name" />
         </div>
-        <div class="form-control">
-          <label class="label"><span class="label-text">Color</span></label>
-          <input v-model="newGroup.color" type="color" class="input input-bordered input-sm w-16 h-8 p-1 cursor-pointer" />
+        <div class="flex flex-col">
+          <label class="label"><span class="text-sm">Color</span></label>
+          <input v-model="newGroup.color" type="color" class="input-sm w-16 h-8 p-1 cursor-pointer" />
         </div>
       </div>
       <button type="button" class="btn btn-primary btn-sm" :disabled="!newGroup.name" @click="handleCreate">
@@ -38,7 +38,7 @@
       <div
         v-for="group in groups"
         :key="group.id"
-        class="card card-bordered bg-base-100 shadow-sm"
+        class="card card-border bg-base-100 shadow-sm"
       >
         <div class="card-body p-3 flex-row items-center gap-3">
           <div
@@ -49,12 +49,12 @@
             <input
               v-model="editForm.name"
               type="text"
-              class="input input-bordered input-sm flex-1"
+              class="input-sm flex-1"
             />
             <input
               v-model="editForm.color"
               type="color"
-              class="input input-bordered input-sm w-10 h-8 p-1 cursor-pointer"
+              class="input-sm w-10 h-8 p-1 cursor-pointer"
             />
             <button type="button" class="btn btn-success btn-xs" @click="handleUpdate(group.id)">Save</button>
             <button type="button" class="btn btn-ghost btn-xs" @click="editingId = null">Cancel</button>

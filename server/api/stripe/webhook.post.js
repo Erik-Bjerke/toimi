@@ -2,8 +2,8 @@
  * Platform webhook endpoint for Stripe.
  * Reads raw body for signature verification, routes to platform webhook handler.
  */
-import stripeModule from '~/server/gateways/stripe/stripeModule.js'
-import { handlePlatformWebhook } from '~/server/gateways/stripe/webhooks.js'
+import stripeModule from '~~/server/gateways/stripe/stripeModule.js'
+import { handlePlatformWebhook } from '~~/server/gateways/stripe/webhooks.js'
 
 export default defineEventHandler(async (event) => {
   const rawBody = await readRawBody(event)

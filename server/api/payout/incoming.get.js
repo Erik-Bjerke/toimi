@@ -1,4 +1,4 @@
-import { getIncomingPayoutDetails } from '~/server/services/payoutService.js'
+import { getIncomingPayoutDetails } from '~~/server/services/payoutService.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

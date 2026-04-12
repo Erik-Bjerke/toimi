@@ -24,54 +24,54 @@
       <template v-if="step === 'phone'">
         <h1 class="card-title text-2xl justify-center mb-4">{{ $t('auth.signUpTitle') }}</h1>
 
-        <div class="form-control mb-3">
+        <div class="flex flex-col mb-3">
           <label class="label">
-            <span class="label-text">{{ $t('auth.yourName') }} *</span>
+            <span class="text-sm">{{ $t('auth.yourName') }} *</span>
           </label>
           <input
             ref="nameInputRef"
             v-model="name"
             type="text"
-            class="input input-bordered w-full"
+            class="input w-full"
             :class="{ 'input-error': errors.name }"
             :placeholder="$t('auth.yourName')"
           />
           <label v-if="errors.name" class="label">
-            <span class="label-text-alt text-error">{{ errors.name }}</span>
+            <span class="text-xs text-error">{{ errors.name }}</span>
           </label>
         </div>
 
-        <div class="form-control mb-3">
+        <div class="flex flex-col mb-3">
           <label class="label">
-            <span class="label-text">{{ $t('auth.phone') }} *</span>
+            <span class="text-sm">{{ $t('auth.phone') }} *</span>
           </label>
           <input
             v-model="phone"
             type="tel"
             inputmode="tel"
-            class="input input-bordered w-full"
+            class="input w-full"
             :class="{ 'input-error': errors.phone }"
             placeholder="+44 7700 900000"
             autocomplete="tel"
           />
           <label v-if="errors.phone" class="label">
-            <span class="label-text-alt text-error">{{ errors.phone }}</span>
+            <span class="text-xs text-error">{{ errors.phone }}</span>
           </label>
         </div>
 
-        <div class="form-control mb-4">
+        <div class="flex flex-col mb-4">
           <label class="label">
-            <span class="label-text">{{ $t('auth.emailOptional') }}</span>
+            <span class="text-sm">{{ $t('auth.emailOptional') }}</span>
           </label>
           <input
             v-model="email"
             type="email"
-            class="input input-bordered w-full"
+            class="input w-full"
             :class="{ 'input-error': errors.email }"
             :placeholder="$t('common.email')"
           />
           <label v-if="errors.email" class="label">
-            <span class="label-text-alt text-error">{{ errors.email }}</span>
+            <span class="text-xs text-error">{{ errors.email }}</span>
           </label>
         </div>
 
@@ -174,19 +174,19 @@
       <template v-else-if="step === 'join'">
         <h2 class="text-lg font-semibold mb-4">{{ $t('auth.joinCompany') }}</h2>
 
-        <div class="form-control mb-4">
+        <div class="flex flex-col mb-4">
           <label class="label">
-            <span class="label-text">{{ $t('auth.invitationId') }} *</span>
+            <span class="text-sm">{{ $t('auth.invitationId') }} *</span>
           </label>
           <input
             v-model="invitationId"
             type="text"
-            class="input input-bordered w-full"
+            class="input w-full"
             :class="{ 'input-error': errors.invitationId }"
             :placeholder="$t('auth.invitationIdPlaceholder')"
           />
           <label v-if="errors.invitationId" class="label">
-            <span class="label-text-alt text-error">{{ errors.invitationId }}</span>
+            <span class="text-xs text-error">{{ errors.invitationId }}</span>
           </label>
         </div>
 
@@ -260,7 +260,7 @@ import {
   validateSignupStartPayload,
   validateSignupCompanyPayload,
   validateSignupJoinPayload,
-} from '~/shared/auth.js'
+} from '~~/shared/auth.js'
 
 /**
  * SignupWizard — multi-step signup flow:

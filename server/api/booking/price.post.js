@@ -1,4 +1,4 @@
-import { calculatePrice } from '~/server/services/bookingService.js'
+import { calculatePrice } from '~~/server/services/bookingService.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

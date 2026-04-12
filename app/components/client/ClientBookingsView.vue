@@ -10,7 +10,7 @@
       <div
         v-for="session in sessions"
         :key="session.id"
-        class="card card-compact bg-base-100 border border-base-300 shadow-sm"
+        class="card card-sm bg-base-100 border border-base-300 shadow-sm"
       >
         <div class="card-body p-4 gap-2">
           <!-- Header -->

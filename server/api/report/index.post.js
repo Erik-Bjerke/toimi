@@ -1,6 +1,6 @@
-import { requirePermission } from '~/server/middleware/permissions.js'
-import { PERMISSIONS } from '~/server/utils/permissions.js'
-import { generateReport } from '~/server/services/reportService.js'
+import { requirePermission } from '~~/server/utils/permissionMiddleware.js'
+import { PERMISSIONS } from '~~/server/utils/permissions.js'
+import { generateReport } from '~~/server/services/reportService.js'
 
 const VALID_REPORT_TYPES = ['booking_volumes', 'revenue', 'service_utilization']
 

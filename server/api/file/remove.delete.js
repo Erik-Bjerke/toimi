@@ -1,4 +1,4 @@
-import { removeFile } from '~/server/services/fileService.js'
+import { removeFile } from '~~/server/services/fileService.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

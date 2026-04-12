@@ -1,10 +1,10 @@
 <template>
-  <div class="form-control w-full">
+  <div class="flex flex-col w-full">
     <div class="relative">
       <input
         v-model="query"
         type="text"
-        class="input input-bordered w-full pr-10"
+        class="input w-full pr-10"
         :placeholder="placeholder"
         @input="onInput"
         @focus="showDropdown = true"

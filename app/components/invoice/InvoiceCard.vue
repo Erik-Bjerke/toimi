@@ -1,6 +1,6 @@
 <template>
   <div
-    class="card card-bordered bg-base-100 shadow-sm hover:shadow-md transition-shadow cursor-pointer"
+    class="card card-border bg-base-100 shadow-sm hover:shadow-md transition-shadow cursor-pointer"
     @click="emit('select', invoice)"
   >
     <div class="card-body p-4 space-y-2">

@@ -1,5 +1,5 @@
-import { listPayouts } from '~/server/services/payoutService.js'
-import { PERMISSIONS } from '~/server/utils/permissions.js'
+import { listPayouts } from '~~/server/services/payoutService.js'
+import { PERMISSIONS } from '~~/server/utils/permissions.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

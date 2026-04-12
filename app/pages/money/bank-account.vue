@@ -19,7 +19,7 @@
 
       <template v-else>
         <!-- Account status card -->
-        <div class="card card-bordered bg-base-100 shadow-sm">
+        <div class="card card-border bg-base-100 shadow-sm">
           <div class="card-body space-y-4">
             <h2 class="card-title text-lg">{{ $t('money.paymentAccountStatus') }}</h2>
 

@@ -1,4 +1,4 @@
-import { getService, updateCustomPrices } from '~/server/services/serviceService.js'
+import { getService, updateCustomPrices } from '~~/server/services/serviceService.js'
 
 const VALID_TARGET_TYPES = ['client', 'resource']
 

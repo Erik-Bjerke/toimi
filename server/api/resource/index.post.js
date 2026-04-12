@@ -1,5 +1,5 @@
-import { validateCreateResource } from '~/shared/resource.js'
-import { createResource } from '~/server/services/resourceService.js'
+import { validateCreateResource } from '~~/shared/resource.js'
+import { createResource } from '~~/server/services/resourceService.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

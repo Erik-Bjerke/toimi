@@ -1,5 +1,5 @@
-import { validateCreateGroup } from '~/shared/chat.js'
-import { createGroup, updateGroup, deleteGroup, sendGroupMessage, deleteGroupMessage, getGroupMessages } from '~/server/services/chatService.js'
+import { validateCreateGroup } from '~~/shared/chat.js'
+import { createGroup, updateGroup, deleteGroup, sendGroupMessage, deleteGroupMessage, getGroupMessages } from '~~/server/services/chatService.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

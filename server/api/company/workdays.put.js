@@ -1,5 +1,5 @@
-import { validateWorkdays } from '~/shared/company.js'
-import { updateWorkdays } from '~/server/services/companyService.js'
+import { validateWorkdays } from '~~/shared/company.js'
+import { updateWorkdays } from '~~/server/services/companyService.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

@@ -26,7 +26,7 @@
       <StaffCard :member="currentStaff" />
 
       <!-- Tabs -->
-      <div role="tablist" class="tabs tabs-bordered">
+      <div role="tablist" class="tabs tabs-border">
         <button
           v-for="tab in tabs"
           :key="tab.key"

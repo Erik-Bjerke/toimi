@@ -1,6 +1,6 @@
-import { isValidPhone } from '~/shared/user.js'
-import * as userQueries from '~/server/db/queries/users.js'
-import * as membershipQueries from '~/server/db/queries/memberships.js'
+import { isValidPhone } from '~~/shared/user.js'
+import * as userQueries from '~~/server/db/queries/users.js'
+import * as membershipQueries from '~~/server/db/queries/memberships.js'
 
 /**
  * Grant guest access to another user for a client's data.

@@ -1,4 +1,4 @@
-import { getResource, setResourcePhoto } from '~/server/services/resourceService.js'
+import { getResource, setResourcePhoto } from '~~/server/services/resourceService.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

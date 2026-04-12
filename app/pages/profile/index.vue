@@ -26,38 +26,38 @@
         <div class="card-body">
           <h2 class="card-title text-lg">Personal Information</h2>
           <form @submit.prevent="handleUpdateProfile">
-            <div class="form-control mb-3">
-              <label class="label"><span class="label-text">Name</span></label>
+            <div class="flex flex-col mb-3">
+              <label class="label"><span class="text-sm">Name</span></label>
               <input
                 v-model="form.name"
                 type="text"
-                class="input input-bordered w-full"
+                class="input w-full"
                 placeholder="Your name"
               />
             </div>
-            <div class="form-control mb-3">
-              <label class="label"><span class="label-text">Phone</span></label>
+            <div class="flex flex-col mb-3">
+              <label class="label"><span class="text-sm">Phone</span></label>
               <input
                 v-model="form.phone"
                 type="tel"
-                class="input input-bordered w-full"
+                class="input w-full"
                 placeholder="+44 7700 900000"
                 disabled
               />
               <label class="label">
-                <span class="label-text-alt text-base-content/50">Phone cannot be changed</span>
+                <span class="text-xs text-base-content/50">Phone cannot be changed</span>
               </label>
             </div>
-            <div class="form-control mb-4">
-              <label class="label"><span class="label-text">Email</span></label>
+            <div class="flex flex-col mb-4">
+              <label class="label"><span class="text-sm">Email</span></label>
               <input
                 :value="profile.email || ''"
                 type="email"
-                class="input input-bordered w-full"
+                class="input w-full"
                 disabled
               />
               <label class="label">
-                <span class="label-text-alt text-base-content/50">Use the section below to change email</span>
+                <span class="text-xs text-base-content/50">Use the section below to change email</span>
               </label>
             </div>
             <div v-if="profileError" class="alert alert-error mb-3">
@@ -79,21 +79,21 @@
         <div class="card-body">
           <h2 class="card-title text-lg">Change Email</h2>
           <form @submit.prevent="handleEmailChange">
-            <div class="form-control mb-3">
-              <label class="label"><span class="label-text">New email address</span></label>
+            <div class="flex flex-col mb-3">
+              <label class="label"><span class="text-sm">New email address</span></label>
               <input
                 v-model="emailForm.newEmail"
                 type="email"
-                class="input input-bordered w-full"
+                class="input w-full"
                 placeholder="new@example.com"
               />
             </div>
-            <div v-if="emailForm.tokenSent" class="form-control mb-3">
-              <label class="label"><span class="label-text">Verification code</span></label>
+            <div v-if="emailForm.tokenSent" class="flex flex-col mb-3">
+              <label class="label"><span class="text-sm">Verification code</span></label>
               <input
                 v-model="emailForm.token"
                 type="text"
-                class="input input-bordered w-full"
+                class="input w-full"
                 placeholder="Enter verification code"
               />
             </div>
@@ -116,21 +116,21 @@
         <div class="card-body">
           <h2 class="card-title text-lg">Change Password</h2>
           <form @submit.prevent="handlePasswordChange">
-            <div class="form-control mb-3">
-              <label class="label"><span class="label-text">Current password</span></label>
+            <div class="flex flex-col mb-3">
+              <label class="label"><span class="text-sm">Current password</span></label>
               <input
                 v-model="passwordForm.currentPassword"
                 type="password"
-                class="input input-bordered w-full"
+                class="input w-full"
                 placeholder="Current password (leave blank if not set)"
               />
             </div>
-            <div class="form-control mb-4">
-              <label class="label"><span class="label-text">New password</span></label>
+            <div class="flex flex-col mb-4">
+              <label class="label"><span class="text-sm">New password</span></label>
               <input
                 v-model="passwordForm.newPassword"
                 type="password"
-                class="input input-bordered w-full"
+                class="input w-full"
                 placeholder="New password"
               />
             </div>
@@ -167,7 +167,7 @@
 </template>
 
 <script setup>
-import { validateUpdateUser, isValidEmail } from '~/shared/user.js'
+import { validateUpdateUser, isValidEmail } from '~~/shared/user.js'
 
 definePageMeta({
   layout: 'default',

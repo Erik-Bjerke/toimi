@@ -1,5 +1,5 @@
-import { validateSignupCompanyPayload } from '~/shared/auth.js'
-import { signupCompany } from '~/server/services/authService.js'
+import { validateSignupCompanyPayload } from '~~/shared/auth.js'
+import { signupCompany } from '~~/server/services/authService.js'
 
 export default defineEventHandler(async (event) => {
   const body = await readBody(event)

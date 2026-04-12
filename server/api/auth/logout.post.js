@@ -1,4 +1,4 @@
-import { logout } from '~/server/services/authService.js'
+import { logout } from '~~/server/services/authService.js'
 
 export default defineEventHandler(async (event) => {
   // Extract token from Authorization header or cookie

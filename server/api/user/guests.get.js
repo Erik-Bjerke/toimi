@@ -1,4 +1,4 @@
-import * as membershipQueries from '~/server/db/queries/memberships.js'
+import * as membershipQueries from '~~/server/db/queries/memberships.js'
 
 /**
  * List guests — for clients: their granted guests; for admins: all guests in company.

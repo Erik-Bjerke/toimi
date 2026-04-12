@@ -1,13 +1,13 @@
 <template>
   <div>
     <label class="label">
-      <span class="label-text">{{ label }}</span>
+      <span class="text-sm">{{ label }}</span>
     </label>
     <div class="relative">
       <input
         ref="inputRef"
         :type="visible ? 'text' : 'password'"
-        class="input input-bordered w-full pr-12"
+        class="input w-full pr-12"
         :class="{ 'input-error': error }"
         :placeholder="placeholder"
         :value="modelValue"
@@ -27,7 +27,7 @@
       </button>
     </div>
     <label v-if="error" class="label">
-      <span class="label-text-alt text-error">{{ error }}</span>
+      <span class="text-xs text-error">{{ error }}</span>
     </label>
   </div>
 </template>

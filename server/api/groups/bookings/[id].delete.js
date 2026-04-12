@@ -1,4 +1,4 @@
-import { findBookingsGroupById, deleteBookingsGroup } from '~/server/db/queries/groups.js'
+import { findBookingsGroupById, deleteBookingsGroup } from '~~/server/db/queries/groups.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

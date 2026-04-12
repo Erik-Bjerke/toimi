@@ -1,5 +1,5 @@
-import { getMandate } from '~/server/services/recurringService.js'
-import { PERMISSIONS } from '~/server/utils/permissions.js'
+import { getMandate } from '~~/server/services/recurringService.js'
+import { PERMISSIONS } from '~~/server/utils/permissions.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

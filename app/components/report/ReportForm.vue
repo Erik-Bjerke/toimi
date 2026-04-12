@@ -7,11 +7,11 @@
 
         <form @submit.prevent="handleSubmit">
           <!-- Report type -->
-          <div class="form-control">
+          <div class="flex flex-col">
             <label class="label">
-              <span class="label-text">{{ $t('report.reportType') }}</span>
+              <span class="text-sm">{{ $t('report.reportType') }}</span>
             </label>
-            <select v-model="form.reportType" class="select select-bordered w-full">
+            <select v-model="form.reportType" class="select w-full">
               <option value="" disabled>{{ $t('report.selectType') }}</option>
               <option value="booking_volumes">{{ $t('report.bookingVolumes') }}</option>
               <option value="revenue">{{ $t('report.revenue') }}</option>
@@ -21,44 +21,44 @@
 
           <!-- Date range -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3">
-            <div class="form-control">
+            <div class="flex flex-col">
               <label class="label">
-                <span class="label-text">{{ $t('report.startDate') }}</span>
+                <span class="text-sm">{{ $t('report.startDate') }}</span>
               </label>
               <input
                 v-model="form.startDate"
                 type="date"
-                class="input input-bordered w-full"
+                class="input w-full"
               />
             </div>
-            <div class="form-control">
+            <div class="flex flex-col">
               <label class="label">
-                <span class="label-text">{{ $t('report.endDate') }}</span>
+                <span class="text-sm">{{ $t('report.endDate') }}</span>
               </label>
               <input
                 v-model="form.endDate"
                 type="date"
-                class="input input-bordered w-full"
+                class="input w-full"
               />
             </div>
           </div>
 
           <!-- Optional filters -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3">
-            <div class="form-control">
+            <div class="flex flex-col">
               <label class="label">
-                <span class="label-text">{{ $t('report.serviceFilter') }}</span>
+                <span class="text-sm">{{ $t('report.serviceFilter') }}</span>
               </label>
-              <select v-model="form.serviceId" class="select select-bordered w-full">
+              <select v-model="form.serviceId" class="select w-full">
                 <option value="">{{ $t('report.allServices') }}</option>
                 <option v-for="s in services" :key="s.id" :value="s.id">{{ s.name }}</option>
               </select>
             </div>
-            <div v-if="form.reportType !== 'revenue'" class="form-control">
+            <div v-if="form.reportType !== 'revenue'" class="flex flex-col">
               <label class="label">
-                <span class="label-text">{{ $t('report.staffFilter') }}</span>
+                <span class="text-sm">{{ $t('report.staffFilter') }}</span>
               </label>
-              <select v-model="form.staffId" class="select select-bordered w-full">
+              <select v-model="form.staffId" class="select w-full">
                 <option value="">{{ $t('report.allStaff') }}</option>
                 <option v-for="m in staff" :key="m.id" :value="m.user_id">{{ m.user_name }}</option>
               </select>

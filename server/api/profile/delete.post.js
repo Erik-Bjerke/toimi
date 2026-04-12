@@ -1,4 +1,4 @@
-import { requestAccountDeletion } from '~/server/services/profileService.js'
+import { requestAccountDeletion } from '~~/server/services/profileService.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

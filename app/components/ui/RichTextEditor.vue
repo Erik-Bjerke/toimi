@@ -49,7 +49,7 @@
     <div
       ref="editorRef"
       contenteditable
-      class="textarea textarea-bordered w-full min-h-[120px] overflow-auto focus:outline-none"
+      class="textarea w-full min-h-[120px] overflow-auto focus:outline-none"
       :class="{ 'opacity-50 pointer-events-none': disabled }"
       :data-placeholder="placeholder"
       @input="handleInput"

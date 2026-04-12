@@ -21,7 +21,7 @@
       <div class="flex flex-col sm:flex-row gap-3">
         <select
           v-model="statusFilter"
-          class="select select-bordered w-full sm:w-48"
+          class="select w-full sm:w-48"
           @change="loadInvoices"
         >
           <option value="">{{ $t('invoice.allStatuses') }}</option>
@@ -33,14 +33,14 @@
         <input
           v-model="startDate"
           type="date"
-          class="input input-bordered w-full sm:w-44"
+          class="input w-full sm:w-44"
           :placeholder="$t('invoice.dateFrom')"
           @change="loadInvoices"
         />
         <input
           v-model="endDate"
           type="date"
-          class="input input-bordered w-full sm:w-44"
+          class="input w-full sm:w-44"
           :placeholder="$t('invoice.dateTo')"
           @change="loadInvoices"
         />
@@ -72,7 +72,7 @@
             <tr
               v-for="inv in invoices"
               :key="inv.id"
-              class="hover cursor-pointer"
+              class="hover:bg-base-200 cursor-pointer"
               @click="navigateTo(`/invoices/${inv.id}`)"
             >
               <td class="font-medium">{{ inv.user_name || inv.user_id }}</td>

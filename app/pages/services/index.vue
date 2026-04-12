@@ -24,7 +24,7 @@
       <div
         v-for="(svc, idx) in services"
         :key="svc.id"
-        class="card card-bordered bg-base-100 shadow-sm cursor-grab active:cursor-grabbing"
+        class="card card-border bg-base-100 shadow-sm cursor-grab active:cursor-grabbing"
         draggable="true"
         @dragstart="onDragStart(idx, $event)"
         @dragover.prevent="onDragOver(idx)"

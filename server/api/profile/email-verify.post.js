@@ -1,4 +1,4 @@
-import { verifyEmailChange } from '~/server/services/profileService.js'
+import { verifyEmailChange } from '~~/server/services/profileService.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

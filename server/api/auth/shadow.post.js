@@ -1,5 +1,5 @@
-import { validateShadowLoginPayload } from '~/shared/auth.js'
-import { shadowLogin } from '~/server/services/authService.js'
+import { validateShadowLoginPayload } from '~~/shared/auth.js'
+import { shadowLogin } from '~~/server/services/authService.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

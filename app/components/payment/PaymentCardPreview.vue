@@ -1,5 +1,5 @@
 <template>
-  <div class="card card-bordered bg-base-100 shadow-sm">
+  <div class="card card-border bg-base-100 shadow-sm">
     <div class="card-body p-4 flex-row items-center gap-4">
       <!-- Card brand icon -->
       <div class="text-2xl">

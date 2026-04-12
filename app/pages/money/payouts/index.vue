@@ -58,7 +58,7 @@
             <tr
               v-for="payout in payouts"
               :key="payout.id"
-              class="hover cursor-pointer"
+              class="hover:bg-base-200 cursor-pointer"
               @click="navigateTo(`/money/payouts/${payout.id}`)"
             >
               <td>{{ formatDate(payout.created_at) }}</td>

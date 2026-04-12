@@ -25,7 +25,7 @@
 
     <template v-else>
       <!-- Tabs -->
-      <div class="tabs tabs-bordered">
+      <div class="tabs tabs-border">
         <button class="tab" :class="{ 'tab-active': activeTab === 'details' }" @click="activeTab = 'details'">Details</button>
         <button v-if="!isNew" class="tab" :class="{ 'tab-active': activeTab === 'records' }" @click="activeTab = 'records'">Records</button>
         <button v-if="!isNew" class="tab" :class="{ 'tab-active': activeTab === 'photo' }" @click="activeTab = 'photo'">Photo</button>

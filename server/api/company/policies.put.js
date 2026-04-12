@@ -1,4 +1,4 @@
-import { updateCompanyPolicies } from '~/server/services/companyService.js'
+import { updateCompanyPolicies } from '~~/server/services/companyService.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

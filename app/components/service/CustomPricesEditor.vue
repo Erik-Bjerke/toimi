@@ -1,10 +1,10 @@
 <template>
   <div class="space-y-4">
     <div v-for="(price, idx) in modelValue" :key="idx" class="flex items-end gap-3">
-      <div class="form-control flex-1">
-        <label v-if="idx === 0" class="label"><span class="label-text">Type</span></label>
+      <div class="flex flex-col flex-1">
+        <label v-if="idx === 0" class="label"><span class="text-sm">Type</span></label>
         <select
-          class="select select-bordered select-sm w-full"
+          class="select select-sm w-full"
           :value="price.target_type"
           @change="update(idx, 'target_type', $event.target.value)"
         >
@@ -12,28 +12,28 @@
           <option value="resource">Resource</option>
         </select>
       </div>
-      <div class="form-control flex-1">
-        <label v-if="idx === 0" class="label"><span class="label-text">Target ID</span></label>
+      <div class="flex flex-col flex-1">
+        <label v-if="idx === 0" class="label"><span class="text-sm">Target ID</span></label>
         <input
           type="text"
-          class="input input-bordered input-sm w-full"
+          class="input-sm w-full"
           placeholder="UUID"
           :value="price.target_id"
           @input="update(idx, 'target_id', $event.target.value)"
         />
       </div>
-      <div class="form-control w-28">
-        <label v-if="idx === 0" class="label"><span class="label-text">Price</span></label>
+      <div class="flex flex-col w-28">
+        <label v-if="idx === 0" class="label"><span class="text-sm">Price</span></label>
         <input
           type="number"
-          class="input input-bordered input-sm w-full"
+          class="input-sm w-full"
           min="0"
           :value="price.price"
           @input="update(idx, 'price', +$event.target.value)"
         />
       </div>
-      <div class="form-control">
-        <label v-if="idx === 0" class="label"><span class="label-text">&nbsp;</span></label>
+      <div class="flex flex-col">
+        <label v-if="idx === 0" class="label"><span class="text-sm">&nbsp;</span></label>
         <label class="label cursor-pointer gap-2">
           <input
             type="checkbox"
@@ -41,7 +41,7 @@
             :checked="price.override_discounts || false"
             @change="update(idx, 'override_discounts', $event.target.checked)"
           />
-          <span class="label-text text-xs">Override discounts</span>
+          <span class="text-sm text-xs">Override discounts</span>
         </label>
       </div>
       <button type="button" class="btn btn-ghost btn-xs text-error mb-1" @click="remove(idx)">✕</button>

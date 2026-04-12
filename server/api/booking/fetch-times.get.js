@@ -1,4 +1,4 @@
-import { fetchAvailableTimes } from '~/server/services/bookingService.js'
+import { fetchAvailableTimes } from '~~/server/services/bookingService.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

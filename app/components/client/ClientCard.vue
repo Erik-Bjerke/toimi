@@ -1,5 +1,5 @@
 <template>
-  <div class="card card-bordered bg-base-100 shadow-sm hover:shadow-md transition-shadow">
+  <div class="card card-border bg-base-100 shadow-sm hover:shadow-md transition-shadow">
     <div class="card-body p-4 flex-row items-center gap-4">
       <!-- Avatar -->
       <div class="avatar" :class="{ placeholder: !client.user_photo && !client.photo }">

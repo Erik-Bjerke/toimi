@@ -1,4 +1,4 @@
-import { getResource, deleteResource } from '~/server/services/resourceService.js'
+import { getResource, deleteResource } from '~~/server/services/resourceService.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

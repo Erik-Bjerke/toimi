@@ -1,5 +1,5 @@
-import { validateCheckout } from '~/shared/subscription.js'
-import { createCheckout } from '~/server/services/subscriptionService.js'
+import { validateCheckout } from '~~/shared/subscription.js'
+import { createCheckout } from '~~/server/services/subscriptionService.js'
 
 /**
  * POST /api/subscription/checkout

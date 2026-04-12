@@ -1,51 +1,51 @@
 <template>
   <form class="space-y-4" @submit.prevent="handleSubmit">
     <!-- Name (always required) -->
-    <div class="form-control">
-      <label class="label"><span class="label-text">Name</span></label>
-      <input v-model="form.name" type="text" class="input input-bordered" required />
+    <div class="flex flex-col">
+      <label class="label"><span class="text-sm">Name</span></label>
+      <input v-model="form.name" type="text" class="input" required />
     </div>
 
     <!-- Dynamic fields from Instance_Config resource schema -->
     <template v-for="field in schemaFields" :key="field.key">
       <!-- Text -->
-      <div v-if="field.type === 'text'" class="form-control">
-        <label class="label"><span class="label-text">{{ field.label }}</span></label>
-        <input v-model="form.data[field.key]" type="text" class="input input-bordered" />
+      <div v-if="field.type === 'text'" class="flex flex-col">
+        <label class="label"><span class="text-sm">{{ field.label }}</span></label>
+        <input v-model="form.data[field.key]" type="text" class="input" />
       </div>
 
       <!-- Number -->
-      <div v-else-if="field.type === 'number'" class="form-control">
-        <label class="label"><span class="label-text">{{ field.label }}</span></label>
-        <input v-model.number="form.data[field.key]" type="number" class="input input-bordered" />
+      <div v-else-if="field.type === 'number'" class="flex flex-col">
+        <label class="label"><span class="text-sm">{{ field.label }}</span></label>
+        <input v-model.number="form.data[field.key]" type="number" class="input" />
       </div>
 
       <!-- Date -->
-      <div v-else-if="field.type === 'date'" class="form-control">
-        <label class="label"><span class="label-text">{{ field.label }}</span></label>
-        <input v-model="form.data[field.key]" type="date" class="input input-bordered" />
+      <div v-else-if="field.type === 'date'" class="flex flex-col">
+        <label class="label"><span class="text-sm">{{ field.label }}</span></label>
+        <input v-model="form.data[field.key]" type="date" class="input" />
       </div>
 
       <!-- Boolean -->
-      <div v-else-if="field.type === 'boolean'" class="form-control">
+      <div v-else-if="field.type === 'boolean'" class="flex flex-col">
         <label class="label cursor-pointer justify-start gap-3">
           <input v-model="form.data[field.key]" type="checkbox" class="checkbox checkbox-primary" />
-          <span class="label-text">{{ field.label }}</span>
+          <span class="text-sm">{{ field.label }}</span>
         </label>
       </div>
 
       <!-- Select (single) -->
-      <div v-else-if="field.type === 'select'" class="form-control">
-        <label class="label"><span class="label-text">{{ field.label }}</span></label>
-        <select v-model="form.data[field.key]" class="select select-bordered">
+      <div v-else-if="field.type === 'select'" class="flex flex-col">
+        <label class="label"><span class="text-sm">{{ field.label }}</span></label>
+        <select v-model="form.data[field.key]" class="select">
           <option value="">Select...</option>
           <option v-for="opt in field.options" :key="opt" :value="opt">{{ opt }}</option>
         </select>
       </div>
 
       <!-- Select (multi) -->
-      <div v-else-if="field.type === 'multi_select'" class="form-control">
-        <label class="label"><span class="label-text">{{ field.label }}</span></label>
+      <div v-else-if="field.type === 'multi_select'" class="flex flex-col">
+        <label class="label"><span class="text-sm">{{ field.label }}</span></label>
         <div class="flex flex-wrap gap-2">
           <label v-for="opt in field.options" :key="opt" class="label cursor-pointer gap-2">
             <input
@@ -54,21 +54,21 @@
               :checked="(form.data[field.key] || []).includes(opt)"
               @change="toggleMultiSelect(field.key, opt)"
             />
-            <span class="label-text text-sm">{{ opt }}</span>
+            <span class="text-sm text-sm">{{ opt }}</span>
           </label>
         </div>
       </div>
 
       <!-- Rich text (textarea fallback) -->
-      <div v-else-if="field.type === 'rich_text'" class="form-control">
-        <label class="label"><span class="label-text">{{ field.label }}</span></label>
-        <textarea v-model="form.data[field.key]" class="textarea textarea-bordered" rows="3" />
+      <div v-else-if="field.type === 'rich_text'" class="flex flex-col">
+        <label class="label"><span class="text-sm">{{ field.label }}</span></label>
+        <textarea v-model="form.data[field.key]" class="textarea" rows="3" />
       </div>
 
       <!-- File upload -->
-      <div v-else-if="field.type === 'file'" class="form-control">
-        <label class="label"><span class="label-text">{{ field.label }}</span></label>
-        <input type="file" class="file-input file-input-bordered file-input-sm" @change="handleFieldFile(field.key, $event)" />
+      <div v-else-if="field.type === 'file'" class="flex flex-col">
+        <label class="label"><span class="text-sm">{{ field.label }}</span></label>
+        <input type="file" class="file-input file-input-sm" @change="handleFieldFile(field.key, $event)" />
         <p v-if="form.data[field.key]" class="text-xs text-success mt-1">File uploaded</p>
       </div>
     </template>

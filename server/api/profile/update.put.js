@@ -1,5 +1,5 @@
-import { validateUpdateUser } from '~/shared/user.js'
-import { updateProfile } from '~/server/services/profileService.js'
+import { validateUpdateUser } from '~~/shared/user.js'
+import { updateProfile } from '~~/server/services/profileService.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

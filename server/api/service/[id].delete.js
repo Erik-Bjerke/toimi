@@ -1,4 +1,4 @@
-import { getService, deleteService } from '~/server/services/serviceService.js'
+import { getService, deleteService } from '~~/server/services/serviceService.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

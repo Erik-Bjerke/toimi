@@ -1,4 +1,4 @@
-import { sql } from '~/server/db/index.js'
+import { sql } from '~~/server/db/index.js'
 
 /**
  * Public endpoint — no auth required.

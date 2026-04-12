@@ -1,4 +1,4 @@
-import { listGroups, getGroup } from '~/server/services/chatService.js'
+import { listGroups, getGroup } from '~~/server/services/chatService.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

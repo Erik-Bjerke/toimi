@@ -1,4 +1,4 @@
-import { getSubscription } from '~/server/services/subscriptionService.js'
+import { getSubscription } from '~~/server/services/subscriptionService.js'
 
 /**
  * GET /api/subscription

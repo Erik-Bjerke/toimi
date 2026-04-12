@@ -12,11 +12,11 @@
 
     <template v-else>
       <!-- Search -->
-      <div class="form-control">
+      <div class="flex flex-col">
         <input
           v-model="searchQuery"
           type="text"
-          class="input input-bordered w-full"
+          class="input w-full"
           placeholder="Search by name, phone, email..."
           @input="onSearchInput"
         />
@@ -49,7 +49,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="member in staff" :key="member.id" class="hover">
+            <tr v-for="member in staff" :key="member.id" class="hover:bg-base-200">
               <td>
                 <div class="flex items-center gap-3">
                   <div class="avatar placeholder">

@@ -1,4 +1,4 @@
-import { findBookingsGroupById, updateBookingsGroup } from '~/server/db/queries/groups.js'
+import { findBookingsGroupById, updateBookingsGroup } from '~~/server/db/queries/groups.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

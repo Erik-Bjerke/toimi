@@ -1,35 +1,35 @@
 <template>
   <form class="space-y-4" @submit.prevent="handleSubmit">
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-      <div class="form-control">
-        <label class="label"><span class="label-text">Name *</span></label>
-        <input v-model="form.name" type="text" class="input input-bordered w-full" placeholder="Full name" required />
+      <div class="flex flex-col">
+        <label class="label"><span class="text-sm">Name *</span></label>
+        <input v-model="form.name" type="text" class="input w-full" placeholder="Full name" required />
       </div>
-      <div class="form-control">
-        <label class="label"><span class="label-text">Phone *</span></label>
-        <input v-model="form.phone" type="tel" class="input input-bordered w-full" placeholder="+44..." required />
+      <div class="flex flex-col">
+        <label class="label"><span class="text-sm">Phone *</span></label>
+        <input v-model="form.phone" type="tel" class="input w-full" placeholder="+44..." required />
       </div>
     </div>
 
-    <div class="form-control">
-      <label class="label"><span class="label-text">Email</span></label>
-      <input v-model="form.email" type="email" class="input input-bordered w-full" placeholder="email@example.com" />
+    <div class="flex flex-col">
+      <label class="label"><span class="text-sm">Email</span></label>
+      <input v-model="form.email" type="email" class="input w-full" placeholder="email@example.com" />
     </div>
 
     <div class="divider text-sm">Address</div>
 
-    <div class="form-control">
-      <label class="label"><span class="label-text">Address</span></label>
-      <input v-model="form.address" type="text" class="input input-bordered w-full" />
+    <div class="flex flex-col">
+      <label class="label"><span class="text-sm">Address</span></label>
+      <input v-model="form.address" type="text" class="input w-full" />
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-      <div class="form-control">
-        <label class="label"><span class="label-text">City</span></label>
-        <input v-model="form.city" type="text" class="input input-bordered w-full" />
+      <div class="flex flex-col">
+        <label class="label"><span class="text-sm">City</span></label>
+        <input v-model="form.city" type="text" class="input w-full" />
       </div>
-      <div class="form-control">
-        <label class="label"><span class="label-text">Postcode</span></label>
-        <input v-model="form.postcode" type="text" class="input input-bordered w-full" />
+      <div class="flex flex-col">
+        <label class="label"><span class="text-sm">Postcode</span></label>
+        <input v-model="form.postcode" type="text" class="input w-full" />
       </div>
     </div>
 
@@ -53,7 +53,7 @@
 </template>
 
 <script setup>
-import { validateCreateUser, validateUpdateUser } from '~/shared/user.js'
+import { validateCreateUser, validateUpdateUser } from '~~/shared/user.js'
 
 /**
  * StaffForm — staff member form with mode prop (create/edit).

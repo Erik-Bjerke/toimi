@@ -122,7 +122,7 @@
 </template>
 
 <script setup>
-import { BOOKING_FLOWS } from '~/server/utils/bookingFlows.js'
+import { BOOKING_FLOWS } from '~~/server/utils/bookingFlows.js'
 
 /**
  * Session detail page — unified admin + client view with role-based sections.

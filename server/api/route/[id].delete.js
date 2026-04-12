@@ -1,4 +1,4 @@
-import { findRouteById, deleteRoute } from '~/server/db/queries/routes.js'
+import { findRouteById, deleteRoute } from '~~/server/db/queries/routes.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth

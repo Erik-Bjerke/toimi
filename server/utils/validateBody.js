@@ -1,4 +1,4 @@
-import { ValidationError } from '../utils/errors.js'
+import { ValidationError } from './errors.js'
 
 /**
  * Returns middleware that reads the request body, runs the validator function,
