@@ -27,6 +27,8 @@
         :selected-id="selectedId"
         :support-threads="supportThreads"
         :is-client="isClient"
+        :is-admin="isAdmin"
+        :support-enabled="supportChatEnabled"
         @select-dm="selectDm"
         @select-group="selectGroup"
         @select-support="selectSupport"
@@ -45,6 +47,7 @@
           :group="editingGroup"
           :current-user-id="user?.id"
           :existing-members="editingGroupMembers"
+          :all-contacts="contacts"
           @save="handleGroupSave"
           @cancel="closeGroupManager"
           @delete-group="handleGroupDelete"
@@ -168,6 +171,7 @@ const isClient = computed(() => {
   const { activeMembership } = usePermissions()
   return activeMembership.value?.role === 'client'
 })
+const supportChatEnabled = computed(() => company.value?.supportChat?.enabled || false)
 
 const selectedId = computed(() => {
   if (!activeConversation.value) return ''

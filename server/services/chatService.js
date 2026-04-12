@@ -146,6 +146,8 @@ export async function createGroup(params) {
     companyId: params.companyId,
     name: params.name,
     createdBy: params.createdBy,
+    type: params.type || 'group',
+    description: params.description || null,
   })
 
   // Add creator + members

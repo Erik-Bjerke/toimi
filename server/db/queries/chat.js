@@ -131,8 +131,8 @@ export async function findUnreadCounts(userId, companyId) {
  */
 export async function insertGroup(data) {
   const [row] = await sql`
-    INSERT INTO app.chat_groups (company_id, name, created_by)
-    VALUES (${data.companyId}, ${data.name}, ${data.createdBy})
+    INSERT INTO app.chat_groups (company_id, name, created_by, type, description)
+    VALUES (${data.companyId}, ${data.name}, ${data.createdBy}, ${data.type || 'group'}, ${data.description || null})
     RETURNING *
   `
   return row

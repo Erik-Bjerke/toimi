@@ -88,6 +88,7 @@ export default defineEventHandler(async (event) => {
     companyId: auth.membership.company_id,
     createdBy: auth.user.id,
     name: body.name,
+    type: body.type || 'group',
     memberIds: body.memberIds,
   })
 
