@@ -37,20 +37,20 @@
       </div>
 
       <!-- Records tab -->
-      <div v-if="!isNew" v-show="activeTab === 'records'">
+      <div v-if="!isNew && currentResource?.id" v-show="activeTab === 'records'">
         <ResourceRecords
-          :resource-id="currentResource?.id"
-          :records="currentResource?.records || []"
+          :resource-id="currentResource.id"
+          :records="currentResource.records || []"
           @updated="onRecordsUpdated"
         />
       </div>
 
       <!-- Photo tab -->
-      <div v-if="!isNew" v-show="activeTab === 'photo'">
+      <div v-if="!isNew && currentResource?.id" v-show="activeTab === 'photo'">
         <ResourcePhotos
-          :resource-id="currentResource?.id"
-          :photo="currentResource?.photo || ''"
-          :placeholder="initials(currentResource?.name)"
+          :resource-id="currentResource.id"
+          :photo="currentResource.photo || ''"
+          :placeholder="initials(currentResource.name)"
           @updated="onPhotoUpdated"
         />
       </div>

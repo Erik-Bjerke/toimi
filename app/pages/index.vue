@@ -40,18 +40,16 @@
 <script setup>
 definePageMeta({
   layout: 'public',
-})
+  middleware: defineNuxtRouteMiddleware(async () => {
+    const { isAuthenticated, init, initialized } = useAuth()
 
-const { isAuthenticated, initialized } = useAuth()
-
-// Redirect authenticated users to bookings
-watch(
-  [isAuthenticated, initialized],
-  ([authed, init]) => {
-    if (init && authed) {
-      navigateTo('/bookings')
+    if (!initialized.value) {
+      await init()
     }
-  },
-  { immediate: true },
-)
+
+    if (isAuthenticated.value) {
+      return navigateTo('/bookings')
+    }
+  }),
+})
 </script>

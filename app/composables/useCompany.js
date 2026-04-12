@@ -103,6 +103,34 @@ export function useCompany() {
     return data.workdays
   }
 
+  /**
+   * Fetch support chat configuration.
+   * @returns {Promise<Object>}
+   */
+  async function fetchSupportChatConfig() {
+    const data = await $fetch('/api/company/support-chat')
+    if (company.value) {
+      company.value = { ...company.value, supportChat: data.supportChat }
+    }
+    return data.supportChat
+  }
+
+  /**
+   * Update support chat configuration.
+   * @param {Object} payload
+   * @returns {Promise<Object>}
+   */
+  async function updateSupportChatConfig(payload) {
+    const data = await $fetch('/api/company/support-chat', {
+      method: 'PUT',
+      body: payload,
+    })
+    if (company.value) {
+      company.value = { ...company.value, supportChat: data.supportChat }
+    }
+    return data.supportChat
+  }
+
   return {
     company,
     settings,
@@ -114,5 +142,7 @@ export function useCompany() {
     updateSetting,
     fetchWorkdays,
     updateWorkdays,
+    fetchSupportChatConfig,
+    updateSupportChatConfig,
   }
 }

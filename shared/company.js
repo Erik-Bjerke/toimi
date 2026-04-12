@@ -33,10 +33,14 @@ export function validateUpdateCompany(data) {
   const errors = []
   if (!data || typeof data !== 'object') return ['payload is required']
 
-  const fields = ['name', 'address', 'city', 'postcode']
+  const fields = ['name', 'address', 'city', 'postcode', 'chat_enabled']
   const hasAny = fields.some((f) => data[f] != null && data[f] !== '')
   if (!hasAny) {
     errors.push('at least one field is required')
+  }
+
+  if (data.chat_enabled !== undefined && typeof data.chat_enabled !== 'boolean') {
+    errors.push('chat_enabled must be a boolean')
   }
 
   return errors

@@ -1,5 +1,20 @@
 <template>
-  <div class="h-[calc(100vh-4rem)] flex">
+  <!-- Chat disabled state -->
+  <div v-if="!chatEnabled && !chatLoading" class="h-[calc(100vh-4rem)] flex items-center justify-center">
+    <div class="text-center max-w-md">
+      <!-- Admin: show toggle to enable -->
+      <template v-if="isAdmin">
+        <ChatToggle :enabled="false" :loading="toggling" @toggle="toggleChat" />
+      </template>
+      <!-- Non-admin: show disabled message -->
+      <template v-else>
+        <p class="text-2xl font-bold">Chat disabled by company</p>
+      </template>
+    </div>
+  </div>
+
+  <!-- Chat enabled -->
+  <div v-else-if="!chatLoading" class="h-[calc(100vh-4rem)] flex">
     <!-- Left panel: Contact list -->
     <div
       class="w-full lg:w-80 lg:min-w-[320px] border-r border-base-300 flex flex-col"
@@ -10,6 +25,8 @@
         :groups="chatGroups"
         :unread="unread"
         :selected-id="selectedId"
+        :support-threads="supportThreads"
+        :is-client="isClient"
         @select-dm="selectDm"
         @select-group="selectGroup"
         @select-support="selectSupport"
@@ -82,6 +99,8 @@ definePageMeta({
 })
 
 const { user } = useAuth()
+const { company, fetchCompany, updateCompany: updateCompanyProfile } = useCompany()
+const { isAdmin } = usePermissions()
 const {
   messages: dmMessages,
   messagesTotal: dmTotal,
@@ -138,11 +157,23 @@ const showGroupManager = ref(false)
 const editingGroup = ref(null)
 const editingGroupMembers = ref([])
 const contacts = ref([])
+const supportThreads = ref([])
 const messageOffset = ref(0)
 const PAGE_SIZE = 50
+const chatLoading = ref(true)
+const toggling = ref(false)
+
+const chatEnabled = computed(() => company.value?.chat_enabled !== false)
+const isClient = computed(() => {
+  const { activeMembership } = usePermissions()
+  return activeMembership.value?.role === 'client'
+})
 
 const selectedId = computed(() => {
   if (!activeConversation.value) return ''
+  if (activeConversation.value.mode === 'support' && activeConversation.value.clientUserId) {
+    return `support-${activeConversation.value.clientUserId}`
+  }
   return activeConversation.value.id || ''
 })
 
@@ -195,11 +226,18 @@ const memberNames = computed(() => {
 })
 
 onMounted(async () => {
+  try {
+    await fetchCompany()
+  } finally {
+    chatLoading.value = false
+  }
+  if (!chatEnabled.value) return
   connect()
   await Promise.all([
     fetchUnread(),
     fetchGroups(),
     loadContacts(),
+    loadSupportThreads(),
   ])
 })
 
@@ -207,12 +245,37 @@ onUnmounted(() => {
   disconnect()
 })
 
+async function toggleChat(enabled) {
+  toggling.value = true
+  try {
+    await updateCompanyProfile({ chat_enabled: enabled })
+    if (enabled) {
+      connect()
+      await Promise.all([fetchUnread(), fetchGroups(), loadContacts(), loadSupportThreads()])
+    } else {
+      disconnect()
+      activeConversation.value = null
+    }
+  } finally {
+    toggling.value = false
+  }
+}
+
 async function loadContacts() {
   try {
     const data = await $fetch('/api/chat/contacts')
     contacts.value = data.contacts || []
   } catch {
     contacts.value = []
+  }
+}
+
+async function loadSupportThreads() {
+  try {
+    const data = await $fetch('/api/chat/support-threads')
+    supportThreads.value = data.threads || []
+  } catch {
+    supportThreads.value = []
   }
 }
 
@@ -248,14 +311,15 @@ async function selectGroup(group) {
 
 async function selectSupport(client) {
   const { activeMembership } = usePermissions()
-  const isClient = activeMembership.value?.role === 'client'
-  const clientUserId = isClient ? user.value?.id : (client?.user_id || client?.id || null)
+  const isClientRole = activeMembership.value?.role === 'client'
+  const clientUserId = isClientRole ? user.value?.id : (client?.client_user_id || client?.user_id || client?.id || null)
+  const clientName = isClientRole ? 'Support' : (client?.client_name || client?.user_name || client?.name || 'Support')
 
   activeConversation.value = {
     mode: 'support',
-    id: 'support',
-    title: client?.user_name || client?.name || 'Support',
-    subtitle: 'Get help from the team',
+    id: clientUserId ? `support-${clientUserId}` : 'support',
+    title: clientName,
+    subtitle: isClientRole ? 'Get help from the team' : 'Support thread',
     clientUserId,
   }
   activeContactId.value = null

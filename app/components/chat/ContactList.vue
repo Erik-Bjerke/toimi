@@ -133,23 +133,58 @@
 
       <!-- Support -->
       <template v-if="activeTab === 'support'">
-        <button
-          class="w-full flex items-center gap-3 px-3 py-3 hover:bg-base-200 transition-colors text-left"
-          :class="{ 'bg-base-200': selectedId === 'support' }"
-          aria-label="Support chat"
-          @click="$emit('selectSupport')"
-        >
-          <div class="avatar placeholder">
-            <div class="w-10 h-10 rounded-full bg-success/20 text-success flex items-center justify-center text-lg">
-              🛟
+        <!-- Client view: single support card -->
+        <template v-if="isClient">
+          <button
+            class="w-full flex items-center gap-3 px-3 py-3 hover:bg-base-200 transition-colors text-left"
+            :class="{ 'bg-base-200': selectedId === 'support' }"
+            aria-label="Support chat"
+            @click="$emit('selectSupport')"
+          >
+            <div class="avatar placeholder">
+              <div class="w-10 h-10 rounded-full bg-success/20 text-success flex items-center justify-center text-lg">
+                🛟
+              </div>
             </div>
+            <div class="flex-1 min-w-0">
+              <span class="font-medium text-sm">Support</span>
+              <p class="text-xs text-base-content/60">Get help from the team</p>
+            </div>
+            <span v-if="supportUnread > 0" class="badge badge-sm badge-primary">{{ supportUnread }}</span>
+          </button>
+        </template>
+
+        <!-- Staff/admin view: per-client support threads -->
+        <template v-else>
+          <div v-if="!supportThreads.length" class="p-4 text-center text-base-content/50 text-sm">
+            No support threads yet
           </div>
-          <div class="flex-1 min-w-0">
-            <span class="font-medium text-sm">Support</span>
-            <p class="text-xs text-base-content/60">Get help from the team</p>
-          </div>
-          <span v-if="supportUnread > 0" class="badge badge-sm badge-primary">{{ supportUnread }}</span>
-        </button>
+          <button
+            v-for="thread in supportThreads"
+            :key="thread.client_user_id"
+            class="w-full flex items-center gap-3 px-3 py-3 hover:bg-base-200 transition-colors text-left"
+            :class="{ 'bg-base-200': selectedId === `support-${thread.client_user_id}` }"
+            :aria-label="`Support thread with ${thread.client_name}`"
+            @click="$emit('selectSupport', thread)"
+          >
+            <div class="avatar placeholder">
+              <div class="w-10 h-10 rounded-full bg-success/20 text-success flex items-center justify-center text-lg">
+                🛟
+              </div>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1">
+                <span class="font-medium text-sm truncate">{{ thread.client_name }}</span>
+                <span class="badge badge-xs">SUPPORT</span>
+              </div>
+              <p v-if="thread.last_message" class="text-xs text-base-content/60 truncate">{{ thread.last_message }}</p>
+              <p v-else class="text-xs text-base-content/60">No messages yet</p>
+            </div>
+            <span v-if="thread.last_message_at" class="text-xs text-base-content/50">
+              {{ formatRelative(thread.last_message_at) }}
+            </span>
+          </button>
+        </template>
       </template>
     </div>
   </div>
@@ -177,6 +212,10 @@ const props = defineProps({
   unread: { type: Object, default: () => ({ dm: [], groups: [], support: 0 }) },
   /** Currently selected conversation ID */
   selectedId: { type: String, default: '' },
+  /** Support threads for staff/admin */
+  supportThreads: { type: Array, default: () => [] },
+  /** Whether the current user is a client */
+  isClient: { type: Boolean, default: false },
 })
 
 defineEmits(['selectDm', 'selectGroup', 'selectSupport', 'createGroup'])
