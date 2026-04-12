@@ -1,7 +1,5 @@
 <template>
-  <div class="p-4 max-w-2xl mx-auto space-y-6">
-    <h1 class="text-2xl font-bold">{{ $t('settings.subscription') }}</h1>
-
+  <div class="space-y-6">
     <!-- Forbidden for non-admins -->
     <div v-if="!isAdmin" class="alert alert-error">
       <span>{{ $t('error.forbidden') }}</span>
@@ -101,7 +99,6 @@
 
 <script setup>
 definePageMeta({
-  layout: 'default',
   middleware: 'auth',
 })
 

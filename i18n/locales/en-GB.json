@@ -241,6 +241,7 @@
     "sent": "Sent",
     "paid": "Paid",
     "overdue": "Overdue",
+    "pending": "Pending",
     "allStatuses": "All statuses",
     "dateFrom": "From date",
     "dateTo": "To date",

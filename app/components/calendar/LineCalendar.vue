@@ -118,8 +118,20 @@ const scrollContainerRef = ref(null)
 const dateInputRef = ref(null)
 
 // Compute the full 12-month range of days
+/**
+ * Format a Date to YYYY-MM-DD using local time (avoids UTC/DST duplicate issues).
+ * @param {Date} d
+ * @returns {string}
+ */
+function formatDateStr(d) {
+  const y = d.getFullYear()
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${y}-${m}-${day}`
+}
+
 const today = new Date()
-const todayStr = today.toISOString().slice(0, 10)
+const todayStr = formatDateStr(today)
 
 const rangeStart = new Date(today)
 rangeStart.setMonth(rangeStart.getMonth() - 6)
@@ -191,7 +203,7 @@ const visibleDays = computed(() => {
   const days = []
   for (let i = startIdx; i <= endIdx; i++) {
     const d = indexToDate(i)
-    const dateStr = d.toISOString().slice(0, 10)
+    const dateStr = formatDateStr(d)
     days.push({
       dateStr,
       dayNum: d.getDate(),

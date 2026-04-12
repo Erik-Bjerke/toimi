@@ -47,11 +47,7 @@ export function useNavigation() {
     }
 
     items.push(
-      { label: 'Business Details', icon: 'heroicons:building-storefront', to: '/settings/company', permission: PERMISSIONS.SETTINGS.VIEW },
-      { label: 'Settings', icon: 'heroicons:cog-6-tooth', to: '/settings/app', permission: PERMISSIONS.SETTINGS.VIEW },
-      { label: 'Chat Settings', icon: 'heroicons:chat-bubble-left-right', to: '/settings/chat', permission: PERMISSIONS.SETTINGS.VIEW },
-      { label: 'Notifications', icon: 'heroicons:bell', to: '/settings/notifications' },
-      { label: 'Subscription', icon: 'heroicons:sparkles', to: '/settings/subscription', permission: PERMISSIONS.SETTINGS.EDIT_SUBSCRIPTION },
+      { label: 'Settings', icon: 'heroicons:cog-6-tooth', to: '/settings', permission: PERMISSIONS.SETTINGS.VIEW },
       { label: 'Help & Support', icon: 'heroicons:question-mark-circle', to: '/support' },
     )
 

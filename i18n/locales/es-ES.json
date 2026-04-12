@@ -240,6 +240,7 @@
     "sent": "Enviada",
     "paid": "Pagada",
     "overdue": "Vencida",
+    "pending": "Pendiente",
     "allStatuses": "Todos los estados",
     "dateFrom": "Desde fecha",
     "dateTo": "Hasta fecha",

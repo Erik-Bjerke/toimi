@@ -1,7 +1,5 @@
 <template>
-  <div class="p-4 max-w-2xl mx-auto space-y-6">
-    <h1 class="text-2xl font-bold">Company Profile</h1>
-
+  <div class="space-y-6">
     <!-- Forbidden -->
     <div v-if="!isAdmin" class="alert alert-error">
       <span>You do not have permission to access this page.</span>
@@ -123,7 +121,6 @@
 import { validateUpdateCompany } from '~~/shared/company.js'
 
 definePageMeta({
-  layout: 'default',
   middleware: 'auth',
 })
 
