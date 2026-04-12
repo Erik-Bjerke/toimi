@@ -15,6 +15,7 @@
     <Transition name="slide">
       <aside
         v-if="open"
+        :data-theme="theme"
         role="navigation"
         aria-label="Main navigation"
         class="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-base-100 shadow-xl flex flex-col lg:hidden"
@@ -39,6 +40,7 @@
 import SidebarInner from './SidebarInner.vue'
 
 const { open, closeSidebar } = useSidebar()
+const { theme } = useTheme()
 </script>
 
 <style scoped>
