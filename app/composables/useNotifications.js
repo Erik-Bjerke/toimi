@@ -1,7 +1,10 @@
 /**
  * Notifications composable — push notification registration, preferences management.
  * Uses `useState` for shared reactive state and `$fetch` for API calls.
- * Push notification listeners are structured for future Capacitor integration.
+ *
+ * Supports two push channels:
+ * - Web Push API (VAPID) — for PWA in browsers
+ * - Capacitor PushNotifications plugin — for native iOS/Android builds
  *
  * Validates: Requirements 19.1, 19.3, 19.4
  */
@@ -22,21 +25,42 @@ export function useNotifications() {
   const loading = useState('notifications-loading', () => false)
 
   /**
+   * Detect whether we're running inside a Capacitor native shell.
+   * @returns {boolean}
+   */
+  function isNative() {
+    return typeof window !== 'undefined' && !!window.Capacitor?.isNativePlatform?.()
+  }
+
+  /**
+   * Lazily import the Capacitor PushNotifications plugin.
+   * Returns null when not running in a Capacitor shell or the plugin isn't installed.
+   * @returns {Promise<import('@capacitor/push-notifications').PushNotificationsPlugin | null>}
+   */
+  async function getCapacitorPush() {
+    if (!isNative()) return null
+    try {
+      const { PushNotifications } = await import('@capacitor/push-notifications')
+      return PushNotifications
+    } catch {
+      return null
+    }
+  }
+
+  /**
    * Check if push notifications are supported in the current environment.
-   * Compatible with future Capacitor integration — Capacitor provides its own
-   * push notification plugin that replaces the web Push API.
    * @returns {boolean}
    */
   function checkSupport() {
     if (!import.meta.client) return false
 
-    // Future Capacitor: check for Capacitor.Plugins.PushNotifications
-    if (typeof window !== 'undefined' && window.Capacitor?.Plugins?.PushNotifications) {
+    // Capacitor native
+    if (isNative()) {
       pushSupported.value = true
       return true
     }
 
-    // Web: check for service worker + Push API
+    // Web: service worker + Push API
     if ('serviceWorker' in navigator && 'PushManager' in window) {
       pushSupported.value = true
       return true
@@ -47,8 +71,8 @@ export function useNotifications() {
   }
 
   /**
-   * Request push notification permission and register the FCM token.
-   * Handles both web Push API and future Capacitor PushNotifications plugin.
+   * Request push notification permission and register the device token.
+   * Handles both Capacitor native and Web Push API paths.
    * @returns {Promise<boolean>} — true if registration succeeded
    */
   async function registerPush() {
@@ -57,32 +81,33 @@ export function useNotifications() {
 
     loading.value = true
     try {
-      let token = null
+      // ── Capacitor native path ──────────────────────────────────────────
+      const CapPush = await getCapacitorPush()
+      if (CapPush) {
+        let permStatus = await CapPush.checkPermissions()
+        if (permStatus.receive === 'prompt') {
+          permStatus = await CapPush.requestPermissions()
+        }
+        if (permStatus.receive !== 'granted') return false
 
-      // Future Capacitor path
-      if (window.Capacitor?.Plugins?.PushNotifications) {
-        const { PushNotifications } = window.Capacitor.Plugins
-        const permResult = await PushNotifications.requestPermissions()
-        if (permResult.receive !== 'granted') return false
-
-        await PushNotifications.register()
-        // Token is received via listener — set up in initListeners()
+        await CapPush.register()
+        // Token is delivered asynchronously via the 'registration' listener
         pushEnabled.value = true
         return true
       }
 
-      // Web Push API path
+      // ── Web Push API path ──────────────────────────────────────────────
       const permission = await Notification.requestPermission()
       if (permission !== 'granted') return false
 
       const registration = await navigator.serviceWorker.ready
       const subscription = await registration.pushManager.subscribe({
-        userVisualOnly: true,
+        userVisibleOnly: true,
         applicationServerKey: useRuntimeConfig().public.vapidPublicKey,
       })
 
-      // Extract the FCM token from the subscription endpoint
-      token = subscription.endpoint.split('/').pop()
+      // Extract the push token from the subscription endpoint
+      const token = subscription.endpoint.split('/').pop()
 
       if (token) {
         await $fetch('/api/push/register', {
@@ -104,17 +129,15 @@ export function useNotifications() {
 
   /**
    * Initialize push notification listeners.
-   * Compatible with future Capacitor integration.
-   * On web, uses the service worker message event.
+   * Call once on app startup (e.g. in a plugin or root component).
    */
-  function initListeners() {
+  async function initListeners() {
     if (!import.meta.client) return
 
-    // Future Capacitor path
-    if (window.Capacitor?.Plugins?.PushNotifications) {
-      const { PushNotifications } = window.Capacitor.Plugins
-
-      PushNotifications.addListener('registration', async (tokenData) => {
+    // ── Capacitor native path ────────────────────────────────────────────
+    const CapPush = await getCapacitorPush()
+    if (CapPush) {
+      await CapPush.addListener('registration', async (tokenData) => {
         await $fetch('/api/push/register', {
           method: 'POST',
           body: { token: tokenData.value, deviceInfo: 'capacitor' },
@@ -122,18 +145,16 @@ export function useNotifications() {
         pushEnabled.value = true
       })
 
-      PushNotifications.addListener('registrationError', (err) => {
-        console.error('[notifications] Capacitor registration error:', err)
+      await CapPush.addListener('registrationError', (err) => {
+        console.error('[notifications] Capacitor registration error:', err.error)
         pushEnabled.value = false
       })
 
-      PushNotifications.addListener('pushNotificationReceived', (notification) => {
-        // Handle foreground notification — could show a toast
+      await CapPush.addListener('pushNotificationReceived', (notification) => {
         console.log('[notifications] Received:', notification)
       })
 
-      PushNotifications.addListener('pushNotificationActionPerformed', (action) => {
-        // Handle notification tap — navigate to relevant page
+      await CapPush.addListener('pushNotificationActionPerformed', (action) => {
         const data = action.notification?.data
         if (data?.sessionId) {
           navigateTo(`/bookings/${data.sessionId}`)
@@ -143,7 +164,7 @@ export function useNotifications() {
       return
     }
 
-    // Web: listen for service worker messages
+    // ── Web: service worker messages ─────────────────────────────────────
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.addEventListener('message', (event) => {
         if (event.data?.type === 'PUSH_NOTIFICATION') {

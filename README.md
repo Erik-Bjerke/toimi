@@ -253,19 +253,78 @@ The app is available at `http://localhost:3000`.
 
 ## Environment Variables
 
-See `.env.example` for the full template. Key variables:
+See `.env.example` for the full template with comments. Copy it to `.env` and fill in your values — the defaults work with Docker Compose for local dev.
+
+### Core
 
 | Variable | Description | Default (dev) |
 |---|---|---|
-| `JWT_SECRET` | Secret for pgjwt token signing | `dev-secret` |
-| `DATABASE_URL` | Direct PostgreSQL connection (migrations) | `postgresql://user:password@localhost:5432/db` |
-| `PGBOUNCER_TX_HOST` | PgBouncer transaction pool host | `localhost` |
-| `PGBOUNCER_TX_PORT` | PgBouncer transaction pool port | `6432` |
-| `PGBOUNCER_SESS_HOST` | PgBouncer session pool host | `localhost` |
-| `PGBOUNCER_SESS_PORT` | PgBouncer session pool port | `6433` |
+| `JWT_SECRET` | Secret for pgjwt token signing. **Change in production.** | `dev-secret` |
+| `NODE_ENV` | Set to `production` in deployed environments. Controls secure cookie flags. | _(unset)_ |
+
+### PostgreSQL (direct — migrations only)
+
+The migration runner (`server/db/migrate.js`) connects directly to PostgreSQL, bypassing PgBouncer.
+
+| Variable | Description | Default (dev) |
+|---|---|---|
+| `PG_HOST` | PostgreSQL host | `localhost` |
+| `PG_PORT` | PostgreSQL port | `5432` |
+| `PG_DATABASE` | Database name | `db` |
+| `PG_USER` | Database user | `user` |
+| `PG_PASSWORD` | Database password | `password` |
+
+### PgBouncer
+
+| Variable | Description | Default (dev) |
+|---|---|---|
+| `PGBOUNCER_TX_HOST` | Transaction pool host | `localhost` |
+| `PGBOUNCER_TX_PORT` | Transaction pool port | `6432` |
+| `PGBOUNCER_SESS_HOST` | Session pool host | `localhost` |
+| `PGBOUNCER_SESS_PORT` | Session pool port | `6433` |
 | `PGBOUNCER_DB` | Database name | `db` |
 | `PGBOUNCER_USER` | Database user | `user` |
 | `PGBOUNCER_PASSWORD` | Database password | `password` |
+
+### Stripe (payments)
+
+| Variable | Description | Required |
+|---|---|---|
+| `STRIPE_SECRET_KEY` | Stripe API secret key (`sk_test_…` / `sk_live_…`) | For payments |
+| `STRIPE_WEBHOOK_SECRET` | Platform webhook signing secret (`whsec_…`) | For webhooks |
+| `STRIPE_CONNECT_WEBHOOK_SECRET` | Connect webhook signing secret (`whsec_…`) | For Connect webhooks |
+
+### S3-Compatible File Storage
+
+| Variable | Description | Required |
+|---|---|---|
+| `S3_PRIMARY_ENDPOINT` | S3 endpoint URL (e.g. `http://localhost:9000` for MinIO) | For file uploads |
+| `S3_PRIMARY_BUCKET` | Bucket name | For file uploads |
+| `S3_PRIMARY_REGION` | AWS region | Defaults to `us-east-1` |
+| `S3_PRIMARY_ACCESS_KEY` | Access key ID | For file uploads |
+| `S3_PRIMARY_SECRET_KEY` | Secret access key | For file uploads |
+
+Optional replicas use the same keys with `S3_REPLICA_1_*`, `S3_REPLICA_2_*`, etc. (up to 5).
+
+### Push Notifications (FCM + Web Push)
+
+See [`docs/push-notifications-setup.md`](docs/push-notifications-setup.md) for the full setup guide, including Firebase project creation, service account setup, VAPID key generation, and service worker configuration.
+
+| Variable | Description | Required |
+|---|---|---|
+| `FCM_PROJECT_ID` | Firebase project ID | For push notifications |
+| `GOOGLE_APPLICATION_CREDENTIALS` | Path to FCM service account JSON key file | For push notifications |
+| `FCM_SERVICE_ACCOUNT_JSON` | Inline service account JSON (alternative to file path) | For containerised deployments |
+| `NUXT_PUBLIC_VAPID_PUBLIC_KEY` | VAPID public key for Web Push subscriptions | For web push |
+| `VAPID_PRIVATE_KEY` | VAPID private key (server-only, signs push payloads) | For web push |
+
+Generate a VAPID key pair with `npx web-push generate-vapid-keys`.
+
+### Development Helpers
+
+| Variable | Description | Default |
+|---|---|---|
+| `SEND_OTP_IN_RESPONSE` | When `true`, OTP codes are returned in API responses. **Never enable in production.** | _(unset)_ |
 
 ---
 
@@ -427,10 +486,14 @@ The production server runs `node .output/server/index.mjs` (Nitro output).
 ### Production Checklist
 
 - [ ] Set a strong `JWT_SECRET` (not the dev default)
+- [ ] Set `NODE_ENV=production`
+- [ ] Point `PG_*` variables at your production PostgreSQL (for migrations)
 - [ ] Point `PGBOUNCER_*` variables at your production PgBouncer/PostgreSQL
 - [ ] Run `npm run migrate` against the production database
-- [ ] Configure S3-compatible storage and set the relevant env vars
-- [ ] Configure Stripe API keys and webhook secrets
+- [ ] Set `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and `STRIPE_CONNECT_WEBHOOK_SECRET`
+- [ ] Configure S3 storage: `S3_PRIMARY_ENDPOINT`, `S3_PRIMARY_BUCKET`, `S3_PRIMARY_ACCESS_KEY`, `S3_PRIMARY_SECRET_KEY`
+- [ ] Set `FCM_PROJECT_ID`, `GOOGLE_APPLICATION_CREDENTIALS` (or `FCM_SERVICE_ACCOUNT_JSON`), `NUXT_PUBLIC_VAPID_PUBLIC_KEY`, and `VAPID_PRIVATE_KEY` for push notifications (see [`docs/push-notifications-setup.md`](docs/push-notifications-setup.md))
+- [ ] Ensure `SEND_OTP_IN_RESPONSE` is **not** set (or set to `false`)
 - [ ] Tune PostgreSQL using `server/db/postgresql-tuning.conf` for your server's RAM (see scaling table in the file)
 - [ ] Set `log_min_duration_statement` to catch slow queries
 - [ ] Enable `pg_stat_statements` for query performance tracking

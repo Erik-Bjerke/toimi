@@ -1,16 +1,46 @@
+import { GoogleAuth } from 'google-auth-library'
 import * as notificationQueries from '../db/queries/notifications.js'
 import { BOOKING_FLOWS } from '../utils/bookingFlows.js'
 
-// ─── FCM Configuration ──────────────────────────────────────────────────────
+// ─── FCM HTTP v1 Configuration ──────────────────────────────────────────────
 
 const FCM_PROJECT_ID = process.env.FCM_PROJECT_ID || ''
-const FCM_SERVER_KEY = process.env.FCM_SERVER_KEY || ''
 
 /**
- * FCM legacy API URL.
- * Uses the legacy HTTP API to keep dependencies minimal (no firebase-admin SDK).
+ * FCM HTTP v1 API URL.
+ * @see https://firebase.google.com/docs/cloud-messaging/send/v1-api
  */
-const FCM_SEND_URL = 'https://fcm.googleapis.com/fcm/send'
+const FCM_V1_URL = FCM_PROJECT_ID
+  ? `https://fcm.googleapis.com/v1/projects/${FCM_PROJECT_ID}/messages:send`
+  : ''
+
+/**
+ * Lazy-initialised Google Auth client for obtaining short-lived OAuth 2.0 tokens.
+ * Reads credentials from GOOGLE_APPLICATION_CREDENTIALS (file path) automatically.
+ * Falls back to FCM_SERVICE_ACCOUNT_JSON (inline JSON string) for containerised deployments.
+ * @type {GoogleAuth|null}
+ */
+let authClient = null
+
+function getAuthClient() {
+  if (authClient) return authClient
+
+  const inlineJson = process.env.FCM_SERVICE_ACCOUNT_JSON
+  const opts = {
+    scopes: ['https://www.googleapis.com/auth/firebase.messaging'],
+  }
+
+  if (inlineJson) {
+    try {
+      opts.credentials = JSON.parse(inlineJson)
+    } catch {
+      console.error('[notification] FCM_SERVICE_ACCOUNT_JSON is not valid JSON')
+    }
+  }
+
+  authClient = new GoogleAuth(opts)
+  return authClient
+}
 
 // ─── Token Management ────────────────────────────────────────────────────────
 
@@ -105,7 +135,7 @@ export async function sendToUser(userId, message) {
       sent++
     } catch (err) {
       failed++
-      // Remove invalid tokens (NotRegistered, InvalidRegistration)
+      // Remove invalid tokens (UNREGISTERED, INVALID_ARGUMENT)
       if (isInvalidTokenError(err)) {
         await notificationQueries.removeFcmToken(token).catch(() => {})
       }
@@ -117,61 +147,73 @@ export async function sendToUser(userId, message) {
 }
 
 /**
- * Send a raw FCM message via the legacy HTTP API.
- * @param {string} token — FCM device token
+ * Send a message via the FCM HTTP v1 API.
+ * Authenticates with a short-lived OAuth 2.0 access token obtained from a
+ * Google service account (via GOOGLE_APPLICATION_CREDENTIALS or FCM_SERVICE_ACCOUNT_JSON).
+ *
+ * @see https://firebase.google.com/docs/cloud-messaging/send/v1-api
+ * @param {string} token — FCM device registration token
  * @param {Object} message
  * @param {string} message.title
  * @param {string} message.body
  * @param {Object} [message.data]
  */
 async function sendFcmMessage(token, message) {
-  if (!FCM_SERVER_KEY) {
-    console.warn('[notification] FCM_SERVER_KEY not configured, skipping push')
+  if (!FCM_V1_URL) {
+    console.warn('[notification] FCM_PROJECT_ID not configured, skipping push')
     return
   }
 
+  const auth = getAuthClient()
+  const accessToken = await auth.getAccessToken()
+
+  // FCM v1 requires all data values to be strings
+  const data = message.data
+    ? Object.fromEntries(
+        Object.entries(message.data)
+          .filter(([, v]) => v != null)
+          .map(([k, v]) => [k, String(v)])
+      )
+    : undefined
+
   const payload = {
-    to: token,
-    notification: {
-      title: message.title,
-      body: message.body,
+    message: {
+      token,
+      notification: {
+        title: message.title,
+        body: message.body,
+      },
+      ...(data && Object.keys(data).length > 0 ? { data } : {}),
     },
-    data: message.data || {},
   }
 
-  const response = await fetch(FCM_SEND_URL, {
+  const response = await fetch(FCM_V1_URL, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      Authorization: `key=${FCM_SERVER_KEY}`,
+      Authorization: `Bearer ${accessToken}`,
     },
     body: JSON.stringify(payload),
   })
 
   if (!response.ok) {
     const text = await response.text().catch(() => '')
-    const err = new Error(`FCM send failed: ${response.status} ${text}`)
+    const err = new Error(`FCM v1 send failed: ${response.status} ${text}`)
     err.status = response.status
     err.responseBody = text
-    throw err
-  }
-
-  const result = await response.json()
-  if (result.failure > 0 && result.results?.[0]?.error) {
-    const err = new Error(`FCM error: ${result.results[0].error}`)
-    err.fcmError = result.results[0].error
     throw err
   }
 }
 
 /**
- * Check if an FCM error indicates the token is invalid and should be removed.
+ * Check if an FCM v1 error indicates the token is invalid and should be removed.
+ * The v1 API returns structured JSON errors with codes like UNREGISTERED or INVALID_ARGUMENT.
  * @param {Error} err
  * @returns {boolean}
  */
 function isInvalidTokenError(err) {
-  const invalidErrors = ['NotRegistered', 'InvalidRegistration', 'MismatchSenderId']
-  return invalidErrors.some((e) => err.fcmError === e || err.message?.includes(e))
+  const body = err.responseBody || err.message || ''
+  return body.includes('UNREGISTERED') || body.includes('INVALID_ARGUMENT')
 }
 
 // ─── Flow-Type-Specific Notifications ────────────────────────────────────────

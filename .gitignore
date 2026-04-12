@@ -22,3 +22,6 @@ logs
 .env
 .env.*
 !.env.example
+
+# Firebase service account credentials (never commit)
+fcm-service-account.json
