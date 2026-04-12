@@ -71,7 +71,9 @@ export default defineNuxtConfig({
 
   nitro: {
     rollupConfig: {
-      external: ['stripe'],
+      // Payment gateway SDKs are loaded dynamically at runtime by gateway modules.
+      // They must not be bundled by Rollup — keep them as external dependencies.
+      external: ['stripe', '@mollie/api-client'],
     },
   },
 

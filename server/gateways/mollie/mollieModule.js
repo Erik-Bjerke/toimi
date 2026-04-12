@@ -132,6 +132,8 @@ const mollieModule = {
     groups: ['credentials', 'connect', 'general'],
   },
 
+  webhookSignatureHeader: null,
+
   onboardingSchema: mollieOnboardingSchema,
 
   getOnboardingSchema: getMollieOnboardingSchema,

@@ -152,8 +152,9 @@ toimi/
 │   │   ├── route/              #   Multi-stop route management
 │   │   ├── service/            #   Service CRUD
 │   │   ├── staff/              #   Staff CRUD
-│   │   ├── stripe/             #   Stripe webhook endpoints
-│   │   ├── mollie/             #   Mollie webhook endpoints
+│   │   ├── gateway/             #   Generic webhook endpoints (routes by gateway name)
+│   │   │   ├── webhook/[name].post.js        # POST /api/gateway/webhook/:name
+│   │   │   └── webhook-connect/[name].post.js # POST /api/gateway/webhook-connect/:name
 │   │   ├── subscription/       #   Subscription management
 │   │   ├── super-admin/        #   Instance management
 │   │   ├── user/               #   User CRUD
@@ -623,7 +624,7 @@ To add a new payment provider:
 2. Implement all methods from `paymentGateway.js`
 3. Declare `configSchema` and `onboardingSchema` on the module
 4. Call `registerGateway('<provider>', module)` — configs are loaded from the DB at startup
-5. Add a webhook endpoint at `server/api/<provider>/webhook.post.js`
+5. No provider-specific files outside `server/gateways/<provider>/` — webhook URLs use the generic `/api/gateway/webhook/:name` endpoint
 6. Configure the gateway in Super Admin → Payment Gateways (no env vars, no redeployment)
 
 ### File Uploads

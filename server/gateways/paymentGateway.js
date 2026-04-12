@@ -157,6 +157,14 @@ const PaymentGateway = {
   configSchema: { fields: [], groups: [] },
 
   /**
+   * HTTP header name used by this gateway for webhook signature verification.
+   * The generic webhook endpoint reads this header and passes it to handleWebhook().
+   * Set to null if the gateway doesn't use signature verification (e.g., Mollie).
+   * @type {string|null}
+   */
+  webhookSignatureHeader: null,
+
+  /**
    * Static onboarding schema declaring all fields the gateway requires for
    * connected account onboarding. The Toimi frontend reads this to dynamically
    * render the onboarding form with correct fields, types, validation, and

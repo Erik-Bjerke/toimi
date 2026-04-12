@@ -169,6 +169,8 @@ const stripeModule = {
     groups: ['credentials', 'webhooks'],
   },
 
+  webhookSignatureHeader: 'stripe-signature',
+
   onboardingSchema: stripeOnboardingSchema,
 
   getOnboardingSchema: getStripeOnboardingSchema,
