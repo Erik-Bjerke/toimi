@@ -1,42 +1,33 @@
 /**
- * Sidebar composable — manages sidebar state, collapse/expand,
- * and contextual controls per page.
+ * Sidebar composable — manages sidebar state and contextual controls.
  *
- * Validates: Requirements 2.8, 2.9, 2.10
+ * Desktop (lg+): sidebar is inline, pushes content, open by default.
+ * Mobile (<lg): sidebar is an overlay drawer, closed by default.
  */
 export function useSidebar() {
-  /** Whether sidebar is collapsed on desktop (icon-only mode) */
-  const collapsed = useState('sidebar-collapsed', () => false)
-
-  /** Whether sidebar drawer is open on mobile */
-  const mobileOpen = useState('sidebar-mobile-open', () => false)
+  /** Whether the sidebar is open */
+  const open = useState('sidebar-open', () => true)
 
   /**
    * Contextual controls for the current page.
-   * Each page can set this via useSidebar().setContextualControls()
    * @type {import('vue').Ref<Array<{ id: string, label: string, type: 'toggle' | 'select' | 'button', value?: any, options?: Array<{ label: string, value: any }>, onChange?: (val: any) => void }>>}
    */
   const contextualControls = useState('sidebar-context', () => [])
 
-  function toggleCollapsed() {
-    collapsed.value = !collapsed.value
+  function toggleSidebar() {
+    open.value = !open.value
   }
 
-  function openMobile() {
-    mobileOpen.value = true
+  function openSidebar() {
+    open.value = true
   }
 
-  function closeMobile() {
-    mobileOpen.value = false
-  }
-
-  function toggleMobile() {
-    mobileOpen.value = !mobileOpen.value
+  function closeSidebar() {
+    open.value = false
   }
 
   /**
    * Set contextual controls for the current page.
-   * Called from pages via definePageMeta or directly.
    * @param {Array<Object>} controls
    */
   function setContextualControls(controls) {
@@ -49,13 +40,11 @@ export function useSidebar() {
   }
 
   return {
-    collapsed,
-    mobileOpen,
+    open,
     contextualControls,
-    toggleCollapsed,
-    openMobile,
-    closeMobile,
-    toggleMobile,
+    toggleSidebar,
+    openSidebar,
+    closeSidebar,
     setContextualControls,
     clearContextualControls,
   }
