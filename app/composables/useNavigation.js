@@ -15,6 +15,7 @@ export function useNavigation() {
     { label: 'Subscriptions', icon: 'heroicons:credit-card', to: '/super-admin/subscriptions' },
     { label: 'Instance Config', icon: 'heroicons:cog-8-tooth', to: '/super-admin/config' },
     { label: 'System', icon: 'heroicons:server-stack', to: '/super-admin/system' },
+    { label: 'Maintenance', icon: 'heroicons:wrench-screwdriver', to: '/super-admin/maintenance' },
     { label: 'Audit Log', icon: 'heroicons:clipboard-document-list', to: '/super-admin/audit' },
   ])
 
