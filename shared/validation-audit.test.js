@@ -251,6 +251,7 @@ describe('3. Frontend forms use shared validators and show inline errors', () =>
  */
 const BACKEND_VALIDATION_EXEMPT = [
   'server/api/auth/logout.post.js',
+  'server/api/auth/super-admin-logout.post.js',
   'server/api/profile/delete.post.js',
 ]
 

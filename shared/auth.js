@@ -106,8 +106,8 @@ export function validateShadowLoginPayload(data) {
  * @typedef {Object} SignupStartPayload
  * @property {string} phone
  * @property {string} name
- * @property {string} email
- * @property {string} password
+ * @property {string} [email]
+ * @property {string} [password]
  */
 
 /**
@@ -115,8 +115,8 @@ export function validateShadowLoginPayload(data) {
  * @property {string} phone
  * @property {string} code - OTP verification code
  * @property {string} name - User's name
- * @property {string} email
- * @property {string} password
+ * @property {string} [email]
+ * @property {string} [password]
  * @property {string} companyName
  * @property {string} [address]
  * @property {string} [city]
@@ -129,8 +129,8 @@ export function validateShadowLoginPayload(data) {
  * @property {string} phone
  * @property {string} code - OTP verification code
  * @property {string} name - User's name
- * @property {string} email
- * @property {string} password
+ * @property {string} [email]
+ * @property {string} [password]
  * @property {string} invitationId - Company membership invitation ID
  */
 
@@ -154,15 +154,17 @@ export function validateSignupStartPayload(data) {
   if (!data.name || typeof data.name !== 'string' || !data.name.trim()) {
     errors.push('name is required')
   }
-  if (!data.email || typeof data.email !== 'string' || !data.email.trim()) {
-    errors.push('email is required')
-  } else if (!isValidEmail(data.email)) {
-    errors.push('email format is invalid')
+  if (data.email != null && typeof data.email === 'string' && data.email.trim()) {
+    if (!isValidEmail(data.email)) {
+      errors.push('email format is invalid')
+    }
   }
-  if (!data.password || typeof data.password !== 'string') {
-    errors.push('password is required')
-  } else if (data.password.length < 8) {
-    errors.push('password must be at least 8 characters')
+  if (data.password != null) {
+    if (typeof data.password !== 'string') {
+      errors.push('password must be a string')
+    } else if (data.password.length < 8) {
+      errors.push('password must be at least 8 characters')
+    }
   }
   return errors
 }
@@ -185,15 +187,17 @@ export function validateSignupCompanyPayload(data) {
   if (!data.name || typeof data.name !== 'string' || !data.name.trim()) {
     errors.push('name is required')
   }
-  if (!data.email || typeof data.email !== 'string' || !data.email.trim()) {
-    errors.push('email is required')
-  } else if (!isValidEmail(data.email)) {
-    errors.push('email format is invalid')
+  if (data.email != null && typeof data.email === 'string' && data.email.trim()) {
+    if (!isValidEmail(data.email)) {
+      errors.push('email format is invalid')
+    }
   }
-  if (!data.password || typeof data.password !== 'string') {
-    errors.push('password is required')
-  } else if (data.password.length < 8) {
-    errors.push('password must be at least 8 characters')
+  if (data.password != null) {
+    if (typeof data.password !== 'string') {
+      errors.push('password must be a string')
+    } else if (data.password.length < 8) {
+      errors.push('password must be at least 8 characters')
+    }
   }
   if (!data.companyName || typeof data.companyName !== 'string' || !data.companyName.trim()) {
     errors.push('companyName is required')
@@ -219,15 +223,17 @@ export function validateSignupJoinPayload(data) {
   if (!data.name || typeof data.name !== 'string' || !data.name.trim()) {
     errors.push('name is required')
   }
-  if (!data.email || typeof data.email !== 'string' || !data.email.trim()) {
-    errors.push('email is required')
-  } else if (!isValidEmail(data.email)) {
-    errors.push('email format is invalid')
+  if (data.email != null && typeof data.email === 'string' && data.email.trim()) {
+    if (!isValidEmail(data.email)) {
+      errors.push('email format is invalid')
+    }
   }
-  if (!data.password || typeof data.password !== 'string') {
-    errors.push('password is required')
-  } else if (data.password.length < 8) {
-    errors.push('password must be at least 8 characters')
+  if (data.password != null) {
+    if (typeof data.password !== 'string') {
+      errors.push('password must be a string')
+    } else if (data.password.length < 8) {
+      errors.push('password must be at least 8 characters')
+    }
   }
   if (!data.invitationId || typeof data.invitationId !== 'string') {
     errors.push('invitationId is required')
