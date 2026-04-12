@@ -1,39 +1,498 @@
-# Nuxt Minimal Starter
+# Toimi
 
-Look at the [Nuxt documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
+> *Act, operate — get things done.*
 
-## Setup
+Toimi is a generic, multi-purpose booking management platform built as a single Nuxt 4 application. It serves both the API (via Nuxt server routes) and the frontend (Vue 3 SPA) from one codebase. The platform is industry-agnostic — configurable for dog walking, kennels, hair salons, general appointment booking, or any service-based business — with renameable core concepts (e.g. "Walk" → "Appointment", "Session", "Stay").
 
-Make sure to install dependencies:
+---
+
+## Table of Contents
+
+- [Architecture Overview](#architecture-overview)
+- [Tech Stack](#tech-stack)
+- [Project Structure](#project-structure)
+- [Prerequisites](#prerequisites)
+- [Getting Started](#getting-started)
+- [Environment Variables](#environment-variables)
+- [Database](#database)
+- [Development Workflow](#development-workflow)
+- [Testing](#testing)
+- [Deployment](#deployment)
+- [Scaling](#scaling)
+- [Key Design Decisions](#key-design-decisions)
+
+---
+
+## Architecture Overview
+
+```
+Browser / PWA / Capacitor
+        │
+        │  $fetch('/api/...')
+        ▼
+┌──────────────────────────────────┐
+│         Nuxt 4 Server            │
+│  server/api/   → route handlers  │
+│  server/services/ → biz logic    │
+│  server/db/queries/ → raw SQL    │
+│  server/gateways/  → payments    │
+└──────────┬───────────────────────┘
+           │
+     ┌─────┴─────┐
+     │ PgBouncer  │
+     │ tx  :6432  │  transaction pooling (most queries)
+     │ sess:6433  │  session pooling (LISTEN/NOTIFY, advisory locks)
+     └─────┬─────┘
+           │
+     ┌─────┴─────┐
+     │ PostgreSQL │  Single source of truth for all metadata and state
+     │   :5432    │  Extensions: pgjwt, pgcrypto, pg_trgm, pg_cron,
+     └───────────┘  pg_partman, pgaudit, pgmq, uuid-ossp
+```
+
+The frontend is a pure SPA (`ssr: false`). All page rendering happens in the browser. This is a hard requirement for Capacitor compatibility (future native mobile builds). The server never renders HTML — it only serves the static SPA bundle and API endpoints.
+
+### Request Flow
+
+```
+Page (.vue) → Composable (useState) → $fetch → server/api/ handler
+  → server/middleware/ (auth, validation)
+  → server/services/ (business logic)
+  → server/db/queries/ (parameterized SQL)
+  → PostgreSQL
+```
+
+### Multi-Tenancy
+
+Toimi is multi-tenant at the company level. A single user can hold memberships across multiple companies, each with a different role (admin, staff, client, guest). Row-Level Security (RLS) policies enforce data isolation at the database layer. The server middleware sets `app.tenant_id` via `SET LOCAL` on each authenticated request.
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Framework | Nuxt 4.4.2 (Vue 3) |
+| Language | Plain JavaScript (`.js` + JSDoc), `.vue` with `<script setup>` |
+| Styling | Tailwind CSS 4 + DaisyUI 5 |
+| State | Composables with `useState` (no Pinia) |
+| i18n | @nuxtjs/i18n v10 (file-based, `en-GB` + `es-ES`) |
+| Icons / Fonts | @nuxt/icon, @nuxt/fonts (Inter) |
+| PWA | @vite-pwa/nuxt |
+| Utilities | VueUse (@vueuse/nuxt) |
+| Calendar | vue-cal (monthly/weekly) + custom LineCalendar |
+| Database | PostgreSQL 15 + raw SQL via `postgres.js` (no ORM) |
+| Connection pooling | PgBouncer (transaction + session modes) |
+| Payments | Modular gateway interface → Stripe implementation |
+| File storage | S3-compatible (MinIO local, AWS S3 / Cloudflare R2 prod) |
+| Images | @nuxt/image (WebP/AVIF, responsive) |
+| Testing | Vitest + fast-check (property-based) |
+| Runtime | Node.js 22.20.0 |
+| Containerization | Docker (multi-stage build) |
+
+---
+
+## Project Structure
+
+```
+toimi/
+├── app/                        # Client-side (Nuxt 4 app/ directory)
+│   ├── pages/                  # Route pages — no business logic, delegate to composables
+│   ├── components/             # Vue components organized by domain
+│   │   ├── ui/                 #   Generic UI primitives (sidebar, theme toggle, etc.)
+│   │   ├── auth/               #   Auth forms, company switcher
+│   │   ├── booking/            #   Booking cards, forms, status badges
+│   │   ├── calendar/           #   LineCalendar, vue-cal wrappers, view switcher
+│   │   ├── client/             #   Client forms, cards, search
+│   │   ├── resource/           #   Generic resource management (pets, rooms, etc.)
+│   │   ├── service/            #   Service config, pricing, flow types
+│   │   ├── staff/              #   Staff management, permissions editor
+│   │   ├── chat/               #   Chat window, contacts, messages
+│   │   ├── invoice/            #   Invoice cards, forms
+│   │   ├── payment/            #   Payment card forms, checkout
+│   │   ├── payout/             #   Payout cards, details
+│   │   ├── recurring/          #   Recurring booking mandates
+│   │   ├── report/             #   Report generation
+│   │   ├── notification/       #   Push notification UI
+│   │   ├── signup/             #   Signup wizard, company form
+│   │   └── super-admin/        #   Instance management components
+│   ├── composables/            # Reactive state + API calls (one concern per file)
+│   ├── middleware/              # Client-side route guards (auth, consent, subscription)
+│   ├── plugins/                # Nuxt plugins (error handler, PWA)
+│   ├── layouts/                # default, auth, public, super-admin
+│   ├── assets/css/             # Tailwind + DaisyUI config (main.css)
+│   └── app.vue                 # Root component
+│
+├── shared/                     # Shared between client + server (Nuxt 4 built-in)
+│   ├── auth.js                 #   JSDoc types + validation functions
+│   ├── booking.js              #   (e.g. validateBookingPayload)
+│   ├── user.js
+│   ├── service.js
+│   └── ...
+│
+├── server/                     # Server-side (Nitro)
+│   ├── api/                    # API route handlers by domain
+│   │   ├── auth/               #   OTP, login, logout, password, shadow, signup/
+│   │   ├── booking/            #   Booking CRUD, pricing
+│   │   ├── session/            #   Service session management
+│   │   ├── calendar/           #   Calendar data
+│   │   ├── chat/               #   DM, group, support chat
+│   │   ├── company/            #   Company settings
+│   │   ├── file/               #   Presigned URL generation (never handles bytes)
+│   │   ├── groups/             #   Booking groups, client groups
+│   │   ├── invoice/            #   Invoice CRUD
+│   │   ├── payout/             #   Payout operations
+│   │   ├── profile/            #   User profile
+│   │   ├── push/               #   FCM tokens
+│   │   ├── recurring/          #   Booking mandates
+│   │   ├── report/             #   Reports
+│   │   ├── resource/           #   Generic resource CRUD
+│   │   ├── route/              #   Multi-stop route management
+│   │   ├── service/            #   Service CRUD
+│   │   ├── staff/              #   Staff CRUD
+│   │   ├── stripe/             #   Webhook endpoints
+│   │   ├── subscription/       #   Subscription management
+│   │   ├── super-admin/        #   Instance management
+│   │   ├── user/               #   User CRUD
+│   │   └── utils/              #   Server time, test helpers
+│   ├── db/
+│   │   ├── index.js            # postgres.js connection pools (tx + session)
+│   │   ├── migrate.js          # Plain SQL migration runner
+│   │   ├── queries/            # Raw SQL query functions by domain
+│   │   ├── migrations/         # Ordered .sql migration files (000–009+)
+│   │   ├── postgresql-tuning.conf  # Production-ready PG tuning
+│   │   └── SCALING.md          # PostgreSQL scaling guide
+│   ├── services/               # Business logic by domain
+│   ├── gateways/
+│   │   ├── paymentGateway.js   # Gateway interface (JSDoc contract)
+│   │   ├── gatewayRegistry.js  # Registry: register, select, get gateway
+│   │   └── stripe/             # Stripe implementation (stripeModule, webhooks, helpers)
+│   ├── middleware/
+│   │   └── auth.js             # JWT verify (pgjwt), session check, RLS tenant_id
+│   └── utils/                  # Server utilities (errors, permissions, pricing, dates, etc.)
+│
+├── i18n/locales/               # Translation files (en-GB.json, es-ES.json)
+├── pgbouncer/                  # PgBouncer configs
+│   ├── transaction/pgbouncer.ini   # Transaction pooling (port 6432)
+│   ├── session/pgbouncer.ini       # Session pooling (port 6433)
+│   └── userlist.txt
+├── public/                     # Static files (favicon, manifest, robots.txt)
+│
+├── docker-compose.yml          # PostgreSQL + 2x PgBouncer
+├── Dockerfile                  # Multi-stage production build
+├── nuxt.config.ts              # Nuxt configuration
+├── vitest.config.js            # Test configuration
+├── mise.toml                   # Node.js version (22.20.0)
+└── package.json
+```
+
+### Design Rules
+
+- Pages contain no business logic — they compose components and invoke composables.
+- Components never call APIs directly — they use composables.
+- Client code never imports server code — the boundary is enforced via `$fetch` only.
+- Each composable, service, and query file handles exactly one domain concern.
+- Tests are co-located with source files (`*.test.js` alongside `*.js`).
+- Nuxt auto-imports are used for components, composables, and utilities — no manual imports for auto-importable items.
+
+---
+
+## Prerequisites
+
+- **Node.js 22.20.0** — managed via [mise](https://mise.jdx.dev/) (`mise.toml` included) or nvm
+- **Docker** and **Docker Compose** — for PostgreSQL and PgBouncer
+- **npm** — package manager
+
+---
+
+## Getting Started
+
+1. **Clone and install:**
 
 ```bash
-# npm
+cd toimi
 npm install
 ```
 
-## Development Server
-
-Start the development server on `http://localhost:3000`:
+2. **Start the database stack:**
 
 ```bash
-# npm
+docker compose up -d
+```
+
+This starts:
+- PostgreSQL 15 on port `5432`
+- PgBouncer (transaction mode) on port `6432`
+- PgBouncer (session mode) on port `6433`
+
+3. **Configure environment:**
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env` with your values. The defaults work with the Docker Compose setup out of the box.
+
+4. **Run migrations:**
+
+```bash
+npm run migrate
+```
+
+This connects directly to PostgreSQL (port 5432, bypassing PgBouncer) and applies all pending `.sql` files from `server/db/migrations/` in order.
+
+5. **Start the dev server:**
+
+```bash
 npm run dev
 ```
 
-## Production
+The app is available at `http://localhost:3000`.
 
-Build the application for production:
+---
 
-```bash
-# npm
-npm run build
+## Environment Variables
+
+See `.env.example` for the full template. Key variables:
+
+| Variable | Description | Default (dev) |
+|---|---|---|
+| `JWT_SECRET` | Secret for pgjwt token signing | `dev-secret` |
+| `DATABASE_URL` | Direct PostgreSQL connection (migrations) | `postgresql://user:password@localhost:5432/db` |
+| `PGBOUNCER_TX_HOST` | PgBouncer transaction pool host | `localhost` |
+| `PGBOUNCER_TX_PORT` | PgBouncer transaction pool port | `6432` |
+| `PGBOUNCER_SESS_HOST` | PgBouncer session pool host | `localhost` |
+| `PGBOUNCER_SESS_PORT` | PgBouncer session pool port | `6433` |
+| `PGBOUNCER_DB` | Database name | `db` |
+| `PGBOUNCER_USER` | Database user | `user` |
+| `PGBOUNCER_PASSWORD` | Database password | `password` |
+
+---
+
+## Database
+
+### Connection Pools
+
+The app uses two PgBouncer pools, configured in `server/db/index.js`:
+
+| Pool | Variable | Port | Mode | Use Case |
+|---|---|---|---|---|
+| `sql` | Transaction | 6432 | `transaction` | Most queries — connections returned after each transaction |
+| `sqlSession` | Session | 6433 | `session` | LISTEN/NOTIFY, advisory locks, `SET LOCAL`, RLS context |
+
+Import them in server code:
+
+```javascript
+import { sql, sqlSession } from '~/server/db/index.js'
 ```
 
-Locally preview production build:
+### Schema Organization
 
-```bash
-# npm
-npm run preview
+Tables are organized into PostgreSQL schemas:
+
+| Schema | Purpose |
+|---|---|
+| `app` | Core domain data (bookings, services, resources, invoices, etc.) |
+| `auth` | Users, sessions, company memberships, roles |
+| `cache` | UNLOGGED cache tables (fast, ephemeral) |
+| `queue` | Job queue tables (pgmq) |
+| `events` | Append-only audit log |
+
+### PostgreSQL Extensions
+
+| Extension | Purpose |
+|---|---|
+| `pgjwt` | JWT signing and verification (`sign()`, `verify()`) |
+| `pgcrypto` | bcrypt password hashing, secure random tokens |
+| `pg_trgm` | Fuzzy text search with trigram similarity |
+| `pg_cron` | Scheduled jobs (session cleanup, cache expiry) |
+| `pg_partman` | Automatic table partitioning |
+| `pgaudit` | DDL and role change audit logging |
+| `pgmq` | SQS-style message queue |
+| `uuid-ossp` | UUID generation |
+
+### Migrations
+
+Migrations are plain `.sql` files in `server/db/migrations/`, applied in alphabetical order:
+
+```
+000_extensions.sql      — PostgreSQL extensions
+001_schemas.sql         — Schema creation (app, auth, cache, queue, events)
+002_company_tables.sql  — Companies, settings
+003_auth_tables.sql     — Users, sessions, memberships
+004_service_tables.sql  — Services, pricing
+005_booking_tables.sql  — Bookings, service sessions
+006_financial_chat_supporting_tables.sql — Invoices, payouts, chat, notifications
+007_infrastructure.sql  — Cache, queues, rate limiting, audit
+008_files.sql           — File metadata
+009_partitioning.sql    — pg_partman partitioning for large tables
 ```
 
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+The migration runner (`server/db/migrate.js`) tracks applied migrations in a `public.migrations` table. Run with:
+
+```bash
+npm run migrate
+```
+
+To add a new migration, create a file like `010_your_change.sql` in the migrations directory.
+
+### Row-Level Security (RLS)
+
+RLS policies enforce tenant isolation at the database layer. The server auth middleware sets the tenant context on each request:
+
+```sql
+SELECT set_config('app.tenant_id', '<company_id>', TRUE)
+```
+
+RLS policies on tenant-scoped tables use `current_setting('app.tenant_id')` to filter rows automatically.
+
+---
+
+## Development Workflow
+
+### Code Conventions
+
+- **Plain JavaScript** everywhere (no TypeScript for application code). Framework config files (`nuxt.config.ts`, `tsconfig.json`) may remain in TypeScript.
+- **JSDoc** for documenting function signatures and complex types.
+- **Shared validators** in `shared/` are used by both client and server — write validation logic once.
+- **Composable pattern**: each composable uses `useState` for shared reactive state and `$fetch` for API calls.
+- **Service pattern**: API handlers call services, services call query functions, query functions execute parameterized SQL.
+
+### Adding a New Feature
+
+1. **Shared validation** — add validators in `shared/<domain>.js`
+2. **Database** — add migration in `server/db/migrations/`, query functions in `server/db/queries/<domain>.js`
+3. **Service** — add business logic in `server/services/<domain>Service.js`
+4. **API routes** — add handlers in `server/api/<domain>/`
+5. **Composable** — add `app/composables/use<Domain>.js`
+6. **Components** — add in `app/components/<domain>/`
+7. **Page** — add in `app/pages/<domain>/`
+
+### Payment Gateway
+
+Payments use a modular gateway interface (`server/gateways/paymentGateway.js`). The registry (`gatewayRegistry.js`) supports a global default and per-company overrides. Currently Stripe is the only implementation.
+
+To add a new payment provider:
+1. Create `server/gateways/<provider>/` implementing all methods from `paymentGateway.js`
+2. Register it in the gateway registry
+3. No other code changes needed — all payment logic goes through `getGateway(companyId)`
+
+### File Uploads
+
+The server never handles file bytes. The flow is:
+1. Client requests a presigned upload URL from `server/api/file/`
+2. Client uploads directly to S3 using the presigned URL
+3. File metadata is stored in PostgreSQL
+4. Downloads use presigned download URLs
+
+---
+
+## Testing
+
+Tests use Vitest and are co-located with source files:
+
+```bash
+# Run all tests (single run)
+npm test
+
+# Watch mode
+npm run test:watch
+
+# Coverage
+npm run test:coverage
+```
+
+Property-based tests use `fast-check` for fuzzy input validation testing (see `shared/*.test.js`).
+
+Test files follow the naming convention `<source>.test.js` next to their source file.
+
+---
+
+## Deployment
+
+### Docker Build
+
+The Dockerfile uses a multi-stage build:
+
+1. **Build stage** — installs dependencies, runs `nuxt build`
+2. **Production stage** — copies only `.output/`, runs as non-root user (`nuxt:nodejs`)
+
+```bash
+docker build -t toimi .
+docker run -p 3000:3000 --env-file .env toimi
+```
+
+The production server runs `node .output/server/index.mjs` (Nitro output).
+
+### Production Checklist
+
+- [ ] Set a strong `JWT_SECRET` (not the dev default)
+- [ ] Point `PGBOUNCER_*` variables at your production PgBouncer/PostgreSQL
+- [ ] Run `npm run migrate` against the production database
+- [ ] Configure S3-compatible storage and set the relevant env vars
+- [ ] Configure Stripe API keys and webhook secrets
+- [ ] Tune PostgreSQL using `server/db/postgresql-tuning.conf` for your server's RAM (see scaling table in the file)
+- [ ] Set `log_min_duration_statement` to catch slow queries
+- [ ] Enable `pg_stat_statements` for query performance tracking
+
+### PostgreSQL Tuning
+
+The file `server/db/postgresql-tuning.conf` is mounted into the PostgreSQL container. It's baselined for 1 GB RAM. Scale proportionally:
+
+| RAM | shared_buffers | effective_cache_size | work_mem | maintenance_work_mem |
+|---|---|---|---|---|
+| 1 GB | 256 MB | 768 MB | 4 MB | 128 MB |
+| 4 GB | 1 GB | 3 GB | 8 MB | 512 MB |
+| 16 GB | 4 GB | 12 GB | 32 MB | 2 GB |
+| 64 GB | 8 GB | 48 GB | 64 MB | 2 GB |
+
+---
+
+## Scaling
+
+The scaling philosophy is **vertical first** — tune the single PostgreSQL node before adding complexity. See `server/db/SCALING.md` for the full guide.
+
+### Scaling Roadmap
+
+| Stage | Trigger | Action |
+|---|---|---|
+| 1. Tune | First deployment | Apply `postgresql-tuning.conf`, enable `pg_stat_statements` |
+| 2. Partition | Tables exceed ~10M rows | Run `009_partitioning.sql` (monthly partitions for sessions, chat, audit) |
+| 3. Read replica | Read queries saturate primary CPU | Add streaming replica, route reports/search to it |
+| 4. HA | Production SLA requires uptime | Deploy Patroni + PgBouncer + HAProxy |
+| 5. Horizontal shard | Single node can't hold the dataset | Evaluate Citus |
+
+### PgBouncer
+
+PgBouncer sits between the app and PostgreSQL, multiplexing many app connections onto fewer database connections:
+
+- **Transaction pool** (port 6432): `max_client_conn=1000`, `default_pool_size=20`. Used for most queries.
+- **Session pool** (port 6433): `max_client_conn=200`, `default_pool_size=10`. Used for LISTEN/NOTIFY, advisory locks, and RLS context.
+
+### Partitioning
+
+Large append-heavy tables are partitioned monthly via `pg_partman`:
+
+| Table | Retention |
+|---|---|
+| `app.service_sessions` | 24 months |
+| `app.chat_messages` | 12 months |
+| `events.audit_log` | 36 months |
+
+`pg_cron` runs `partman.run_maintenance_proc()` hourly to create upcoming partitions and drop expired ones.
+
+---
+
+## Key Design Decisions
+
+| Decision | Rationale |
+|---|---|
+| SPA-only (`ssr: false`) | Hard requirement for Capacitor native mobile builds. No server-rendered HTML. |
+| PostgreSQL-first | Single source of truth. No Redis, no RabbitMQ, no Elasticsearch — unless a measured production bottleneck justifies it. PostgreSQL handles caching (UNLOGGED tables), queues (pgmq), search (pg_trgm + tsvector), cron (pg_cron), and auth (pgjwt + pgcrypto). |
+| No ORM | Raw parameterized SQL via `postgres.js`. Full control over queries, no abstraction leaks, easier to optimize. |
+| No TypeScript (app code) | Plain JS + JSDoc. Reduces build complexity, faster iteration. Framework configs stay in TS as that's the Nuxt default. |
+| No Pinia | Composables with `useState` are sufficient. One less dependency, simpler mental model. |
+| Modular payment gateway | Provider-agnostic interface. Stripe is the current implementation, but switching or adding providers requires no changes outside `server/gateways/`. |
+| Presigned URLs for files | The server never proxies file bytes. Clients upload/download directly to/from S3. PostgreSQL stores all metadata. |
+| PgBouncer dual-pool | Transaction pooling for high-concurrency short queries. Session pooling for features that need connection affinity (LISTEN/NOTIFY, SET LOCAL). |
+| Co-located tests | Tests live next to source files. No separate `__tests__/` directory. Easier to find and maintain. |
