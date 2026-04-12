@@ -62,10 +62,12 @@ export async function findSessionsByCompany(companyId, filters = {}) {
   const conditions = [sql`ss.company_id = ${companyId}`]
 
   if (filters.startDate) {
-    conditions.push(sql`ss.timestamp >= ${Number(filters.startDate)}`)
+    const start = Number(filters.startDate) || new Date(filters.startDate).getTime()
+    conditions.push(sql`ss.timestamp >= ${start}`)
   }
   if (filters.endDate) {
-    conditions.push(sql`ss.timestamp <= ${Number(filters.endDate)}`)
+    const end = Number(filters.endDate) || new Date(filters.endDate).getTime()
+    conditions.push(sql`ss.timestamp <= ${end}`)
   }
   if (filters.status) {
     conditions.push(sql`ss.status = ${filters.status}`)
@@ -95,16 +97,14 @@ export async function findSessionsByCompany(companyId, filters = {}) {
            ss.used_payment_method, ss.paid_out_of_band, ss.do_not_invoice,
            ss.group_id, ss.created_at, ss.updated_at,
            COALESCE(
-             json_agg(
-               json_build_object('resource_id', sr.resource_id, 'name', r.name, 'photo', r.photo)
-             ) FILTER (WHERE sr.resource_id IS NOT NULL),
+             (SELECT json_agg(json_build_object('resource_id', sr.resource_id, 'name', r.name, 'photo', r.photo))
+              FROM app.session_resources sr
+              JOIN app.resources r ON r.id = sr.resource_id
+              WHERE sr.session_id = ss.id),
              '[]'
            ) AS resources
     FROM app.service_sessions ss
-    LEFT JOIN app.session_resources sr ON sr.session_id = ss.id
-    LEFT JOIN app.resources r ON r.id = sr.resource_id
     WHERE ${where}
-    GROUP BY ss.id
     ORDER BY ss.timestamp ASC, ss.display_order ASC NULLS LAST
   `
 }
@@ -124,8 +124,8 @@ export async function findSessionCountsByDateRange(companyId, startDate, endDate
       COUNT(*)::int AS count
     FROM app.service_sessions
     WHERE company_id = ${companyId}
-      AND timestamp >= ${Number(startDate)}
-      AND timestamp <= ${Number(endDate)}
+      AND timestamp >= ${Number(startDate) || new Date(startDate).getTime()}
+      AND timestamp <= ${Number(endDate) || new Date(endDate).getTime()}
       AND status != 'cancelled'
     GROUP BY day
     ORDER BY day ASC
