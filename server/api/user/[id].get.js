@@ -1,4 +1,4 @@
-import { getClient } from '~~/server/services/userService.js'
+import { getClientByUserId } from '~~/server/services/userService.js'
 
 export default defineEventHandler(async (event) => {
   const auth = event.context.auth
@@ -11,8 +11,8 @@ export default defineEventHandler(async (event) => {
 
   const id = getRouterParam(event, 'id')
 
-  // Clients can only view their own membership
-  if (auth.membership.role === 'client' && id !== auth.membership.id) {
+  // Clients can only view their own profile
+  if (auth.membership.role === 'client' && id !== auth.user.id) {
     throw createError({ statusCode: 403, message: 'Forbidden' })
   }
 
@@ -21,7 +21,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 403, message: 'Forbidden' })
   }
 
-  const client = await getClient(id, auth.membership.company_id)
+  const client = await getClientByUserId(id, auth.membership.company_id)
 
   return { success: true, client }
 })

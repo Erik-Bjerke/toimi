@@ -48,7 +48,8 @@
       v-else-if="viewMode === 'monthly'"
       :sessions="calendarSessions"
       :selected-date="selectedDate"
-      @select="onDateSelect"
+      @select-date="onDateSelect"
+      @select-event="goToSession"
     />
 
     <!-- Monthly list calendar -->
@@ -56,7 +57,8 @@
       v-else-if="viewMode === 'monthlyList'"
       :sessions="calendarSessions"
       :selected-date="selectedDate"
-      @select="onDateSelect"
+      @select-date="onDateSelect"
+      @select-event="goToSession"
     />
 
     <!-- Weekly calendar -->
@@ -64,7 +66,8 @@
       v-else-if="viewMode === 'weekly'"
       :sessions="calendarSessions"
       :selected-date="selectedDate"
-      @select="onDateSelect"
+      @select-date="onDateSelect"
+      @select-event="goToSession"
     />
   </div>
 </template>
@@ -148,10 +151,28 @@ function formatDate(dateStr) {
 
 async function loadData() {
   const d = new Date(selectedDate.value)
-  const start = new Date(d)
-  start.setDate(start.getDate() - 1)
-  const end = new Date(d)
-  end.setDate(end.getDate() + 30)
+  let start, end
+
+  if (viewMode.value === 'monthly' || viewMode.value === 'monthlyList') {
+    // Fetch the entire month (plus a few buffer days for edge display)
+    start = new Date(d.getFullYear(), d.getMonth(), 1)
+    start.setDate(start.getDate() - 7)
+    end = new Date(d.getFullYear(), d.getMonth() + 1, 0)
+    end.setDate(end.getDate() + 7)
+  } else if (viewMode.value === 'weekly') {
+    // Fetch the full week around the selected date
+    const day = d.getDay()
+    start = new Date(d)
+    start.setDate(start.getDate() - day)
+    end = new Date(start)
+    end.setDate(end.getDate() + 6)
+  } else {
+    // Default / compact — line calendar range
+    start = new Date(d)
+    start.setDate(start.getDate() - 1)
+    end = new Date(d)
+    end.setDate(end.getDate() + 30)
+  }
 
   await fetchCalendarData(
     start.toISOString().slice(0, 10),
@@ -241,8 +262,8 @@ onBeforeUnmount(() => {
   clearContextualControls()
 })
 
-// Reload when date or filters change
-watch([selectedDate, staffFilter, serviceFilter], () => {
+// Reload when date, view mode, or filters change
+watch([selectedDate, viewMode, staffFilter, serviceFilter], () => {
   loadData()
 })
 </script>

@@ -97,9 +97,18 @@ onMounted(async () => {
   try {
     const data = await $fetch('/api/company/policies').catch(() => null)
     if (data?.policies) {
-      // Policies come as an array, index by type
-      for (const p of data.policies) {
-        policies.value[p.type] = p
+      const p = data.policies
+      if (p.terms_and_conditions) {
+        policies.value.terms = { content: p.terms_and_conditions, updated_at: p.updated_at }
+      }
+      if (p.privacy_policy) {
+        policies.value.privacy = { content: p.privacy_policy, updated_at: p.updated_at }
+      }
+      if (p.terms_and_conditions_staff) {
+        policies.value.staff_terms = { content: p.terms_and_conditions_staff, updated_at: p.updated_at }
+      }
+      if (p.social_media_policy) {
+        policies.value.social_media = { content: p.social_media_policy, updated_at: p.updated_at }
       }
     }
     if (data?.reAcceptRequired) {

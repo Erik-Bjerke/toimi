@@ -20,7 +20,7 @@ export async function getInstanceStats() {
       (SELECT COUNT(*)::int FROM app.subscriptions WHERE status = 'active') AS active_subscriptions,
       (SELECT COUNT(*)::int FROM app.bookings) AS total_bookings,
       (SELECT COUNT(*)::int FROM app.bookings WHERE created_at >= NOW() - INTERVAL '30 days') AS bookings_last_30_days,
-      (SELECT COUNT(*)::int FROM app.service_sessions WHERE status = 'confirmed' AND date >= CURRENT_DATE) AS upcoming_sessions,
+      (SELECT COUNT(*)::int FROM app.service_sessions WHERE status = 'scheduled' AND timestamp >= EXTRACT(EPOCH FROM NOW())::bigint * 1000) AS upcoming_sessions,
       (SELECT COALESCE(SUM(plan_amount), 0)::numeric FROM app.subscriptions WHERE status = 'active') AS monthly_revenue
   `
   return {
@@ -415,11 +415,9 @@ export async function runIntegrityChecks() {
 export async function logAction(params) {
   return auditQueries.insertAuditEntry({
     actor_id: params.actorId,
-    actor_role: 'super_admin',
     action: params.action,
     target_type: params.targetType,
     target_id: params.targetId,
     details: params.details,
-    ip_address: params.ipAddress,
   })
 }

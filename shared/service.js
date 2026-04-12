@@ -53,7 +53,11 @@ export function validateUpdateService(data) {
   const errors = []
   if (!data || typeof data !== 'object') return ['payload is required']
 
-  const fields = ['name', 'type', 'companyId', 'bookingFlowType', 'pricing', 'enabled', 'color', 'hour', 'endHour']
+  const fields = ['name', 'type', 'companyId', 'bookingFlowType', 'pricing', 'enabled', 'color',
+    'hour', 'endHour', 'cutOffTime', 'fetchTimesEnabled', 'fetchTimesDuration',
+    'fetchTimesMandatory', 'fetchTimesFormat24h', 'fetchTimesPreventOverrun',
+    'resourcesLimit', 'largeResourcesLimit', 'doLargeResourcesLimit',
+    'dailyResourcesLimitEnabled', 'workdays', 'displayOrder', 'cancellation']
   const hasAny = fields.some((f) => data[f] != null)
   if (!hasAny) {
     errors.push('at least one field is required')

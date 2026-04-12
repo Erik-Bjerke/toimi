@@ -17,16 +17,14 @@ import { sql } from '../index.js'
 export async function insertAuditEntry(data) {
   const [entry] = await sql`
     INSERT INTO events.audit_log (
-      actor_id, actor_role, action, target_type, target_id, details, ip_address
+      actor_id, action, target_type, target_id, details
     )
     VALUES (
       ${data.actor_id},
-      ${data.actor_role || 'super_admin'},
       ${data.action},
       ${data.target_type},
       ${data.target_id || null},
-      ${data.details ? JSON.stringify(data.details) : null},
-      ${data.ip_address || null}
+      ${data.details ? JSON.stringify(data.details) : null}
     )
     RETURNING *
   `
@@ -73,8 +71,8 @@ export async function findAuditEntries(filters = {}) {
   const where = conditions.reduce((a, b) => sql`${a} AND ${b}`)
 
   return sql`
-    SELECT a.id, a.actor_id, a.actor_role, a.action,
-           a.target_type, a.target_id, a.details, a.ip_address,
+    SELECT a.id, a.actor_id, a.action,
+           a.target_type, a.target_id, a.details,
            a.created_at,
            u.name AS actor_name
     FROM events.audit_log a

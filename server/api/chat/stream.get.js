@@ -11,12 +11,33 @@ export default defineEventHandler(async (event) => {
   if (!auth?.user) {
     throw createError({ statusCode: 401, message: 'Authentication required' })
   }
-  if (!auth.membership?.company_id) {
+
+  // SSE connections (EventSource) can't send custom headers, so accept
+  // company_id as a query parameter and resolve the membership here.
+  let membership = auth.membership
+  if (!membership?.company_id) {
+    const query = getQuery(event)
+    const companyId = query.companyId || query.company_id
+    if (companyId) {
+      const { sqlSession } = await import('~~/server/db/index.js')
+      const [m] = await sqlSession`
+        SELECT id, user_id, company_id, role, permissions, enabled
+        FROM auth.company_memberships
+        WHERE user_id = ${auth.user.id}
+          AND company_id = ${companyId}
+          AND deleted = FALSE
+        LIMIT 1
+      `
+      membership = m || null
+    }
+  }
+
+  if (!membership?.company_id) {
     throw createError({ statusCode: 400, message: 'No active company context' })
   }
 
   const userId = auth.user.id
-  const companyId = auth.membership.company_id
+  const companyId = membership.company_id
 
   // Check chat enabled
   const chatEnabled = await chatQueries.isChatEnabled(companyId)

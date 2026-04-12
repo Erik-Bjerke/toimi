@@ -10,7 +10,7 @@ export async function findInstanceConfig() {
   const [config] = await sql`
     SELECT id, industry, terminology, resource_schema,
            feature_toggles, theme_config,
-           created_at, updated_at
+           updated_at
     FROM app.instance_config
     ORDER BY id ASC
     LIMIT 1

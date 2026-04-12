@@ -27,7 +27,9 @@ export function useChatRealtime() {
     if (eventSource) return
 
     try {
-      eventSource = new EventSource('/api/chat/stream')
+      const { activeMembership } = usePermissions()
+      const companyId = activeMembership.value?.company_id || ''
+      eventSource = new EventSource(`/api/chat/stream?companyId=${encodeURIComponent(companyId)}`)
 
       eventSource.addEventListener('connected', () => {
         connected.value = true

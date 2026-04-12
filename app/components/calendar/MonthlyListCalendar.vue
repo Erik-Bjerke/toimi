@@ -63,6 +63,9 @@ const parsedDate = computed(() => {
 
 /**
  * Map sessions to vue-cal event format.
+ * Sessions store start_time/end_time as time-only strings (e.g. "08:00")
+ * and the actual date as an epoch ms `timestamp`. We combine them to build
+ * proper Date objects that vue-cal requires.
  * @returns {Array<{ start: Date, end: Date, title: string, class: string, content: string, _session: Object }>}
  */
 const calEvents = computed(() => {
@@ -76,12 +79,12 @@ const calEvents = computed(() => {
       colorIdx++
     }
 
-    const start = session.start_time
-      ? new Date(session.start_time)
+    const baseDate = session.timestamp
+      ? new Date(Number(session.timestamp))
       : new Date(session.created_at)
-    const end = session.end_time
-      ? new Date(session.end_time)
-      : new Date(start.getTime() + 60 * 60 * 1000)
+
+    const start = parseSessionTime(baseDate, session.start_time)
+    const end = parseSessionTime(baseDate, session.end_time) || new Date(start.getTime() + 60 * 60 * 1000)
 
     return {
       start,
@@ -93,6 +96,22 @@ const calEvents = computed(() => {
     }
   })
 })
+
+/**
+ * Combine a base date with a time-only string like "08:00" or "14:30".
+ * Falls back to the base date if the time string is missing or already a full datetime.
+ */
+function parseSessionTime(baseDate, timeStr) {
+  if (!timeStr) return null
+  if (timeStr.length > 10) {
+    const d = new Date(timeStr)
+    if (!isNaN(d.getTime())) return d
+  }
+  const [h, m] = timeStr.split(':').map(Number)
+  const d = new Date(baseDate)
+  d.setHours(h || 0, m || 0, 0, 0)
+  return d
+}
 
 /**
  * Handle cell click — emit selected date.

@@ -37,7 +37,7 @@
 
       <!-- Chat window -->
       <template v-else-if="activeConversation">
-        <ChatChatWindow
+        <ChatWindow
           :mode="activeConversation.mode"
           :title="activeConversation.title"
           :subtitle="activeConversation.subtitle"
@@ -246,17 +246,24 @@ async function selectGroup(group) {
   await resetGroupUnread(group.id)
 }
 
-async function selectSupport() {
+async function selectSupport(client) {
+  const { activeMembership } = usePermissions()
+  const isClient = activeMembership.value?.role === 'client'
+  const clientUserId = isClient ? user.value?.id : (client?.user_id || client?.id || null)
+
   activeConversation.value = {
     mode: 'support',
     id: 'support',
-    title: 'Support',
+    title: client?.user_name || client?.name || 'Support',
     subtitle: 'Get help from the team',
+    clientUserId,
   }
   activeContactId.value = null
   messageOffset.value = 0
   showGroupManager.value = false
-  await fetchSupportMessages({ limit: PAGE_SIZE, offset: 0 })
+  const fetchOpts = { limit: PAGE_SIZE, offset: 0 }
+  if (clientUserId) fetchOpts.clientUserId = clientUserId
+  await fetchSupportMessages(fetchOpts)
   await resetSupportUnread()
 }
 
@@ -275,7 +282,9 @@ async function handleSend(payload) {
       ...payload,
     })
   } else if (mode === 'support') {
-    await sendSupportMessage(payload)
+    // Staff/admin must specify which client's thread they're replying to
+    const clientId = activeConversation.value.clientUserId
+    await sendSupportMessage(clientId ? { ...payload, clientUserId: clientId } : payload)
   }
 }
 
@@ -311,10 +320,9 @@ async function handleLoadMore() {
       offset: messageOffset.value,
     })
   } else if (mode === 'support') {
-    await fetchSupportMessages({
-      limit: PAGE_SIZE,
-      offset: messageOffset.value,
-    })
+    const fetchOpts = { limit: PAGE_SIZE, offset: messageOffset.value }
+    if (activeConversation.value.clientUserId) fetchOpts.clientUserId = activeConversation.value.clientUserId
+    await fetchSupportMessages(fetchOpts)
   }
 }
 
