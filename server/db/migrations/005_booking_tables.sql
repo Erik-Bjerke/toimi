@@ -49,8 +49,10 @@ CREATE TABLE app.bookings (
 );
 
 -- app.service_sessions (formerly "walks")
+-- Partitioned by created_at (monthly) — see 009_partitioning.sql for pg_partman config.
+-- PK includes created_at because partitioned tables require the partition key in the PK.
 CREATE TABLE app.service_sessions (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  id UUID NOT NULL DEFAULT gen_random_uuid(),
   booking_id UUID NOT NULL REFERENCES app.bookings(id),
   user_id UUID NOT NULL REFERENCES auth.users(id),
   company_id UUID NOT NULL REFERENCES app.companies(id),
@@ -99,13 +101,16 @@ CREATE TABLE app.service_sessions (
   dropoff_address JSONB,
   group_id UUID,
   booking_mandate_id UUID,
-  created_at TIMESTAMPTZ DEFAULT NOW(),
-  updated_at TIMESTAMPTZ DEFAULT NOW()
-);
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW(),
+  PRIMARY KEY (id, created_at)
+) PARTITION BY RANGE (created_at);
 
 -- app.session_resources (many-to-many)
+-- No FK to service_sessions: PostgreSQL does not support FK references to partitioned tables.
+-- Referential integrity is enforced at the application layer.
 CREATE TABLE app.session_resources (
-  session_id UUID NOT NULL REFERENCES app.service_sessions(id),
+  session_id UUID NOT NULL,
   resource_id UUID NOT NULL REFERENCES app.resources(id),
   PRIMARY KEY (session_id, resource_id)
 );
@@ -113,7 +118,7 @@ CREATE TABLE app.session_resources (
 -- app.session_tags
 CREATE TABLE app.session_tags (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  session_id UUID NOT NULL REFERENCES app.service_sessions(id),
+  session_id UUID NOT NULL,
   resource_id UUID NOT NULL REFERENCES app.resources(id),
   value TEXT NOT NULL
 );
@@ -121,7 +126,7 @@ CREATE TABLE app.session_tags (
 -- app.session_notes
 CREATE TABLE app.session_notes (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  session_id UUID NOT NULL REFERENCES app.service_sessions(id),
+  session_id UUID NOT NULL,
   resource_id UUID REFERENCES app.resources(id),
   timestamp BIGINT NOT NULL,
   note TEXT
@@ -130,7 +135,7 @@ CREATE TABLE app.session_notes (
 -- app.status_transitions
 CREATE TABLE app.status_transitions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  session_id UUID NOT NULL REFERENCES app.service_sessions(id),
+  session_id UUID NOT NULL,
   from_status TEXT,
   to_status TEXT NOT NULL,
   triggered_by UUID REFERENCES auth.users(id),
@@ -174,7 +179,7 @@ CREATE TABLE app.routes (
 CREATE TABLE app.route_stops (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   route_id UUID NOT NULL REFERENCES app.routes(id),
-  session_id UUID NOT NULL REFERENCES app.service_sessions(id),
+  session_id UUID NOT NULL,
   stop_order INTEGER NOT NULL,
   location JSONB,
   estimated_arrival TIMESTAMPTZ,

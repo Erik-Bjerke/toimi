@@ -449,13 +449,51 @@ Migrations are plain `.sql` files in `server/db/migrations/`, applied in alphabe
 009_partitioning.sql    — pg_partman partitioning for large tables
 ```
 
-The migration runner (`server/db/migrate.js`) tracks applied migrations in a `public.migrations` table. Run with:
+The migration runner (`server/db/migrate.js`) connects directly to PostgreSQL (bypassing PgBouncer) and tracks applied migrations in a `public.migrations` table. Only pending migrations are applied — files already recorded in that table are skipped.
+
+#### Running migrations in dev
+
+Make sure PostgreSQL is up and healthy before migrating:
 
 ```bash
+# If infrastructure isn't running yet
+npm run infra:up
+npm run db:wait
+
+# Run pending migrations
 npm run migrate
 ```
 
-To add a new migration, create a file like `010_your_change.sql` in the migrations directory.
+If you only need the database stack (no MinIO, no Mailpit):
+
+```bash
+npm run db:up
+npm run db:wait
+npm run migrate
+```
+
+`npm run infra:status` will show you whether containers are running if you're unsure.
+
+#### Starting fresh
+
+To wipe the database and re-run all migrations from scratch:
+
+```bash
+npm run db:reset
+```
+
+This tears down containers, deletes volumes (all data), restarts the DB, waits for it, and runs every migration. Use `npm run infra:reset` if you also want to rebuild all infrastructure containers (MinIO, Mailpit, etc.).
+
+#### Adding a new migration
+
+Create a new `.sql` file in `server/db/migrations/` with the next number prefix:
+
+```bash
+# Example
+touch server/db/migrations/010_your_change.sql
+```
+
+Then run `npm run migrate` to apply it. The runner picks up any files not yet recorded in `public.migrations`.
 
 ### Row-Level Security (RLS)
 

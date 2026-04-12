@@ -25,7 +25,7 @@ CREATE TABLE app.invoices (
 CREATE TABLE app.invoice_items (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   invoice_id UUID NOT NULL REFERENCES app.invoices(id) ON DELETE CASCADE,
-  session_id UUID REFERENCES app.service_sessions(id),
+  session_id UUID,
   description TEXT NOT NULL,
   amount INTEGER NOT NULL,
   created_at TIMESTAMPTZ DEFAULT NOW()
@@ -48,7 +48,7 @@ CREATE TABLE app.payouts (
 CREATE TABLE app.payout_items (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   payout_id UUID NOT NULL REFERENCES app.payouts(id) ON DELETE CASCADE,
-  session_id UUID REFERENCES app.service_sessions(id),
+  session_id UUID,
   amount INTEGER NOT NULL,
   fee INTEGER DEFAULT 0,
   net_amount INTEGER NOT NULL,
@@ -60,8 +60,9 @@ CREATE TABLE app.payout_items (
 -- ============================================================
 
 -- app.chat_messages (direct messages)
+-- Partitioned by created_at (monthly) — see 009_partitioning.sql for pg_partman config.
 CREATE TABLE app.chat_messages (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  id UUID NOT NULL DEFAULT gen_random_uuid(),
   company_id UUID NOT NULL REFERENCES app.companies(id),
   from_user_id UUID NOT NULL REFERENCES auth.users(id),
   to_user_id UUID NOT NULL REFERENCES auth.users(id),
@@ -69,10 +70,11 @@ CREATE TABLE app.chat_messages (
   file_key TEXT,
   file_name TEXT,
   file_type TEXT,
-  forwarded_from UUID REFERENCES app.chat_messages(id),
+  forwarded_from UUID,
   deleted BOOLEAN DEFAULT FALSE,
-  created_at TIMESTAMPTZ DEFAULT NOW()
-);
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (id, created_at)
+) PARTITION BY RANGE (created_at);
 
 -- app.chat_unread
 CREATE TABLE app.chat_unread (
@@ -221,15 +223,17 @@ CREATE TABLE app.instance_config (
 );
 
 -- events.audit_log
+-- Partitioned by created_at (monthly) — see 009_partitioning.sql for pg_partman config.
 CREATE TABLE events.audit_log (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  id UUID NOT NULL DEFAULT gen_random_uuid(),
   actor_id UUID NOT NULL REFERENCES auth.users(id),
   action TEXT NOT NULL,
   target_type TEXT,
   target_id UUID,
   details JSONB,
-  created_at TIMESTAMPTZ DEFAULT NOW()
-);
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (id, created_at)
+) PARTITION BY RANGE (created_at);
 
 -- ============================================================
 -- INDEXES
