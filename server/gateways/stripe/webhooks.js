@@ -5,30 +5,45 @@
  * and returns a result object describing what was processed.
  */
 
+import {
+  handleSubscriptionCreated,
+  handleSubscriptionUpdated,
+  handleSubscriptionDeleted,
+  handlePaymentFailed,
+} from '~/server/services/subscriptionService.js'
+
 /**
  * Handle platform-level Stripe webhook events.
  * @param {{ type: string, data: Object }} event
- * @returns {{ handled: boolean, type: string, message: string }}
+ * @returns {Promise<{ handled: boolean, type: string, message: string }>}
  */
-export function handlePlatformWebhook(event) {
+export async function handlePlatformWebhook(event) {
   const { type, data } = event
 
   switch (type) {
-    case 'customer.subscription.created':
+    case 'customer.subscription.created': {
       console.log(`[stripe:platform] Subscription created: ${data.id}`)
-      return { handled: true, type, message: `Subscription ${data.id} created` }
+      const result = await handleSubscriptionCreated(data)
+      return { handled: result.handled, type, message: `Subscription ${data.id} created` }
+    }
 
-    case 'customer.subscription.updated':
+    case 'customer.subscription.updated': {
       console.log(`[stripe:platform] Subscription updated: ${data.id}, status: ${data.status}`)
-      return { handled: true, type, message: `Subscription ${data.id} updated to ${data.status}` }
+      const result = await handleSubscriptionUpdated(data)
+      return { handled: result.handled, type, message: `Subscription ${data.id} updated to ${data.status}` }
+    }
 
-    case 'customer.subscription.deleted':
+    case 'customer.subscription.deleted': {
       console.log(`[stripe:platform] Subscription deleted: ${data.id}`)
-      return { handled: true, type, message: `Subscription ${data.id} deleted` }
+      const result = await handleSubscriptionDeleted(data)
+      return { handled: result.handled, type, message: `Subscription ${data.id} deleted` }
+    }
 
-    case 'invoice.payment_failed':
+    case 'invoice.payment_failed': {
       console.log(`[stripe:platform] Invoice payment failed: ${data.id}`)
-      return { handled: true, type, message: `Invoice ${data.id} payment failed` }
+      const result = await handlePaymentFailed(data)
+      return { handled: result.handled, type, message: `Invoice ${data.id} payment failed` }
+    }
 
     default:
       console.log(`[stripe:platform] Unhandled event type: ${type}`)

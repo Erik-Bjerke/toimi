@@ -3,6 +3,30 @@ import { sql } from '../index.js'
 // ─── Company CRUD ────────────────────────────────────────────────────────────
 
 /**
+ * Create a new company record.
+ * @param {Object} data
+ * @returns {Promise<Object>}
+ */
+export async function createCompany(data) {
+  const [company] = await sql`
+    INSERT INTO app.companies (
+      name, address, city, postcode, business_type,
+      gateway_customer_id
+    )
+    VALUES (
+      ${data.name},
+      ${data.address || null},
+      ${data.city || null},
+      ${data.postcode || null},
+      ${data.business_type || null},
+      ${data.gateway_customer_id || null}
+    )
+    RETURNING *
+  `
+  return company
+}
+
+/**
  * Find a company by ID.
  * @param {string} companyId
  * @returns {Promise<Object|undefined>}

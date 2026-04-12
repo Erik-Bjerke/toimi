@@ -102,3 +102,140 @@ export function validateShadowLoginPayload(data) {
   }
   return errors
 }
+
+// ─── Signup validators ───────────────────────────────────────────────────────
+
+/**
+ * @typedef {Object} SignupStartPayload
+ * @property {string} phone
+ * @property {string} name
+ * @property {string} [email]
+ */
+
+/**
+ * @typedef {Object} SignupCompanyPayload
+ * @property {string} phone
+ * @property {string} code - OTP verification code
+ * @property {string} name - User's name
+ * @property {string} [email]
+ * @property {string} companyName
+ * @property {string} [address]
+ * @property {string} [city]
+ * @property {string} [postcode]
+ * @property {string} [businessType]
+ */
+
+/**
+ * @typedef {Object} SignupJoinPayload
+ * @property {string} phone
+ * @property {string} code - OTP verification code
+ * @property {string} name - User's name
+ * @property {string} [email]
+ * @property {string} invitationId - Company membership invitation ID
+ */
+
+/**
+ * @typedef {Object} SignupPaymentPayload
+ * @property {string} companyId
+ */
+
+/**
+ * @param {SignupStartPayload} data
+ * @returns {string[]}
+ */
+export function validateSignupStartPayload(data) {
+  const errors = []
+  if (!data || typeof data !== 'object') return ['payload is required']
+  if (!data.phone || typeof data.phone !== 'string') {
+    errors.push('phone is required')
+  } else if (!isValidPhone(data.phone)) {
+    errors.push('phone format is invalid')
+  }
+  if (!data.name || typeof data.name !== 'string' || !data.name.trim()) {
+    errors.push('name is required')
+  }
+  if (data.email != null && data.email !== '' && !isValidEmail(data.email)) {
+    errors.push('email format is invalid')
+  }
+  return errors
+}
+
+/**
+ * @param {SignupCompanyPayload} data
+ * @returns {string[]}
+ */
+export function validateSignupCompanyPayload(data) {
+  const errors = []
+  if (!data || typeof data !== 'object') return ['payload is required']
+  if (!data.phone || typeof data.phone !== 'string') {
+    errors.push('phone is required')
+  } else if (!isValidPhone(data.phone)) {
+    errors.push('phone format is invalid')
+  }
+  if (!data.code || typeof data.code !== 'string') {
+    errors.push('code is required')
+  }
+  if (!data.name || typeof data.name !== 'string' || !data.name.trim()) {
+    errors.push('name is required')
+  }
+  if (data.email != null && data.email !== '' && !isValidEmail(data.email)) {
+    errors.push('email format is invalid')
+  }
+  if (!data.companyName || typeof data.companyName !== 'string' || !data.companyName.trim()) {
+    errors.push('companyName is required')
+  }
+  return errors
+}
+
+/**
+ * @param {SignupJoinPayload} data
+ * @returns {string[]}
+ */
+export function validateSignupJoinPayload(data) {
+  const errors = []
+  if (!data || typeof data !== 'object') return ['payload is required']
+  if (!data.phone || typeof data.phone !== 'string') {
+    errors.push('phone is required')
+  } else if (!isValidPhone(data.phone)) {
+    errors.push('phone format is invalid')
+  }
+  if (!data.code || typeof data.code !== 'string') {
+    errors.push('code is required')
+  }
+  if (!data.name || typeof data.name !== 'string' || !data.name.trim()) {
+    errors.push('name is required')
+  }
+  if (data.email != null && data.email !== '' && !isValidEmail(data.email)) {
+    errors.push('email format is invalid')
+  }
+  if (!data.invitationId || typeof data.invitationId !== 'string') {
+    errors.push('invitationId is required')
+  } else if (!UUID_RE.test(data.invitationId)) {
+    errors.push('invitationId must be a valid UUID')
+  }
+  return errors
+}
+
+/**
+ * @param {SignupPaymentPayload} data
+ * @returns {string[]}
+ */
+export function validateSignupPaymentPayload(data) {
+  const errors = []
+  if (!data || typeof data !== 'object') return ['payload is required']
+  if (!data.companyId || typeof data.companyId !== 'string') {
+    errors.push('companyId is required')
+  } else if (!UUID_RE.test(data.companyId)) {
+    errors.push('companyId must be a valid UUID')
+  }
+  return errors
+}
+
+/**
+ * @param {string} email
+ * @returns {boolean}
+ */
+function isValidEmail(email) {
+  if (typeof email !== 'string') return false
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+}

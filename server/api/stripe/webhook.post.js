@@ -15,7 +15,7 @@ export default defineEventHandler(async (event) => {
 
   try {
     const parsed = await stripeModule.handleWebhook(rawBody, signature)
-    const result = handlePlatformWebhook(parsed)
+    const result = await handlePlatformWebhook(parsed)
     return { received: true, ...result }
   } catch (err) {
     console.error('[stripe:webhook] Verification failed:', err.message)
