@@ -1,6 +1,6 @@
 <template>
   <header
-    class="fixed top-0 left-0 right-0 z-30 bg-base-100/80 backdrop-blur-lg border-b border-base-200 flex items-center px-4 gap-3 h-[calc(3.5rem+env(safe-area-inset-top,0px))] pt-[env(safe-area-inset-top,0px)] transition-[left] duration-200"
+    class="fixed top-0 left-0 right-0 z-30 bg-base-100/90 backdrop-blur-xl border-b border-base-300/50 flex items-center px-4 gap-3 h-[calc(3.5rem+env(safe-area-inset-top,0px))] pt-[env(safe-area-inset-top,0px)] transition-[left] duration-200"
     :class="open ? 'lg:left-72' : ''"
   >
     <!-- Left: back button when navigable -->
@@ -64,10 +64,8 @@ const sectionTitle = computed(() => {
   return match?.label || ''
 })
 
-/** Paths that are always considered "home" (no back button on any device) */
 const globalHomePaths = ['/', '/index']
 
-/** Bottom-bar section roots per role — no back button on mobile for these */
 const mobileMainPaths = computed(() => {
   if (route.path.startsWith('/super-admin')) return ['/super-admin', '/super-admin/companies', '/super-admin/users', '/super-admin/system']
   if (isAdmin.value || isStaff.value) return ['/bookings', '/clients', '/services', '/staff']
@@ -75,7 +73,6 @@ const mobileMainPaths = computed(() => {
   return []
 })
 
-/** Desktop home paths — just the landing page per role */
 const desktopHomePaths = computed(() => {
   if (route.path.startsWith('/super-admin')) return ['/super-admin']
   return ['/bookings']
@@ -83,12 +80,7 @@ const desktopHomePaths = computed(() => {
 
 const canGoBack = computed(() => {
   if (globalHomePaths.includes(route.path)) return false
-
-  if (isDesktop.value) {
-    return !desktopHomePaths.value.includes(route.path)
-  }
-
-  // Mobile: hide back button on any bottom-bar section root
+  if (isDesktop.value) return !desktopHomePaths.value.includes(route.path)
   return !mobileMainPaths.value.includes(route.path)
 })
 </script>

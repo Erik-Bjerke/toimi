@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-base-200/50" :data-theme="theme">
+  <div class="min-h-screen bg-base-200" :data-theme="theme">
     <!-- Skip to content link for keyboard users -->
     <a
       href="#main-content"

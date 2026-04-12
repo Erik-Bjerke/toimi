@@ -1,6 +1,6 @@
 <template>
-  <div class="min-h-screen bg-base-100" :data-theme="theme">
-    <header class="navbar bg-base-100/80 backdrop-blur-lg border-b border-base-200 sticky top-0 z-30">
+  <div class="min-h-screen bg-base-200" :data-theme="theme">
+    <header class="navbar bg-base-100/90 backdrop-blur-xl border-b border-base-300/50 sticky top-0 z-30">
       <div class="flex-1">
         <NuxtLink to="/" class="btn btn-ghost text-lg font-bold tracking-tight">Toimi</NuxtLink>
       </div>

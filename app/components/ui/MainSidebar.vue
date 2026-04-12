@@ -30,7 +30,7 @@
     v-if="open"
     role="navigation"
     aria-label="Main navigation"
-    class="hidden lg:flex w-72 bg-base-100 border-r border-base-200 flex-col shrink-0 fixed inset-y-0 left-0 z-40"
+    class="hidden lg:flex w-72 bg-base-100 border-r border-base-300/50 flex-col shrink-0 fixed inset-y-0 left-0 z-40"
   >
     <SidebarInner />
   </aside>

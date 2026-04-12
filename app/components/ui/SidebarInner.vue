@@ -1,6 +1,6 @@
 <template>
   <!-- User info (regular users only, not super admin) -->
-  <div v-if="user && !isSuperAdminRoute" class="px-4 py-4 border-b border-base-200 shrink-0">
+  <div v-if="user && !isSuperAdminRoute" class="px-4 py-4 border-b border-base-300/50 shrink-0">
     <div class="flex items-center gap-3">
       <div class="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center text-sm font-bold overflow-hidden shrink-0 ring-2 ring-primary/20">
         <img v-if="user.photo" :src="user.photo" :alt="user.name" class="w-full h-full object-cover" loading="lazy" />
@@ -30,7 +30,7 @@
   </div>
 
   <!-- Super admin label -->
-  <div v-if="isSuperAdminRoute" class="px-4 py-4 border-b border-base-200 shrink-0">
+  <div v-if="isSuperAdminRoute" class="px-4 py-4 border-b border-base-300/50 shrink-0">
     <div class="flex items-center gap-2">
       <div class="w-8 h-8 rounded-lg bg-error/10 text-error flex items-center justify-center">
         <Icon name="heroicons:shield-check" class="w-4 h-4" />
@@ -50,7 +50,7 @@
   </div>
 
   <!-- Logout -->
-  <div class="border-t border-base-200 p-3 shrink-0">
+  <div class="border-t border-base-300/50 p-3 shrink-0">
     <button
       class="btn btn-ghost btn-sm w-full justify-start gap-2 text-base-content/50 hover:text-error hover:bg-error/5"
       aria-label="Logout"
