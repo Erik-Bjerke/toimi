@@ -227,7 +227,7 @@ describe('3. Frontend forms use shared validators and show inline errors', () =>
   })
 
   const keyForms = [
-    { file: 'app/pages/sign-in.vue', validator: 'validateOtpRequest' },
+    { file: 'app/pages/sign-in.vue', validator: 'validateLoginPayload' },
     { file: 'app/components/signup/SignupWizard.vue', validator: 'validateSignupStartPayload' },
     { file: 'app/components/booking/BookingForm.vue', validator: 'validateCreateBooking' },
     { file: 'app/components/client/ClientForm.vue', validator: 'validateCreateUser' },

@@ -82,63 +82,6 @@ describe('Property 4: Authentication creates session', () => {
     vi.resetAllMocks()
   })
 
-  it('OTP login creates a session with user ID, IP, user agent, and JWT token', async () => {
-    const { login } = await import('./authService.js')
-    const authQueries = await import('../db/queries/auth.js')
-
-    await fc.assert(
-      fc.asyncProperty(
-        uuidArb,
-        phoneArb,
-        otpCodeArb,
-        ipArb,
-        userAgentArb,
-        async (userId, phone, code, ip, ua) => {
-          vi.resetAllMocks()
-
-          const user = makeUser({ id: userId, phone })
-          authQueries.findUserByPhone.mockResolvedValue(user)
-          authQueries.findValidOtp.mockResolvedValue({ id: 'otp-1', phone, code })
-          authQueries.markOtpUsed.mockResolvedValue()
-
-          // Mock pgjwt sign()
-          const mockToken = `jwt-token-${userId}`
-          mockSqlSession.mockResolvedValueOnce([{ token: mockToken }])
-
-          let capturedSession = null
-          authQueries.createSession.mockImplementation((params) => {
-            capturedSession = params
-            return Promise.resolve({
-              id: 'session-1',
-              user_id: params.userId,
-              token: params.token,
-              is_shadow: params.isShadow,
-              shadow_admin_id: null,
-              expires_at: new Date(Date.now() + 30 * 86400000).toISOString(),
-              last_seen: null,
-              created_at: new Date().toISOString(),
-            })
-          })
-
-          const result = await login({ phone, code, ipAddress: ip, userAgent: ua })
-
-          // Session was created with correct fields
-          expect(capturedSession).not.toBeNull()
-          expect(capturedSession.userId).toBe(userId)
-          expect(capturedSession.token).toBe(mockToken)
-          expect(capturedSession.ipAddress).toBe(ip)
-          expect(capturedSession.userAgent).toBe(ua)
-          expect(capturedSession.isShadow).toBe(false)
-
-          // Result contains token and user info
-          expect(result.token).toBe(mockToken)
-          expect(result.user.id).toBe(userId)
-        },
-      ),
-      { numRuns: 30 },
-    )
-  })
-
   it('password login creates a session with user ID, IP, user agent, and JWT token', async () => {
     const { login } = await import('./authService.js')
     const authQueries = await import('../db/queries/auth.js')
@@ -175,7 +118,7 @@ describe('Property 4: Authentication creates session', () => {
             })
           })
 
-          const result = await login({ phone, password, ipAddress: ip, userAgent: ua })
+          const result = await login({ identifier: phone, password, ipAddress: ip, userAgent: ua })
 
           expect(capturedSession).not.toBeNull()
           expect(capturedSession.userId).toBe(userId)
@@ -183,6 +126,55 @@ describe('Property 4: Authentication creates session', () => {
           expect(capturedSession.ipAddress).toBe(ip)
           expect(capturedSession.userAgent).toBe(ua)
           expect(capturedSession.isShadow).toBe(false)
+          expect(result.token).toBe(mockToken)
+          expect(result.user.id).toBe(userId)
+        },
+      ),
+      { numRuns: 30 },
+    )
+  })
+
+  it('email login creates a session with user ID, IP, user agent, and JWT token', async () => {
+    const { login } = await import('./authService.js')
+    const authQueries = await import('../db/queries/auth.js')
+
+    await fc.assert(
+      fc.asyncProperty(
+        uuidArb,
+        passwordArb,
+        ipArb,
+        userAgentArb,
+        async (userId, password, ip, ua) => {
+          vi.resetAllMocks()
+
+          const emailAddr = `user-${userId.slice(0, 8)}@example.com`
+          const user = makeUser({ id: userId, email: emailAddr, password_hash: 'hashed' })
+          authQueries.findUserByEmail.mockResolvedValue(user)
+          authQueries.verifyPassword.mockResolvedValue(true)
+
+          const mockToken = `jwt-token-${userId}`
+          mockSqlSession.mockResolvedValueOnce([{ token: mockToken }])
+
+          let capturedSession = null
+          authQueries.createSession.mockImplementation((params) => {
+            capturedSession = params
+            return Promise.resolve({
+              id: 'session-1',
+              user_id: params.userId,
+              token: params.token,
+              is_shadow: false,
+              shadow_admin_id: null,
+              expires_at: new Date(Date.now() + 30 * 86400000).toISOString(),
+              last_seen: null,
+              created_at: new Date().toISOString(),
+            })
+          })
+
+          const result = await login({ identifier: emailAddr, password, ipAddress: ip, userAgent: ua })
+
+          expect(capturedSession).not.toBeNull()
+          expect(capturedSession.userId).toBe(userId)
+          expect(capturedSession.token).toBe(mockToken)
           expect(result.token).toBe(mockToken)
           expect(result.user.id).toBe(userId)
         },
@@ -279,14 +271,13 @@ describe('Property 5: Logout invalidates session', () => {
       fc.asyncProperty(
         uuidArb,
         phoneArb,
-        otpCodeArb,
-        async (userId, phone, code) => {
+        passwordArb,
+        async (userId, phone, password) => {
           vi.resetAllMocks()
 
-          const user = makeUser({ id: userId, phone })
+          const user = makeUser({ id: userId, phone, password_hash: 'hashed' })
           authQueries.findUserByPhone.mockResolvedValue(user)
-          authQueries.findValidOtp.mockResolvedValue({ id: 'otp-1', phone, code })
-          authQueries.markOtpUsed.mockResolvedValue()
+          authQueries.verifyPassword.mockResolvedValue(true)
 
           const mockToken = `jwt-${userId}`
           mockSqlSession.mockResolvedValueOnce([{ token: mockToken }])
@@ -298,7 +289,7 @@ describe('Property 5: Logout invalidates session', () => {
             last_seen: null, created_at: new Date().toISOString(),
           })
 
-          const result = await login({ phone, code })
+          const result = await login({ identifier: phone, password })
 
           // Now logout
           let deletedToken = null
@@ -338,41 +329,13 @@ describe('Property 6: Invalid auth returns 401', () => {
     await fc.assert(
       fc.asyncProperty(
         phoneArb,
-        otpCodeArb,
-        async (phone, code) => {
+        passwordArb,
+        async (phone, password) => {
           vi.resetAllMocks()
           authQueries.findUserByPhone.mockResolvedValue(undefined)
 
           try {
-            await login({ phone, code })
-            expect.unreachable('Should have thrown')
-          } catch (err) {
-            expect(err.statusCode).toBe(401)
-          }
-        },
-      ),
-      { numRuns: 30 },
-    )
-  })
-
-  it('login with invalid OTP code returns 401', async () => {
-    const { login } = await import('./authService.js')
-    const authQueries = await import('../db/queries/auth.js')
-
-    await fc.assert(
-      fc.asyncProperty(
-        uuidArb,
-        phoneArb,
-        otpCodeArb,
-        async (userId, phone, code) => {
-          vi.resetAllMocks()
-
-          const user = makeUser({ id: userId, phone })
-          authQueries.findUserByPhone.mockResolvedValue(user)
-          authQueries.findValidOtp.mockResolvedValue(undefined) // OTP not found / expired
-
-          try {
-            await login({ phone, code })
+            await login({ identifier: phone, password })
             expect.unreachable('Should have thrown')
           } catch (err) {
             expect(err.statusCode).toBe(401)
@@ -400,7 +363,7 @@ describe('Property 6: Invalid auth returns 401', () => {
           authQueries.verifyPassword.mockResolvedValue(false) // Wrong password
 
           try {
-            await login({ phone, password })
+            await login({ identifier: phone, password })
             expect.unreachable('Should have thrown')
           } catch (err) {
             expect(err.statusCode).toBe(401)
@@ -411,7 +374,7 @@ describe('Property 6: Invalid auth returns 401', () => {
     )
   })
 
-  it('login with no code and no password returns 400', async () => {
+  it('login without password returns 400', async () => {
     const { login } = await import('./authService.js')
     const authQueries = await import('../db/queries/auth.js')
 
@@ -426,7 +389,7 @@ describe('Property 6: Invalid auth returns 401', () => {
           authQueries.findUserByPhone.mockResolvedValue(user)
 
           try {
-            await login({ phone })
+            await login({ identifier: phone })
             expect.unreachable('Should have thrown')
           } catch (err) {
             expect(err.statusCode).toBe(400)
@@ -453,7 +416,7 @@ describe('Property 6: Invalid auth returns 401', () => {
           authQueries.findUserByPhone.mockResolvedValue(user)
 
           try {
-            await login({ phone, password })
+            await login({ identifier: phone, password })
             expect.unreachable('Should have thrown')
           } catch (err) {
             expect(err.statusCode).toBe(401)

@@ -12,8 +12,7 @@ export default defineEventHandler(async (event) => {
   const userAgent = getRequestHeader(event, 'user-agent') || ''
 
   const result = await login({
-    phone: body.phone,
-    code: body.code,
+    identifier: body.identifier,
     password: body.password,
     ipAddress,
     userAgent,

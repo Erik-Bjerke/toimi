@@ -39,20 +39,8 @@ export function useAuth() {
   }
 
   /**
-   * Request an OTP for the given phone number.
-   * @param {string} phone
-   * @returns {Promise<{ success: boolean, message: string, code?: string }>}
-   */
-  async function requestOtp(phone) {
-    return await $fetch('/api/auth/otp', {
-      method: 'POST',
-      body: { phone },
-    })
-  }
-
-  /**
-   * Log in with OTP code or password.
-   * @param {{ phone: string, code?: string, password?: string }} credentials
+   * Log in with email/phone and password.
+   * @param {{ identifier: string, password: string }} credentials
    * @returns {Promise<void>}
    */
   async function login(credentials) {
@@ -122,7 +110,6 @@ export function useAuth() {
     initialized,
     isAuthenticated,
     init,
-    requestOtp,
     login,
     logout,
     setPassword,

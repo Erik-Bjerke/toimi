@@ -13,6 +13,7 @@ export default defineEventHandler(async (event) => {
     code: body.code,
     name: body.name,
     email: body.email,
+    password: body.password,
     companyName: body.companyName,
     address: body.address,
     city: body.city,

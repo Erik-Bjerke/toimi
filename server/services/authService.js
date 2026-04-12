@@ -82,26 +82,28 @@ export async function createJwt(payload) {
  * @param {string} [params.userAgent]
  * @returns {Promise<{ token: string, user: Object }>}
  */
-export async function login({ phone, code, password, ipAddress, userAgent }) {
-  const user = await authQueries.findUserByPhone(phone)
+export async function login({ identifier, password, ipAddress, userAgent }) {
+  // Resolve user by email or phone
+  const isEmail = identifier.includes('@')
+  const user = isEmail
+    ? await authQueries.findUserByEmail(identifier)
+    : await authQueries.findUserByPhone(identifier)
+
   if (!user) {
     throw createError({ statusCode: 401, message: 'Invalid credentials' })
   }
 
-  if (code) {
-    // OTP-based login
-    await verifyOtp(phone, code)
-  } else if (password) {
-    // Password-based login
-    if (!user.password_hash) {
-      throw createError({ statusCode: 401, message: 'No password set for this account. Use OTP to log in.' })
-    }
-    const valid = await authQueries.verifyPassword(user.id, password)
-    if (!valid) {
-      throw createError({ statusCode: 401, message: 'Invalid credentials' })
-    }
-  } else {
-    throw createError({ statusCode: 400, message: 'Either code or password is required' })
+  if (!password) {
+    throw createError({ statusCode: 400, message: 'Password is required' })
+  }
+
+  if (!user.password_hash) {
+    throw createError({ statusCode: 401, message: 'No password set for this account. Please reset your password.' })
+  }
+
+  const valid = await authQueries.verifyPassword(user.id, password)
+  if (!valid) {
+    throw createError({ statusCode: 401, message: 'Invalid credentials' })
   }
 
   // Create JWT via pgjwt
@@ -283,12 +285,15 @@ export async function signupStart(phone) {
  * @param {string} [params.businessType]
  * @returns {Promise<{ user: Object, company: Object, membership: Object }>}
  */
-export async function signupCompany({ phone, code, name, email, companyName, address, city, postcode, businessType }) {
+export async function signupCompany({ phone, code, name, email, password, companyName, address, city, postcode, businessType }) {
   // 1. Verify OTP
   await verifyOtp(phone, code)
 
   // 2. Find or create user
   const user = await findOrCreateUser({ phone, name, email })
+
+  // 3. Set password for the user
+  await authQueries.setPasswordHash(user.id, password)
 
   // 3. Create company
   const company = await companyQueries.createCompany({
@@ -341,7 +346,7 @@ export async function signupCompany({ phone, code, name, email, companyName, add
  * @param {string} params.invitationId - Membership ID of the pending invitation
  * @returns {Promise<{ user: Object, membership: Object }>}
  */
-export async function signupJoin({ phone, code, name, email, invitationId }) {
+export async function signupJoin({ phone, code, name, email, password, invitationId }) {
   // 1. Verify OTP
   await verifyOtp(phone, code)
 
@@ -357,13 +362,16 @@ export async function signupJoin({ phone, code, name, email, invitationId }) {
   // 3. Find or create user
   const user = await findOrCreateUser({ phone, name, email })
 
-  // 4. Check if user already has an active membership in this company
+  // 4. Set password for the user
+  await authQueries.setPasswordHash(user.id, password)
+
+  // 5. Check if user already has an active membership in this company
   const existing = await membershipQueries.findActiveMembership(user.id, invitation.company_id)
   if (existing) {
     throw createError({ statusCode: 409, message: 'User already has a membership in this company' })
   }
 
-  // 5. Create membership with the role from the invitation
+  // 6. Create membership with the role from the invitation
   const membership = await membershipQueries.createMembership({
     user_id: user.id,
     company_id: invitation.company_id,

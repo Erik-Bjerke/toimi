@@ -29,22 +29,22 @@ describe('validateOtpRequest', () => {
 })
 
 describe('validateLoginPayload', () => {
-  it('returns empty array for valid OTP login', () => {
-    expect(validateLoginPayload({ phone: '+447492423254', code: '123456' })).toEqual([])
+  it('returns empty array for valid email + password login', () => {
+    expect(validateLoginPayload({ identifier: 'user@example.com', password: 'secret123' })).toEqual([])
   })
 
-  it('returns empty array for valid password login', () => {
-    expect(validateLoginPayload({ phone: '+447492423254', password: 'secret123' })).toEqual([])
+  it('returns empty array for valid phone + password login', () => {
+    expect(validateLoginPayload({ identifier: '+447492423254', password: 'secret123' })).toEqual([])
   })
 
-  it('returns error when neither code nor password provided', () => {
-    const errors = validateLoginPayload({ phone: '+447492423254' })
-    expect(errors).toContain('either code or password is required')
+  it('returns error when password is missing', () => {
+    const errors = validateLoginPayload({ identifier: 'user@example.com' })
+    expect(errors).toContain('password is required')
   })
 
-  it('returns error when phone is missing', () => {
-    const errors = validateLoginPayload({ code: '123456' })
-    expect(errors).toContain('phone is required')
+  it('returns error when identifier is missing', () => {
+    const errors = validateLoginPayload({ password: 'secret123' })
+    expect(errors).toContain('identifier is required (email or phone)')
   })
 })
 

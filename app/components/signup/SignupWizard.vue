@@ -20,7 +20,7 @@
         </li>
       </ul>
 
-      <!-- Step 1: Phone + name + email + OTP -->
+      <!-- Step 1: Name + phone + email + password -->
       <template v-if="step === 'phone'">
         <h1 class="card-title text-2xl justify-center mb-4">{{ $t('auth.signUpTitle') }}</h1>
 
@@ -38,6 +38,23 @@
           />
           <label v-if="errors.name" class="label">
             <span class="text-xs text-error">{{ errors.name }}</span>
+          </label>
+        </div>
+
+        <div class="flex flex-col mb-3">
+          <label class="label">
+            <span class="text-sm">{{ $t('common.email') }} *</span>
+          </label>
+          <input
+            v-model="email"
+            type="email"
+            class="input w-full"
+            :class="{ 'input-error': errors.email }"
+            :placeholder="$t('common.email')"
+            autocomplete="email"
+          />
+          <label v-if="errors.email" class="label">
+            <span class="text-xs text-error">{{ errors.email }}</span>
           </label>
         </div>
 
@@ -61,17 +78,18 @@
 
         <div class="flex flex-col mb-4">
           <label class="label">
-            <span class="text-sm">{{ $t('auth.emailOptional') }}</span>
+            <span class="text-sm">{{ $t('auth.password') }} *</span>
           </label>
           <input
-            v-model="email"
-            type="email"
+            v-model="password"
+            type="password"
             class="input w-full"
-            :class="{ 'input-error': errors.email }"
-            :placeholder="$t('common.email')"
+            :class="{ 'input-error': errors.password }"
+            placeholder="Min 8 characters"
+            autocomplete="new-password"
           />
-          <label v-if="errors.email" class="label">
-            <span class="text-xs text-error">{{ errors.email }}</span>
+          <label v-if="errors.password" class="label">
+            <span class="text-xs text-error">{{ errors.password }}</span>
           </label>
         </div>
 
@@ -85,7 +103,7 @@
         </button>
       </template>
 
-      <!-- Step 1b: OTP verification -->
+      <!-- Step 1b: OTP verification (phone verification only) -->
       <template v-else-if="step === 'otp'">
         <p class="text-sm text-base-content/70 mb-4 text-center">
           {{ $t('auth.codeSentTo', { phone }) }}
@@ -210,7 +228,7 @@
         <h2 class="text-lg font-semibold mb-2">{{ $t('auth.setupPayment') }}</h2>
         <p class="text-sm text-base-content/60 mb-4">{{ $t('auth.setupPaymentDesc') }}</p>
 
-        <PaymentPaymentCardForm
+        <PaymentCardForm
           @saved="handlePaymentSaved"
           @error="handlePaymentError"
         />
@@ -264,17 +282,19 @@ import {
 
 /**
  * SignupWizard — multi-step signup flow:
- *   1. Phone verification (name + phone + optional email → OTP)
- *   2. Path selection (create company or join via invitation)
+ *   1. User details (name + email + phone + password → sends OTP for phone verification)
+ *   2. OTP verification (verifies phone number; auto-filled in dev when SEND_OTP_IN_RESPONSE=true)
+ *   3. Path selection (create company or join via invitation)
  *   3a. Company details (if creating)
  *   3b. Invitation ID (if joining)
  *   4. Payment setup (create path only)
- *   5. Complete → auto-login
+ *   5. Complete → auto-login with email + password
  *
  * Validates: Requirements 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7
  */
 
 const { login: authLogin } = useAuth()
+const config = useRuntimeConfig()
 
 const step = ref('phone')
 const signupPath = ref('') // 'create' | 'join'
@@ -287,6 +307,7 @@ const nameInputRef = ref(null)
 const name = ref('')
 const phone = ref('')
 const email = ref('')
+const password = ref('')
 const otpCode = ref('')
 
 // Company step
@@ -305,14 +326,12 @@ const invitationId = ref('')
 const createdCompanyId = ref(null)
 
 const stepIndex = computed(() => {
-  const steps = ['phone', 'otp', 'path', 'company', 'join', 'payment', 'complete']
-  const idx = steps.indexOf(step.value)
   if (step.value === 'phone' || step.value === 'otp') return 0
   if (step.value === 'path') return 1
   if (step.value === 'company' || step.value === 'join') return 2
   if (step.value === 'payment') return 3
   if (step.value === 'complete') return 4
-  return idx
+  return 0
 })
 
 onMounted(() => {
@@ -330,23 +349,29 @@ async function handleSendOtp() {
   const validationErrors = validateSignupStartPayload({
     phone: phone.value,
     name: name.value,
-    email: email.value || undefined,
+    email: email.value,
+    password: password.value,
   })
   if (validationErrors.length) {
     for (const msg of validationErrors) {
       if (msg.includes('phone')) errors.value.phone = msg
       else if (msg.includes('name')) errors.value.name = msg
       else if (msg.includes('email')) errors.value.email = msg
+      else if (msg.includes('password')) errors.value.password = msg
     }
     return
   }
 
   loading.value = true
   try {
-    await $fetch('/api/auth/signup/start', {
+    const result = await $fetch('/api/auth/signup/start', {
       method: 'POST',
-      body: { phone: phone.value, name: name.value, email: email.value || undefined },
+      body: { phone: phone.value, name: name.value, email: email.value, password: password.value },
     })
+    // In dev mode, auto-fill OTP if returned in response
+    if (result.code) {
+      otpCode.value = result.code
+    }
     step.value = 'otp'
   } catch (err) {
     apiError.value = err?.data?.message || err?.message || 'Failed to send OTP'
@@ -377,7 +402,8 @@ async function handleCreateCompany() {
     phone: phone.value,
     code: otpCode.value,
     name: name.value,
-    email: email.value || undefined,
+    email: email.value,
+    password: password.value,
     companyName: companyForm.companyName,
     address: companyForm.address || undefined,
     city: companyForm.city || undefined,
@@ -418,7 +444,8 @@ async function handleJoinCompany() {
     phone: phone.value,
     code: otpCode.value,
     name: name.value,
-    email: email.value || undefined,
+    email: email.value,
+    password: password.value,
     invitationId: invitationId.value,
   }
 
@@ -462,11 +489,11 @@ function handleSkipPayment() {
 async function handleFinish() {
   loading.value = true
   try {
-    // Auto-login with the OTP code used during signup
-    await authLogin({ phone: phone.value, code: otpCode.value })
+    // Auto-login with email + password (set during signup)
+    await authLogin({ identifier: email.value, password: password.value })
     navigateTo('/welcome')
   } catch {
-    // If auto-login fails (e.g. OTP expired), redirect to sign-in
+    // If auto-login fails, redirect to sign-in
     navigateTo('/sign-in')
   } finally {
     loading.value = false

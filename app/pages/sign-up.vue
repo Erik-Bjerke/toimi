@@ -1,5 +1,5 @@
 <template>
-  <SignupSignupWizard />
+  <SignupWizard />
 </template>
 
 <script setup>
