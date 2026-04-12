@@ -83,38 +83,50 @@ export async function createCheckout(companyId, planId) {
 }
 
 // ─── Webhook Event Handlers ──────────────────────────────────────────────────
+// These handlers receive NORMALIZED data from the gateway module.
+// All provider-specific parsing (Stripe timestamps, nested plan objects, etc.)
+// is done in the gateway module's normalizeWebhookEvent — not here.
 
 /**
  * Handle subscription.created webhook event.
  * Creates or updates the local subscription record.
- * @param {Object} data — Stripe subscription object
+ * @param {Object} data — Normalized subscription data from gateway module
+ * @param {string} data.gatewaySubscriptionId
+ * @param {string|null} data.companyId
+ * @param {string|null} data.planName
+ * @param {string|null} data.planId
+ * @param {number|null} data.planAmount
+ * @param {string|null} data.planCurrency
+ * @param {string|null} data.planInterval
+ * @param {string} data.status
+ * @param {Date|null} data.trialStart
+ * @param {Date|null} data.trialEnd
+ * @param {Date|null} data.currentPeriodStart
+ * @param {Date|null} data.currentPeriodEnd
  * @returns {Promise<Object>}
  */
 export async function handleSubscriptionCreated(data) {
-  const companyId = data.metadata?.company_id
-  if (!companyId) {
-    console.warn('[subscription] subscription.created missing company_id in metadata')
+  if (!data.companyId) {
+    console.warn('[subscription] subscription.created missing companyId in metadata')
     return { handled: false }
   }
 
-  const plan = data.items?.data?.[0]?.plan || data.plan || {}
-
-  const subscription = await subscriptionQueries.upsertSubscription(companyId, data.id, {
-    plan_name: plan.nickname || plan.product || null,
-    plan_id: plan.id || null,
-    plan_amount: plan.amount || null,
-    plan_currency: plan.currency || null,
-    plan_interval: plan.interval || null,
-    status: data.status || 'active',
-    trial_start: data.trial_start ? new Date(data.trial_start * 1000) : null,
-    trial_end: data.trial_end ? new Date(data.trial_end * 1000) : null,
-    current_period_start: data.current_period_start
-      ? new Date(data.current_period_start * 1000)
-      : null,
-    current_period_end: data.current_period_end
-      ? new Date(data.current_period_end * 1000)
-      : null,
-  })
+  const subscription = await subscriptionQueries.upsertSubscription(
+    data.companyId,
+    data.gatewaySubscriptionId,
+    {
+      plan_name: data.planName,
+      plan_id: data.planId,
+      plan_amount: data.planAmount,
+      plan_currency: data.planCurrency,
+      plan_interval: data.planInterval,
+      status: data.status,
+      trial_start: data.trialStart,
+      trial_end: data.trialEnd,
+      current_period_start: data.currentPeriodStart,
+      current_period_end: data.currentPeriodEnd,
+    },
+  )
 
   return { handled: true, subscription }
 }
@@ -122,34 +134,33 @@ export async function handleSubscriptionCreated(data) {
 /**
  * Handle subscription.updated webhook event.
  * Updates status, period dates, and plan details.
- * @param {Object} data — Stripe subscription object
+ * @param {Object} data — Normalized subscription data from gateway module
  * @returns {Promise<Object>}
  */
 export async function handleSubscriptionUpdated(data) {
-  const existing = await subscriptionQueries.findSubscriptionByGatewayId(data.id)
+  const existing = await subscriptionQueries.findSubscriptionByGatewayId(
+    data.gatewaySubscriptionId,
+  )
   if (!existing) {
     // If we don't have this subscription, try to create it
     return handleSubscriptionCreated(data)
   }
 
-  const plan = data.items?.data?.[0]?.plan || data.plan || {}
-
-  const updated = await subscriptionQueries.updateSubscriptionByGatewayId(data.id, {
-    plan_name: plan.nickname || plan.product || undefined,
-    plan_id: plan.id || undefined,
-    plan_amount: plan.amount || undefined,
-    plan_currency: plan.currency || undefined,
-    plan_interval: plan.interval || undefined,
-    status: data.status,
-    trial_start: data.trial_start ? new Date(data.trial_start * 1000) : undefined,
-    trial_end: data.trial_end ? new Date(data.trial_end * 1000) : undefined,
-    current_period_start: data.current_period_start
-      ? new Date(data.current_period_start * 1000)
-      : undefined,
-    current_period_end: data.current_period_end
-      ? new Date(data.current_period_end * 1000)
-      : undefined,
-  })
+  const updated = await subscriptionQueries.updateSubscriptionByGatewayId(
+    data.gatewaySubscriptionId,
+    {
+      plan_name: data.planName,
+      plan_id: data.planId,
+      plan_amount: data.planAmount,
+      plan_currency: data.planCurrency,
+      plan_interval: data.planInterval,
+      status: data.status,
+      trial_start: data.trialStart,
+      trial_end: data.trialEnd,
+      current_period_start: data.currentPeriodStart,
+      current_period_end: data.currentPeriodEnd,
+    },
+  )
 
   return { handled: true, subscription: updated }
 }
@@ -157,45 +168,55 @@ export async function handleSubscriptionUpdated(data) {
 /**
  * Handle subscription.deleted webhook event.
  * Marks the subscription as cancelled.
- * @param {Object} data — Stripe subscription object
+ * @param {Object} data — Normalized subscription data from gateway module
  * @returns {Promise<Object>}
  */
 export async function handleSubscriptionDeleted(data) {
-  const existing = await subscriptionQueries.findSubscriptionByGatewayId(data.id)
+  const existing = await subscriptionQueries.findSubscriptionByGatewayId(
+    data.gatewaySubscriptionId,
+  )
   if (!existing) {
-    console.warn(`[subscription] subscription.deleted for unknown gateway ID: ${data.id}`)
+    console.warn(
+      `[subscription] subscription.deleted for unknown gateway ID: ${data.gatewaySubscriptionId}`,
+    )
     return { handled: false }
   }
 
-  const updated = await subscriptionQueries.updateSubscriptionByGatewayId(data.id, {
-    status: 'cancelled',
-  })
+  const updated = await subscriptionQueries.updateSubscriptionByGatewayId(
+    data.gatewaySubscriptionId,
+    { status: 'cancelled' },
+  )
 
   return { handled: true, subscription: updated }
 }
 
 /**
- * Handle invoice.payment_failed webhook event.
+ * Handle subscription.payment_failed webhook event.
  * Updates the subscription status to past_due.
- * @param {Object} data — Stripe invoice object
+ * @param {Object} data — Normalized payment failure data from gateway module
+ * @param {string|null} data.gatewaySubscriptionId
  * @returns {Promise<Object>}
  */
 export async function handlePaymentFailed(data) {
-  const subscriptionId = data.subscription
-  if (!subscriptionId) {
+  if (!data.gatewaySubscriptionId) {
     console.warn('[subscription] payment_failed event has no subscription ID')
     return { handled: false }
   }
 
-  const existing = await subscriptionQueries.findSubscriptionByGatewayId(subscriptionId)
+  const existing = await subscriptionQueries.findSubscriptionByGatewayId(
+    data.gatewaySubscriptionId,
+  )
   if (!existing) {
-    console.warn(`[subscription] payment_failed for unknown subscription: ${subscriptionId}`)
+    console.warn(
+      `[subscription] payment_failed for unknown subscription: ${data.gatewaySubscriptionId}`,
+    )
     return { handled: false }
   }
 
-  const updated = await subscriptionQueries.updateSubscriptionByGatewayId(subscriptionId, {
-    status: 'past_due',
-  })
+  const updated = await subscriptionQueries.updateSubscriptionByGatewayId(
+    data.gatewaySubscriptionId,
+    { status: 'past_due' },
+  )
 
   return { handled: true, subscription: updated }
 }

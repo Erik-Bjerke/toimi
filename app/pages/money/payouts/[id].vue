@@ -65,7 +65,7 @@
               <tr v-for="item in currentPayout.items" :key="item.id">
                 <td>{{ item.description || item.session_id || '—' }}</td>
                 <td>{{ formatCurrency(item.price) }}</td>
-                <td>{{ formatCurrency((item.fee || 0) + (item.app_fee || 0) + (item.stripe_fee || 0)) }}</td>
+                <td>{{ formatCurrency((item.fee || 0) + (item.app_fee || 0) + (item.gateway_fee || 0)) }}</td>
                 <td>{{ formatCurrency(item.net) }}</td>
               </tr>
             </tbody>

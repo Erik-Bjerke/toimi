@@ -1,8 +1,9 @@
 /**
- * Webhook event handlers for Stripe platform and Connect events.
+ * Webhook event handlers for platform and Connect events.
  *
- * Each handler receives a parsed event object (already verified by stripeModule)
- * and returns a result object describing what was processed.
+ * These handlers receive NORMALIZED events (already mapped to generic types
+ * by the gateway module's normalizeWebhookEvent). They should never parse
+ * provider-specific data shapes — that's the gateway module's job.
  */
 
 import {
@@ -13,7 +14,7 @@ import {
 } from '~~/server/services/subscriptionService.js'
 
 /**
- * Handle platform-level Stripe webhook events.
+ * Handle platform-level webhook events (normalized by gateway module).
  * @param {{ type: string, data: Object }} event
  * @returns {Promise<{ handled: boolean, type: string, message: string }>}
  */
@@ -21,38 +22,38 @@ export async function handlePlatformWebhook(event) {
   const { type, data } = event
 
   switch (type) {
-    case 'customer.subscription.created': {
-      console.log(`[stripe:platform] Subscription created: ${data.id}`)
+    case 'subscription.created': {
+      console.log(`[gateway:platform] Subscription created: ${data.gatewaySubscriptionId}`)
       const result = await handleSubscriptionCreated(data)
-      return { handled: result.handled, type, message: `Subscription ${data.id} created` }
+      return { handled: result.handled, type, message: `Subscription ${data.gatewaySubscriptionId} created` }
     }
 
-    case 'customer.subscription.updated': {
-      console.log(`[stripe:platform] Subscription updated: ${data.id}, status: ${data.status}`)
+    case 'subscription.updated': {
+      console.log(`[gateway:platform] Subscription updated: ${data.gatewaySubscriptionId}, status: ${data.status}`)
       const result = await handleSubscriptionUpdated(data)
-      return { handled: result.handled, type, message: `Subscription ${data.id} updated to ${data.status}` }
+      return { handled: result.handled, type, message: `Subscription ${data.gatewaySubscriptionId} updated to ${data.status}` }
     }
 
-    case 'customer.subscription.deleted': {
-      console.log(`[stripe:platform] Subscription deleted: ${data.id}`)
+    case 'subscription.deleted': {
+      console.log(`[gateway:platform] Subscription deleted: ${data.gatewaySubscriptionId}`)
       const result = await handleSubscriptionDeleted(data)
-      return { handled: result.handled, type, message: `Subscription ${data.id} deleted` }
+      return { handled: result.handled, type, message: `Subscription ${data.gatewaySubscriptionId} deleted` }
     }
 
-    case 'invoice.payment_failed': {
-      console.log(`[stripe:platform] Invoice payment failed: ${data.id}`)
+    case 'subscription.payment_failed': {
+      console.log(`[gateway:platform] Subscription payment failed: ${data.gatewayInvoiceId}`)
       const result = await handlePaymentFailed(data)
-      return { handled: result.handled, type, message: `Invoice ${data.id} payment failed` }
+      return { handled: result.handled, type, message: `Invoice ${data.gatewayInvoiceId} payment failed` }
     }
 
     default:
-      console.log(`[stripe:platform] Unhandled event type: ${type}`)
+      console.log(`[gateway:platform] Unhandled event type: ${type}`)
       return { handled: false, type, message: `Unhandled event type: ${type}` }
   }
 }
 
 /**
- * Handle Stripe Connect webhook events for connected accounts.
+ * Handle Connect-level webhook events (normalized by gateway module).
  * @param {{ type: string, data: Object }} event
  * @returns {{ handled: boolean, type: string, message: string }}
  */
@@ -60,28 +61,28 @@ export function handleConnectWebhook(event) {
   const { type, data } = event
 
   switch (type) {
-    case 'account.updated':
-      console.log(`[stripe:connect] Account updated: ${data.id}, charges_enabled: ${data.charges_enabled}`)
-      return { handled: true, type, message: `Account ${data.id} updated` }
+    case 'connected_account.updated':
+      console.log(`[gateway:connect] Account updated: ${data.connectedAccountId}, charges_enabled: ${data.chargesEnabled}`)
+      return { handled: true, type, message: `Account ${data.connectedAccountId} updated` }
 
-    case 'payment_intent.succeeded':
-      console.log(`[stripe:connect] Payment succeeded: ${data.id}, amount: ${data.amount}`)
-      return { handled: true, type, message: `Payment ${data.id} succeeded` }
+    case 'payment.succeeded':
+      console.log(`[gateway:connect] Payment succeeded: ${data.paymentIntentId}, amount: ${data.amount}`)
+      return { handled: true, type, message: `Payment ${data.paymentIntentId} succeeded` }
 
-    case 'payment_intent.payment_failed':
-      console.log(`[stripe:connect] Payment failed: ${data.id}`)
-      return { handled: true, type, message: `Payment ${data.id} failed` }
+    case 'payment.failed':
+      console.log(`[gateway:connect] Payment failed: ${data.paymentIntentId}`)
+      return { handled: true, type, message: `Payment ${data.paymentIntentId} failed` }
 
     case 'payout.paid':
-      console.log(`[stripe:connect] Payout paid: ${data.id}, amount: ${data.amount}`)
-      return { handled: true, type, message: `Payout ${data.id} paid` }
+      console.log(`[gateway:connect] Payout paid: ${data.payoutId}, amount: ${data.amount}`)
+      return { handled: true, type, message: `Payout ${data.payoutId} paid` }
 
     case 'payout.failed':
-      console.log(`[stripe:connect] Payout failed: ${data.id}`)
-      return { handled: true, type, message: `Payout ${data.id} failed` }
+      console.log(`[gateway:connect] Payout failed: ${data.payoutId}`)
+      return { handled: true, type, message: `Payout ${data.payoutId} failed` }
 
     default:
-      console.log(`[stripe:connect] Unhandled event type: ${type}`)
+      console.log(`[gateway:connect] Unhandled event type: ${type}`)
       return { handled: false, type, message: `Unhandled event type: ${type}` }
   }
 }

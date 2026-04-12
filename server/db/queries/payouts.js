@@ -183,7 +183,7 @@ export async function findEligibleSessions(companyId) {
     SELECT s.id, s.booking_id, s.user_id, s.company_id, s.service_id,
            s.service_name, s.timestamp, s.price, s.status, s.payment_method,
            s.payment_date, s.start_time, s.end_time,
-           s.fee, s.app_fee, s.stripe_fee
+           s.fee, s.app_fee, s.gateway_fee
     FROM app.service_sessions s
     WHERE s.company_id = ${companyId}
       AND s.status = 'completed'

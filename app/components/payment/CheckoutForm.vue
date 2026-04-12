@@ -95,8 +95,9 @@ async function handleConfirm() {
   errorMessage.value = ''
 
   try {
-    // In production, this would call stripe.confirmCardPayment(clientSecret)
-    // via the Stripe.js plugin. For now, emit success for integration.
+    // In production, this would call the payment gateway's client-side SDK
+    // to confirm the payment (e.g., stripe.confirmCardPayment(clientSecret)).
+    // For now, emit success for integration.
     emit('success', { clientSecret: props.clientSecret })
     status.value = 'success'
   } catch (err) {

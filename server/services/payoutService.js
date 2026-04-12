@@ -21,9 +21,9 @@ export async function calculatePayout(companyId) {
     const price = Number(session.price) || 0
     const fee = Number(session.fee) || 0
     const appFee = Number(session.app_fee) || 0
-    const stripeFee = Number(session.stripe_fee) || 0
+    const gatewayFee = Number(session.gateway_fee) || 0
     totalPrice += price
-    totalFees += fee + appFee + stripeFee
+    totalFees += fee + appFee + gatewayFee
   }
 
   const netAmount = totalPrice - totalFees
@@ -66,8 +66,8 @@ export async function createPayout({ companyId, currency = 'GBP' }) {
     const price = Number(session.price) || 0
     const fee = Number(session.fee) || 0
     const appFee = Number(session.app_fee) || 0
-    const stripeFee = Number(session.stripe_fee) || 0
-    const sessionFees = fee + appFee + stripeFee
+    const gatewayFee = Number(session.gateway_fee) || 0
+    const sessionFees = fee + appFee + gatewayFee
     const net = price - sessionFees
 
     const item = await payoutQueries.createPayoutItem({
@@ -77,7 +77,7 @@ export async function createPayout({ companyId, currency = 'GBP' }) {
       price,
       fee,
       app_fee: appFee,
-      stripe_fee: stripeFee,
+      gateway_fee: gatewayFee,
       net,
     })
     items.push(item)

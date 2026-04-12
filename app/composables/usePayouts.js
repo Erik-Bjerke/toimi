@@ -20,7 +20,7 @@
  * @property {number} price
  * @property {number} fee
  * @property {number} app_fee
- * @property {number} stripe_fee
+ * @property {number} gateway_fee
  * @property {number} net
  */
 

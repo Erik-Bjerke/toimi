@@ -138,12 +138,23 @@ const PaymentGateway = {
   detachPaymentMethod: async (params) => {},
 
   /**
-   * Handle an incoming webhook from the payment provider.
-   * @param {Object} rawBody - The raw request body
+   * Handle an incoming platform webhook from the payment provider.
+   * Verifies the signature and returns a normalized event with generic types.
+   * @param {Buffer|string} rawBody - The raw request body
    * @param {string} signature - The webhook signature header
    * @returns {Promise<{ type: string, data: Object }>}
    */
   handleWebhook: async (rawBody, signature) => {},
+
+  /**
+   * Handle an incoming connected-account webhook from the payment provider.
+   * Verifies the signature and returns a normalized event with generic types.
+   * Not all gateways support connected accounts — implementations may throw if unsupported.
+   * @param {Buffer|string} rawBody - The raw request body
+   * @param {string} signature - The webhook signature header
+   * @returns {Promise<{ type: string, data: Object }>}
+   */
+  handleConnectWebhook: async (rawBody, signature) => {},
 
   /**
    * Create a subscription for a customer.

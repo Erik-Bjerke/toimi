@@ -38,7 +38,7 @@ const sessionArb = fc.record({
   price: fc.integer({ min: 1, max: 100000 }),
   fee: fc.integer({ min: 0, max: 10000 }),
   app_fee: fc.integer({ min: 0, max: 10000 }),
-  stripe_fee: fc.integer({ min: 0, max: 10000 }),
+  gateway_fee: fc.integer({ min: 0, max: 10000 }),
 })
 
 const sessionsArb = fc.array(sessionArb, { minLength: 1, maxLength: 20 })
@@ -66,7 +66,7 @@ describe('Property 24: Payout amount invariant', () => {
 
           const expectedTotalPrice = sessions.reduce((sum, s) => sum + s.price, 0)
           const expectedTotalFees = sessions.reduce(
-            (sum, s) => sum + s.fee + s.app_fee + s.stripe_fee,
+            (sum, s) => sum + s.fee + s.app_fee + s.gateway_fee,
             0,
           )
           const expectedNet = expectedTotalPrice - expectedTotalFees
@@ -145,12 +145,12 @@ describe('Property 24: Payout amount invariant', () => {
             const item = createdItems[i]
             const session = sessions[i]
             const expectedItemNet =
-              session.price - (session.fee + session.app_fee + session.stripe_fee)
+              session.price - (session.fee + session.app_fee + session.gateway_fee)
             expect(item.net).toBe(expectedItemNet)
             expect(item.price).toBe(session.price)
             expect(item.fee).toBe(session.fee)
             expect(item.app_fee).toBe(session.app_fee)
-            expect(item.stripe_fee).toBe(session.stripe_fee)
+            expect(item.gateway_fee).toBe(session.gateway_fee)
           }
 
           // Verify payout amount equals sum of all item nets

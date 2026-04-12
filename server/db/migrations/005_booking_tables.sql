@@ -78,7 +78,7 @@ CREATE TABLE app.service_sessions (
   payout_timestamp TIMESTAMPTZ,
   fee INTEGER,
   app_fee INTEGER,
-  stripe_fee INTEGER,
+  gateway_fee INTEGER,
   do_not_invoice BOOLEAN DEFAULT FALSE,
   refund_cost INTEGER,
   refund_cost_collection_date TIMESTAMPTZ,

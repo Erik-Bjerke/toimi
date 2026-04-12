@@ -24,6 +24,110 @@ import {
  * @typedef {import('../paymentGateway.js').PayoutResult} PayoutResult
  */
 
+/**
+ * Normalize a Stripe webhook event into a generic shape.
+ * Maps Stripe-specific event types to generic event types and normalizes
+ * the data payload so downstream services never see Stripe-specific fields.
+ * @param {Object} event - Raw Stripe event from constructEvent
+ * @returns {{ type: string, data: Object }}
+ */
+function normalizeWebhookEvent(event) {
+  const obj = event.data.object
+
+  // Map Stripe event types to generic gateway event types
+  const typeMap = {
+    'customer.subscription.created': 'subscription.created',
+    'customer.subscription.updated': 'subscription.updated',
+    'customer.subscription.deleted': 'subscription.deleted',
+    'invoice.payment_failed': 'subscription.payment_failed',
+    'account.updated': 'connected_account.updated',
+    'payment_intent.succeeded': 'payment.succeeded',
+    'payment_intent.payment_failed': 'payment.failed',
+    'payout.paid': 'payout.paid',
+    'payout.failed': 'payout.failed',
+  }
+
+  const genericType = typeMap[event.type] || event.type
+
+  // Normalize subscription events
+  if (event.type.startsWith('customer.subscription.')) {
+    const plan = obj.items?.data?.[0]?.plan || obj.plan || {}
+    return {
+      type: genericType,
+      data: {
+        gatewaySubscriptionId: obj.id,
+        companyId: obj.metadata?.company_id || null,
+        planName: plan.nickname || plan.product || null,
+        planId: plan.id || null,
+        planAmount: plan.amount || null,
+        planCurrency: plan.currency || null,
+        planInterval: plan.interval || null,
+        status: mapStripeStatus(obj.status || 'active'),
+        trialStart: obj.trial_start ? new Date(obj.trial_start * 1000) : null,
+        trialEnd: obj.trial_end ? new Date(obj.trial_end * 1000) : null,
+        currentPeriodStart: obj.current_period_start
+          ? new Date(obj.current_period_start * 1000)
+          : null,
+        currentPeriodEnd: obj.current_period_end
+          ? new Date(obj.current_period_end * 1000)
+          : null,
+      },
+    }
+  }
+
+  // Normalize invoice.payment_failed
+  if (event.type === 'invoice.payment_failed') {
+    return {
+      type: genericType,
+      data: {
+        gatewayInvoiceId: obj.id,
+        gatewaySubscriptionId: obj.subscription || null,
+      },
+    }
+  }
+
+  // Normalize account.updated (connected account)
+  if (event.type === 'account.updated') {
+    return {
+      type: genericType,
+      data: {
+        connectedAccountId: obj.id,
+        chargesEnabled: obj.charges_enabled || false,
+        payoutsEnabled: obj.payouts_enabled || false,
+      },
+    }
+  }
+
+  // Normalize payment_intent events
+  if (event.type.startsWith('payment_intent.')) {
+    return {
+      type: genericType,
+      data: {
+        paymentIntentId: obj.id,
+        amount: obj.amount,
+        currency: obj.currency,
+        status: mapStripeStatus(obj.status),
+      },
+    }
+  }
+
+  // Normalize payout events
+  if (event.type.startsWith('payout.')) {
+    return {
+      type: genericType,
+      data: {
+        payoutId: obj.id,
+        amount: obj.amount,
+        currency: obj.currency,
+        status: mapStripeStatus(obj.status || event.type.split('.')[1]),
+      },
+    }
+  }
+
+  // Fallback — pass through with generic type
+  return { type: genericType, data: obj }
+}
+
 /** @type {import('../paymentGateway.js').default} */
 const stripeModule = {
   /**
@@ -234,7 +338,9 @@ const stripeModule = {
 
   /**
    * Handle an incoming platform webhook from Stripe.
-   * Verifies the signature and returns the parsed event.
+   * Verifies the signature and returns a normalized event with generic types.
+   * Stripe-specific data shapes are mapped to generic structures here so that
+   * downstream services never see Stripe-specific fields.
    * @param {Buffer|string} rawBody
    * @param {string} signature
    * @returns {Promise<{ type: string, data: Object }>}
@@ -246,7 +352,7 @@ const stripeModule = {
       throw new Error('STRIPE_WEBHOOK_SECRET environment variable is not set')
     }
     const event = stripe.webhooks.constructEvent(rawBody, signature, secret)
-    return { type: event.type, data: event.data.object }
+    return normalizeWebhookEvent(event)
   },
 
   /**
@@ -263,7 +369,7 @@ const stripeModule = {
       throw new Error('STRIPE_CONNECT_WEBHOOK_SECRET environment variable is not set')
     }
     const event = stripe.webhooks.constructEvent(rawBody, signature, secret)
-    return { type: event.type, data: event.data.object }
+    return normalizeWebhookEvent(event)
   },
 
   /**
