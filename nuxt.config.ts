@@ -70,9 +70,6 @@ export default defineNuxtConfig({
   },
 
   nitro: {
-    prerender: {
-      routes: ['/']
-    },
     rollupConfig: {
       external: ['stripe'],
     },
@@ -90,5 +87,5 @@ export default defineNuxtConfig({
     },
   },
 
-  ssr: true
+  ssr: false
 })
