@@ -70,8 +70,8 @@ export const BOOKING_FLOWS = {
  * @returns {boolean}
  */
 export function isValidTransition(flowType, currentStatus, newStatus) {
+  if (!Object.hasOwn(BOOKING_FLOWS, flowType)) return false
   const flow = BOOKING_FLOWS[flowType]
-  if (!flow) return false
   const allowed = flow.transitions[currentStatus]
   return allowed ? allowed.includes(newStatus) : false
 }

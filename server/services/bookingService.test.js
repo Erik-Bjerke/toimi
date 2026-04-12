@@ -758,3 +758,231 @@ describe('Property 36: Mark sessions as paid', () => {
     )
   })
 })
+
+
+// ─── Property 43: Per-session location data isolation by flow type ───────────
+// **Validates: Requirements 41.1, 41.2, 41.5**
+
+describe('Property 43: Per-session location data isolation by flow type', () => {
+  beforeEach(() => {
+    vi.resetAllMocks()
+  })
+
+  const addressArb = fc.record({
+    street: fc.string({ minLength: 1, maxLength: 50 }),
+    city: fc.string({ minLength: 1, maxLength: 30 }),
+    zip: fc.string({ minLength: 3, maxLength: 10 }),
+  })
+  const optionalAddressArb = fc.option(addressArb, { nil: undefined })
+  const clientDefaultAddressArb = fc.option(addressArb, { nil: null })
+
+  it('drop_off_first and check_in_out sessions always have null pickup_address and dropoff_address', async () => {
+    const { createBooking } = await import('./bookingService.js')
+    const serviceQueries = await import('../db/queries/services.js')
+    const sessionQueries = await import('../db/queries/serviceSessions.js')
+    const bookingQueries = await import('../db/queries/bookings.js')
+    const pricingService = await import('./pricingService.js')
+
+    const noLocationFlowArb = fc.constantFrom('drop_off_first', 'check_in_out')
+
+    await fc.assert(
+      fc.asyncProperty(
+        noLocationFlowArb,
+        uuidArb,
+        uuidArb,
+        optionalAddressArb,
+        optionalAddressArb,
+        futureTsArb,
+        async (flowType, serviceId, companyId, inputPickup, inputDropoff, dateTs) => {
+          vi.resetAllMocks()
+
+          const service = {
+            id: serviceId,
+            company_id: companyId,
+            name: 'Test Service',
+            pricing: 1000,
+            workdays: [1, 2, 3, 4, 5, 6, 7],
+            daily_resources_limit_enabled: false,
+            booking_flow_type: flowType,
+            hour: '09:00',
+            end_hour: '17:00',
+          }
+
+          serviceQueries.findServiceById.mockResolvedValue(service)
+          serviceQueries.findDisabledDays.mockResolvedValue([])
+          serviceQueries.findDailyLimits.mockResolvedValue([])
+          serviceQueries.findExclusions.mockResolvedValue([])
+          serviceQueries.findDiscounts.mockResolvedValue([])
+
+          pricingService.calculateBookingPrice.mockResolvedValue({ total: 1000 })
+          pricingService.calculateBookingTotal.mockReturnValue(1000)
+          bookingQueries.createBooking.mockResolvedValue({ id: 'booking-1' })
+          sessionQueries.createSession.mockImplementation((data) =>
+            Promise.resolve({ id: 'session-1', ...data }),
+          )
+          sessionQueries.createSessionResources.mockResolvedValue()
+          sessionQueries.findSessionsByCompany.mockResolvedValue([])
+
+          await createBooking({
+            userId: 'user-1',
+            companyId,
+            serviceId,
+            dates: [dateTs],
+            resourceIds: ['resource-1'],
+            pickupAddress: inputPickup,
+            dropoffAddress: inputDropoff,
+          })
+
+          const sessionData = sessionQueries.createSession.mock.calls[0][0]
+          expect(sessionData.pickup_address).toBeNull()
+          expect(sessionData.dropoff_address).toBeNull()
+        },
+      ),
+      { numRuns: 50 },
+    )
+  })
+
+  it('pickup_first sessions may have non-null pickup_address from input or client default', async () => {
+    const { createBooking } = await import('./bookingService.js')
+    const serviceQueries = await import('../db/queries/services.js')
+    const sessionQueries = await import('../db/queries/serviceSessions.js')
+    const bookingQueries = await import('../db/queries/bookings.js')
+    const pricingService = await import('./pricingService.js')
+    const membershipsQueries = await import('../db/queries/memberships.js')
+
+    await fc.assert(
+      fc.asyncProperty(
+        uuidArb,
+        uuidArb,
+        optionalAddressArb,
+        optionalAddressArb,
+        clientDefaultAddressArb,
+        futureTsArb,
+        async (serviceId, companyId, inputPickup, inputDropoff, clientDefault, dateTs) => {
+          vi.resetAllMocks()
+
+          const service = {
+            id: serviceId,
+            company_id: companyId,
+            name: 'Test Service',
+            pricing: 1000,
+            workdays: [1, 2, 3, 4, 5, 6, 7],
+            daily_resources_limit_enabled: false,
+            booking_flow_type: 'pickup_first',
+            hour: '09:00',
+            end_hour: '17:00',
+          }
+
+          serviceQueries.findServiceById.mockResolvedValue(service)
+          serviceQueries.findDisabledDays.mockResolvedValue([])
+          serviceQueries.findDailyLimits.mockResolvedValue([])
+          serviceQueries.findExclusions.mockResolvedValue([])
+          serviceQueries.findDiscounts.mockResolvedValue([])
+
+          membershipsQueries.findActiveMembership.mockResolvedValue(
+            clientDefault ? { address: clientDefault } : null,
+          )
+
+          pricingService.calculateBookingPrice.mockResolvedValue({ total: 1000 })
+          pricingService.calculateBookingTotal.mockReturnValue(1000)
+          bookingQueries.createBooking.mockResolvedValue({ id: 'booking-1' })
+          sessionQueries.createSession.mockImplementation((data) =>
+            Promise.resolve({ id: 'session-1', ...data }),
+          )
+          sessionQueries.createSessionResources.mockResolvedValue()
+          sessionQueries.findSessionsByCompany.mockResolvedValue([])
+
+          await createBooking({
+            userId: 'user-1',
+            companyId,
+            serviceId,
+            dates: [dateTs],
+            resourceIds: ['resource-1'],
+            pickupAddress: inputPickup,
+            dropoffAddress: inputDropoff,
+          })
+
+          const sessionData = sessionQueries.createSession.mock.calls[0][0]
+
+          // pickup_address should be inputPickup if provided, else clientDefault, else null
+          const expectedPickup = inputPickup || clientDefault || null
+          expect(sessionData.pickup_address).toEqual(expectedPickup)
+
+          // dropoff_address should be inputDropoff if provided, else null
+          const expectedDropoff = inputDropoff || null
+          expect(sessionData.dropoff_address).toEqual(expectedDropoff)
+        },
+      ),
+      { numRuns: 50 },
+    )
+  })
+
+  it('bidirectional sessions may have non-null pickup_address and/or dropoff_address when provided', async () => {
+    const { createBooking } = await import('./bookingService.js')
+    const serviceQueries = await import('../db/queries/services.js')
+    const sessionQueries = await import('../db/queries/serviceSessions.js')
+    const bookingQueries = await import('../db/queries/bookings.js')
+    const pricingService = await import('./pricingService.js')
+
+    await fc.assert(
+      fc.asyncProperty(
+        uuidArb,
+        uuidArb,
+        optionalAddressArb,
+        optionalAddressArb,
+        futureTsArb,
+        async (serviceId, companyId, inputPickup, inputDropoff, dateTs) => {
+          vi.resetAllMocks()
+
+          const service = {
+            id: serviceId,
+            company_id: companyId,
+            name: 'Test Service',
+            pricing: 1000,
+            workdays: [1, 2, 3, 4, 5, 6, 7],
+            daily_resources_limit_enabled: false,
+            booking_flow_type: 'bidirectional',
+            hour: '09:00',
+            end_hour: '17:00',
+          }
+
+          serviceQueries.findServiceById.mockResolvedValue(service)
+          serviceQueries.findDisabledDays.mockResolvedValue([])
+          serviceQueries.findDailyLimits.mockResolvedValue([])
+          serviceQueries.findExclusions.mockResolvedValue([])
+          serviceQueries.findDiscounts.mockResolvedValue([])
+
+          pricingService.calculateBookingPrice.mockResolvedValue({ total: 1000 })
+          pricingService.calculateBookingTotal.mockReturnValue(1000)
+          bookingQueries.createBooking.mockResolvedValue({ id: 'booking-1' })
+          sessionQueries.createSession.mockImplementation((data) =>
+            Promise.resolve({ id: 'session-1', ...data }),
+          )
+          sessionQueries.createSessionResources.mockResolvedValue()
+          sessionQueries.findSessionsByCompany.mockResolvedValue([])
+
+          await createBooking({
+            userId: 'user-1',
+            companyId,
+            serviceId,
+            dates: [dateTs],
+            resourceIds: ['resource-1'],
+            pickupAddress: inputPickup,
+            dropoffAddress: inputDropoff,
+          })
+
+          const sessionData = sessionQueries.createSession.mock.calls[0][0]
+
+          // pickup_address should be inputPickup if provided, else null
+          const expectedPickup = inputPickup || null
+          expect(sessionData.pickup_address).toEqual(expectedPickup)
+
+          // dropoff_address should be inputDropoff if provided, else null
+          const expectedDropoff = inputDropoff || null
+          expect(sessionData.dropoff_address).toEqual(expectedDropoff)
+        },
+      ),
+      { numRuns: 50 },
+    )
+  })
+})
