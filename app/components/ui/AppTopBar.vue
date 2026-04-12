@@ -1,9 +1,9 @@
 <template>
   <header
-    class="fixed top-0 right-0 z-30 bg-base-100 border-b border-base-300 flex items-center px-3 gap-2 h-14 safe-top transition-[left] duration-200"
-    :class="open ? 'lg:left-72' : 'left-0'"
+    class="fixed top-0 left-0 right-0 z-30 bg-base-100 border-b border-base-300 flex items-center px-3 gap-2 h-14 safe-top transition-[left] duration-200"
+    :class="open ? 'lg:left-72' : ''"
   >
-    <!-- Left: back button (if we can go back) or just branding -->
+    <!-- Left: back button when navigable -->
     <button
       v-if="canGoBack"
       class="btn btn-ghost btn-sm btn-square"
@@ -13,10 +13,8 @@
       <Icon name="heroicons:chevron-left" class="w-5 h-5" />
     </button>
 
-    <!-- Branding -->
-    <NuxtLink to="/" class="font-bold text-lg tracking-tight select-none">
-      Toimi
-    </NuxtLink>
+    <!-- Section title -->
+    <span class="font-semibold text-base truncate select-none">{{ sectionTitle }}</span>
 
     <div class="flex-1" />
 
@@ -37,12 +35,46 @@
 const router = useRouter()
 const route = useRoute()
 const { open, toggleSidebar } = useSidebar()
+const { isSuperAdmin, isAdmin, isStaff, isClient, isGuest } = usePermissions()
+const { navItems } = useNavigation()
+const isDesktop = useMediaQuery('(min-width: 1024px)')
 
-const homePaths = ['/', '/index', '/bookings', '/super-admin']
+/** Derive the current section title from nav items by matching the route */
+const sectionTitle = computed(() => {
+  const path = route.path
+  // Find the nav item whose `to` matches the current path (exact or prefix)
+  // Sort by longest `to` first so deeper matches win (e.g. /bookings/new before /bookings)
+  const sorted = [...navItems.value].sort((a, b) => b.to.length - a.to.length)
+  const match = sorted.find((item) => path === item.to || path.startsWith(item.to + '/'))
+  return match?.label || ''
+})
+
+/** Paths that are always considered "home" (no back button on any device) */
+const globalHomePaths = ['/', '/index']
+
+/** Bottom-bar section roots per role — no back button on mobile for these */
+const mobileMainPaths = computed(() => {
+  if (isSuperAdmin.value) return ['/super-admin', '/super-admin/companies', '/super-admin/users', '/super-admin/system']
+  if (isAdmin.value || isStaff.value) return ['/bookings', '/clients', '/services', '/staff']
+  if (isClient.value || isGuest.value) return ['/bookings', '/bookings/new', '/resources', '/chat']
+  return []
+})
+
+/** Desktop home paths — just the landing page per role */
+const desktopHomePaths = computed(() => {
+  if (isSuperAdmin.value) return ['/super-admin']
+  return ['/bookings']
+})
 
 const canGoBack = computed(() => {
-  if (homePaths.includes(route.path)) return false
-  return true
+  if (globalHomePaths.includes(route.path)) return false
+
+  if (isDesktop.value) {
+    return !desktopHomePaths.value.includes(route.path)
+  }
+
+  // Mobile: hide back button on any bottom-bar section root
+  return !mobileMainPaths.value.includes(route.path)
 })
 </script>
 

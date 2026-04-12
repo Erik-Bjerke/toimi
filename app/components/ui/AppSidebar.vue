@@ -19,7 +19,7 @@
         aria-label="Main navigation"
         class="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-base-100 shadow-xl flex flex-col lg:hidden"
       >
-        <SidebarContent @close="closeSidebar" @logout="handleLogout" />
+        <SidebarContent :show-header="false" @close="closeSidebar" @logout="handleLogout" />
       </aside>
     </Transition>
   </Teleport>
