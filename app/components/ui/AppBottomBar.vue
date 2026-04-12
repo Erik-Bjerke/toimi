@@ -32,13 +32,13 @@
 
 <script setup>
 const { toggleSidebar } = useSidebar()
-const { isSuperAdmin, isAdmin, isStaff, isClient, isGuest, activeMembership } = usePermissions()
+const { isAdmin, isStaff, isClient, isGuest } = usePermissions()
 
 const route = useRoute()
 
 /** Bottom bar shows only the top 4 most-used items per role */
 const bottomItems = computed(() => {
-  if (isSuperAdmin.value) {
+  if (route.path.startsWith('/super-admin')) {
     return [
       { label: 'Dashboard', icon: 'heroicons:chart-bar-square', to: '/super-admin' },
       { label: 'Companies', icon: 'heroicons:building-office-2', to: '/super-admin/companies' },

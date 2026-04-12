@@ -9,12 +9,13 @@ export function useNavigation() {
 
   /** @returns {{ label: string, icon: string, to: string, permission?: string, showFn?: () => boolean }[]} */
   const superAdminItems = computed(() => [
-    { label: 'Instance Dashboard', icon: 'heroicons:chart-bar-square', to: '/super-admin' },
+    { label: 'Dashboard', icon: 'heroicons:chart-bar-square', to: '/super-admin' },
     { label: 'Companies', icon: 'heroicons:building-office-2', to: '/super-admin/companies' },
     { label: 'Users', icon: 'heroicons:users', to: '/super-admin/users' },
     { label: 'Subscriptions', icon: 'heroicons:credit-card', to: '/super-admin/subscriptions' },
-    { label: 'Instance Config', icon: 'heroicons:cog-8-tooth', to: '/super-admin/config' },
+    { label: 'Config', icon: 'heroicons:cog-6-tooth', to: '/super-admin/config' },
     { label: 'Payment Gateways', icon: 'heroicons:banknotes', to: '/super-admin/gateways' },
+    { label: 'Email & Services', icon: 'heroicons:envelope', to: '/super-admin/settings' },
     { label: 'System', icon: 'heroicons:server-stack', to: '/super-admin/system' },
     { label: 'Maintenance', icon: 'heroicons:wrench-screwdriver', to: '/super-admin/maintenance' },
     { label: 'Audit Log', icon: 'heroicons:clipboard-document-list', to: '/super-admin/audit' },
@@ -114,6 +115,10 @@ export function useNavigation() {
 
   /** The final filtered nav items based on current role */
   const navItems = computed(() => {
+    // Super admin uses separate auth — detect by route
+    const route = useRoute()
+    if (route.path.startsWith('/super-admin')) return superAdminItems.value
+
     if (isSuperAdmin.value) return superAdminItems.value
     if (isAdmin.value) return adminItems.value
     if (isStaff.value) return staffItems.value

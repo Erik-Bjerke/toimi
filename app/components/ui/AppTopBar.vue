@@ -35,16 +35,30 @@
 const router = useRouter()
 const route = useRoute()
 const { open, toggleSidebar } = useSidebar()
-const { isSuperAdmin, isAdmin, isStaff, isClient, isGuest } = usePermissions()
+const { isAdmin, isStaff, isClient, isGuest } = usePermissions()
 const { navItems } = useNavigation()
 const isDesktop = useMediaQuery('(min-width: 1024px)')
+
+/** Super admin nav items (separate auth, not in useNavigation) */
+const superAdminNavItems = [
+  { to: '/super-admin', label: 'Dashboard' },
+  { to: '/super-admin/companies', label: 'Companies' },
+  { to: '/super-admin/users', label: 'Users' },
+  { to: '/super-admin/subscriptions', label: 'Subscriptions' },
+  { to: '/super-admin/config', label: 'Config' },
+  { to: '/super-admin/gateways', label: 'Payment Gateways' },
+  { to: '/super-admin/settings', label: 'Email & Services' },
+  { to: '/super-admin/system', label: 'System' },
+  { to: '/super-admin/maintenance', label: 'Maintenance' },
+  { to: '/super-admin/audit', label: 'Audit Log' },
+]
 
 /** Derive the current section title from nav items by matching the route */
 const sectionTitle = computed(() => {
   const path = route.path
-  // Find the nav item whose `to` matches the current path (exact or prefix)
-  // Sort by longest `to` first so deeper matches win (e.g. /bookings/new before /bookings)
-  const sorted = [...navItems.value].sort((a, b) => b.to.length - a.to.length)
+  const isSuperAdminRoute = path.startsWith('/super-admin')
+  const items = isSuperAdminRoute ? superAdminNavItems : navItems.value
+  const sorted = [...items].sort((a, b) => b.to.length - a.to.length)
   const match = sorted.find((item) => path === item.to || path.startsWith(item.to + '/'))
   return match?.label || ''
 })
@@ -54,7 +68,7 @@ const globalHomePaths = ['/', '/index']
 
 /** Bottom-bar section roots per role — no back button on mobile for these */
 const mobileMainPaths = computed(() => {
-  if (isSuperAdmin.value) return ['/super-admin', '/super-admin/companies', '/super-admin/users', '/super-admin/system']
+  if (route.path.startsWith('/super-admin')) return ['/super-admin', '/super-admin/companies', '/super-admin/users', '/super-admin/system']
   if (isAdmin.value || isStaff.value) return ['/bookings', '/clients', '/services', '/staff']
   if (isClient.value || isGuest.value) return ['/bookings', '/bookings/new', '/resources', '/chat']
   return []
@@ -62,7 +76,7 @@ const mobileMainPaths = computed(() => {
 
 /** Desktop home paths — just the landing page per role */
 const desktopHomePaths = computed(() => {
-  if (isSuperAdmin.value) return ['/super-admin']
+  if (route.path.startsWith('/super-admin')) return ['/super-admin']
   return ['/bookings']
 })
 

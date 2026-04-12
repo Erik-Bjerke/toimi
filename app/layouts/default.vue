@@ -12,7 +12,7 @@
     <UiAppTopBar />
 
     <!-- Sidebar (inline on desktop, overlay on mobile) -->
-    <UiAppSidebar />
+    <UiMainSidebar />
 
     <!-- Main content — shifts right on desktop when sidebar is open -->
     <main

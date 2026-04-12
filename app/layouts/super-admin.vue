@@ -8,7 +8,8 @@
     </a>
 
     <UiAppTopBar />
-    <UiAppSidebar />
+
+    <UiMainSidebar />
 
     <main
       id="main-content"

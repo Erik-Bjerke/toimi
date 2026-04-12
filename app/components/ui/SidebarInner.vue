@@ -1,18 +1,6 @@
 <template>
-  <!-- Header -->
-  <div v-if="showHeader" class="flex items-center justify-between h-14 px-4 border-b border-base-300 shrink-0">
-    <span class="font-bold text-lg">Toimi</span>
-    <button
-      class="btn btn-ghost btn-sm btn-square"
-      :aria-label="closeIcon === 'collapse' ? 'Collapse sidebar' : 'Close menu'"
-      @click="$emit('close')"
-    >
-      <Icon :name="closeIcon === 'collapse' ? 'heroicons:chevron-left' : 'heroicons:x-mark'" class="w-5 h-5" />
-    </button>
-  </div>
-
-  <!-- User info -->
-  <div v-if="user" class="px-4 py-3 border-b border-base-300 shrink-0">
+  <!-- User info (regular users only, not super admin) -->
+  <div v-if="user && !isSuperAdminRoute" class="px-4 py-3 border-b border-base-300 shrink-0">
     <div class="flex items-center gap-3">
       <div class="w-10 h-10 rounded-full bg-primary text-primary-content flex items-center justify-center text-sm font-bold overflow-hidden shrink-0">
         <img v-if="user.photo" :src="user.photo" :alt="user.name" class="w-full h-full object-cover" loading="lazy" />
@@ -23,7 +11,6 @@
         <div class="badge badge-xs badge-outline mt-0.5">{{ roleBadge }}</div>
       </div>
     </div>
-    <!-- Company switcher -->
     <button
       v-if="activeMembership?.company_name && hasMultipleMemberships"
       class="btn btn-ghost btn-xs w-full justify-start gap-1 mt-2 text-base-content/60 hover:text-base-content"
@@ -42,23 +29,27 @@
     </div>
   </div>
 
-  <!-- Company Switcher modal -->
+  <!-- Super admin label -->
+  <div v-if="isSuperAdminRoute" class="px-4 py-3 border-b border-base-300 shrink-0">
+    <div class="text-sm font-semibold text-base-content/70">Super Admin</div>
+  </div>
+
   <AuthCompanySwitcher />
 
-  <!-- Navigation items -->
+  <!-- Navigation -->
   <div class="flex-1 overflow-y-auto p-2">
-    <UiSidebarNav :items="navItems" :collapsed="false" @navigate="$emit('close')" />
+    <UiSidebarNav :items="navItems" :collapsed="false" @navigate="$emit('navigate')" />
 
     <div v-if="contextualControls.length" class="divider my-2 px-2" />
     <UiSidebarContext :controls="contextualControls" :collapsed="false" />
   </div>
 
-  <!-- Bottom: logout -->
+  <!-- Logout -->
   <div class="border-t border-base-300 p-2 shrink-0">
     <button
       class="btn btn-ghost btn-sm w-full justify-start gap-2 text-error"
       aria-label="Logout"
-      @click="$emit('logout')"
+      @click="handleLogout"
     >
       <Icon name="heroicons:arrow-right-on-rectangle" class="w-5 h-5 shrink-0" />
       <span>Logout</span>
@@ -67,18 +58,18 @@
 </template>
 
 <script setup>
-defineProps({
-  showHeader: { type: Boolean, default: true },
-  closeIcon: { type: String, default: 'close' },
-})
+defineEmits(['navigate'])
 
-defineEmits(['close', 'logout'])
-
+const route = useRoute()
 const { user } = useAuth()
+const { logout: userLogout } = useAuth()
+const { logout: superAdminLogout } = useSuperAdminAuth()
 const { navItems } = useNavigation()
-const { contextualControls } = useSidebar()
+const { contextualControls, closeSidebar } = useSidebar()
 const { activeMembership } = usePermissions()
 const { hasMultipleMemberships, openSwitcher } = useCompanySwitcher()
+
+const isSuperAdminRoute = computed(() => route.path.startsWith('/super-admin'))
 
 const initials = computed(() => {
   if (!user.value?.name) return '?'
@@ -102,4 +93,13 @@ const roleBadge = computed(() => {
   }
   return labels[role] || role
 })
+
+async function handleLogout() {
+  closeSidebar()
+  if (isSuperAdminRoute.value) {
+    await superAdminLogout()
+  } else {
+    await userLogout()
+  }
+}
 </script>
