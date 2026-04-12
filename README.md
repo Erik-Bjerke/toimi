@@ -19,6 +19,7 @@ Toimi is a generic, multi-purpose booking management platform built as a single 
 - [Testing](#testing)
 - [Deployment](#deployment)
 - [Scaling](#scaling)
+- [Super Admin Dashboard](#super-admin-dashboard)
 - [Key Design Decisions](#key-design-decisions)
 
 ---
@@ -657,6 +658,35 @@ Large append-heavy tables are partitioned monthly via `pg_partman`:
 | `events.audit_log` | 36 months |
 
 `pg_cron` runs `partman.run_maintenance_proc()` hourly to create upcoming partitions and drop expired ones.
+
+---
+
+## Super Admin Dashboard
+
+The super admin dashboard is an instance-level management panel at `/super-admin`. It provides oversight of all companies, users, subscriptions, and system configuration — independent of any single company context.
+
+### Access
+
+Access requires the `is_super_admin` flag on the user's `auth.users` row. This is a boolean column, `FALSE` by default. To promote a user, run against the database:
+
+```sql
+UPDATE auth.users SET is_super_admin = TRUE WHERE phone = '+1234567890';
+```
+
+Both the client-side route middleware (`app/middleware/super-admin.js`) and every `/api/super-admin/*` handler check this flag. Users without it are redirected to `/` on the frontend and receive a `403` from the API.
+
+### Available Pages
+
+| Route | Purpose |
+|---|---|
+| `/super-admin` | Instance dashboard — high-level stats |
+| `/super-admin/companies` | Browse and edit all companies |
+| `/super-admin/users` | Browse and edit all users |
+| `/super-admin/subscriptions` | View and manage subscriptions |
+| `/super-admin/config` | Instance-wide configuration and terminology overrides |
+| `/super-admin/system` | System information |
+| `/super-admin/maintenance` | Run maintenance operations |
+| `/super-admin/audit` | Searchable audit log of super admin actions |
 
 ---
 

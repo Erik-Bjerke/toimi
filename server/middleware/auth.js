@@ -23,11 +23,53 @@ function extractToken(event) {
 export default defineEventHandler(async (event) => {
   const path = getRequestURL(event).pathname
 
-  // Skip auth for public routes
+  // Skip auth for public routes and super-admin auth endpoints
   if (path.startsWith('/api/auth/login') ||
       path.startsWith('/api/auth/otp') ||
       path.startsWith('/api/auth/signup') ||
+      path.startsWith('/api/auth/super-admin-login') ||
+      path.startsWith('/api/auth/super-admin-me') ||
+      path.startsWith('/api/auth/super-admin-logout') ||
       !path.startsWith('/api/')) {
+    return
+  }
+
+  // Super-admin API routes use the super_admin_token cookie instead
+  if (path.startsWith('/api/super-admin')) {
+    const saToken = getCookie(event, 'super_admin_token')
+    if (!saToken) {
+      throw createError({ statusCode: 401, message: 'Super admin authentication required' })
+    }
+
+    const [saResult] = await sqlSession`SELECT * FROM verify(${saToken}, ${JWT_SECRET})`
+    if (!saResult?.valid) {
+      throw createError({ statusCode: 401, message: 'Invalid super admin token' })
+    }
+
+    const [saSession] = await sqlSession`
+      SELECT s.id, s.user_id, s.expires_at
+      FROM auth.sessions s
+      WHERE s.token = ${saToken} AND s.expires_at > NOW()
+      LIMIT 1
+    `
+    if (!saSession) {
+      throw createError({ statusCode: 401, message: 'Super admin session expired' })
+    }
+
+    const [saUser] = await sqlSession`
+      SELECT id, name, phone, email, photo, is_super_admin
+      FROM auth.users
+      WHERE id = ${saSession.user_id} AND is_super_admin = TRUE AND name = 'root'
+    `
+    if (!saUser) {
+      throw createError({ statusCode: 403, message: 'Super admin access required' })
+    }
+
+    event.context.auth = {
+      user: saUser,
+      membership: null,
+      session: { id: saSession.id, isShadow: false, shadowAdminId: null },
+    }
     return
   }
 

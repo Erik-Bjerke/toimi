@@ -121,7 +121,7 @@
  */
 definePageMeta({
   layout: 'super-admin',
-  middleware: ['auth', 'super-admin'],
+  middleware: ['super-admin'],
 })
 
 const route = useRoute()
