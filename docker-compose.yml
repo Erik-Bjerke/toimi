@@ -50,7 +50,7 @@ services:
       retries: 5
 
   pgbouncer-transaction:
-    image: edoburu/pgbouncer:1.23.1-p2
+    image: edoburu/pgbouncer:v1.25.1-p0
     container_name: toimi-pgbouncer-tx
     restart: unless-stopped
     depends_on:
@@ -63,7 +63,7 @@ services:
       - ./pgbouncer/userlist.txt:/etc/pgbouncer/userlist.txt:ro
 
   pgbouncer-session:
-    image: edoburu/pgbouncer:1.23.1-p2
+    image: edoburu/pgbouncer:v1.25.1-p0
     container_name: toimi-pgbouncer-sess
     restart: unless-stopped
     depends_on:
