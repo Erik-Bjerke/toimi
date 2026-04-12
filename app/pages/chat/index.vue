@@ -1,0 +1,375 @@
+<template>
+  <div class="h-[calc(100vh-4rem)] flex">
+    <!-- Left panel: Contact list -->
+    <div
+      class="w-full lg:w-80 lg:min-w-[320px] border-r border-base-300 flex flex-col"
+      :class="{ 'hidden lg:flex': activeConversation }"
+    >
+      <ChatContactList
+        :contacts="contacts"
+        :groups="chatGroups"
+        :unread="unread"
+        :selected-id="selectedId"
+        @select-dm="selectDm"
+        @select-group="selectGroup"
+        @select-support="selectSupport"
+        @create-group="showGroupManager = true"
+      />
+    </div>
+
+    <!-- Right panel: Chat window or empty state -->
+    <div
+      class="flex-1 flex flex-col min-w-0"
+      :class="{ 'hidden lg:flex': !activeConversation }"
+    >
+      <!-- Group manager overlay -->
+      <div v-if="showGroupManager" class="p-4">
+        <ChatGroupChatManager
+          :group="editingGroup"
+          :current-user-id="user?.id"
+          :existing-members="editingGroupMembers"
+          @save="handleGroupSave"
+          @cancel="closeGroupManager"
+          @delete-group="handleGroupDelete"
+          @remove-member="handleRemoveGroupMember"
+        />
+      </div>
+
+      <!-- Chat window -->
+      <template v-else-if="activeConversation">
+        <ChatChatWindow
+          :mode="activeConversation.mode"
+          :title="activeConversation.title"
+          :subtitle="activeConversation.subtitle"
+          :messages="currentMessages"
+          :current-user-id="user?.id || ''"
+          :has-more="hasMoreMessages"
+          :loading="messagesLoading"
+          :is-typing="currentTyping"
+          :typing-label="currentTypingLabel"
+          :member-names="memberNames"
+          @send="handleSend"
+          @delete-message="handleDelete"
+          @forward-message="handleForward"
+          @load-more="handleLoadMore"
+          @typing="handleTypingInput"
+          @back="activeConversation = null"
+          @manage-group="openGroupManager"
+        />
+      </template>
+
+      <!-- Empty state -->
+      <div v-else class="flex-1 flex items-center justify-center text-base-content/40">
+        <div class="text-center">
+          <p class="text-4xl mb-2">💬</p>
+          <p>Select a conversation to start chatting</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+/**
+ * Unified chat page — DM + group + support.
+ * Left panel: ContactList with last message previews, unread badges.
+ * Right panel: ChatWindow showing messages for selected conversation.
+ * Validates: Requirements 18.1, 18.2, 18.3, 18.4, 18.5, 18.6, 18.7, 18.8, 18.9, 18.10, 18.11
+ */
+definePageMeta({
+  layout: 'default',
+  middleware: 'auth',
+})
+
+const { user } = useAuth()
+const {
+  messages: dmMessages,
+  messagesTotal: dmTotal,
+  unread,
+  loading: dmLoading,
+  activeContactId,
+  fetchMessages,
+  sendMessage,
+  forwardMessage,
+  deleteMessage,
+  fetchUnread,
+  resetUnread,
+} = useChat()
+
+const {
+  groups: chatGroups,
+  currentGroup,
+  groupMessages,
+  groupMessagesTotal,
+  loading: groupLoading,
+  fetchGroups,
+  fetchGroup,
+  createGroup,
+  updateGroup,
+  deleteGroup,
+  fetchGroupMessages,
+  sendGroupMessage,
+  deleteGroupMessage,
+  resetGroupUnread,
+} = useGroupChat()
+
+const {
+  supportMessages,
+  supportMessagesTotal,
+  loading: supportLoading,
+  fetchSupportMessages,
+  sendSupportMessage,
+  deleteSupportMessage,
+  resetSupportUnread,
+} = useSupportChat()
+
+const {
+  connected,
+  connect,
+  disconnect,
+  sendTyping,
+  isUserTyping,
+  getGroupTypingUsers,
+  isSupportTyping,
+} = useChatRealtime()
+
+const activeConversation = ref(null)
+const showGroupManager = ref(false)
+const editingGroup = ref(null)
+const editingGroupMembers = ref([])
+const contacts = ref([])
+const messageOffset = ref(0)
+const PAGE_SIZE = 50
+
+const selectedId = computed(() => {
+  if (!activeConversation.value) return ''
+  return activeConversation.value.id || ''
+})
+
+const currentMessages = computed(() => {
+  if (!activeConversation.value) return []
+  if (activeConversation.value.mode === 'dm') return dmMessages.value
+  if (activeConversation.value.mode === 'group') return groupMessages.value
+  if (activeConversation.value.mode === 'support') return supportMessages.value
+  return []
+})
+
+const messagesLoading = computed(() => dmLoading.value || groupLoading.value || supportLoading.value)
+
+const hasMoreMessages = computed(() => {
+  if (!activeConversation.value) return false
+  const mode = activeConversation.value.mode
+  if (mode === 'dm') return currentMessages.value.length < dmTotal.value
+  if (mode === 'group') return currentMessages.value.length < groupMessagesTotal.value
+  if (mode === 'support') return currentMessages.value.length < supportMessagesTotal.value
+  return false
+})
+
+const currentTyping = computed(() => {
+  if (!activeConversation.value) return false
+  const mode = activeConversation.value.mode
+  if (mode === 'dm') return isUserTyping(activeConversation.value.contactId)
+  if (mode === 'group') return getGroupTypingUsers(activeConversation.value.id).length > 0
+  if (mode === 'support') return isSupportTyping()
+  return false
+})
+
+const currentTypingLabel = computed(() => {
+  if (!activeConversation.value) return ''
+  const mode = activeConversation.value.mode
+  if (mode === 'group') {
+    const users = getGroupTypingUsers(activeConversation.value.id)
+    if (users.length === 1) return `${memberNames.value[users[0]] || 'Someone'} is typing...`
+    if (users.length > 1) return `${users.length} people are typing...`
+  }
+  return 'typing...'
+})
+
+const memberNames = computed(() => {
+  if (!currentGroup.value?.members) return {}
+  const map = {}
+  for (const m of currentGroup.value.members) {
+    map[m.user_id] = m.user_name || m.name || 'Unknown'
+  }
+  return map
+})
+
+onMounted(async () => {
+  connect()
+  await Promise.all([
+    fetchUnread(),
+    fetchGroups(),
+    loadContacts(),
+  ])
+})
+
+onUnmounted(() => {
+  disconnect()
+})
+
+async function loadContacts() {
+  try {
+    const data = await $fetch('/api/chat/contacts')
+    contacts.value = data.contacts || []
+  } catch {
+    contacts.value = []
+  }
+}
+
+async function selectDm(contact) {
+  activeConversation.value = {
+    mode: 'dm',
+    id: contact.user_id,
+    contactId: contact.user_id,
+    title: contact.user_name || 'Unknown',
+    subtitle: '',
+  }
+  activeContactId.value = contact.user_id
+  messageOffset.value = 0
+  showGroupManager.value = false
+  await fetchMessages(contact.user_id, { limit: PAGE_SIZE, offset: 0 })
+  await resetUnread(contact.user_id)
+}
+
+async function selectGroup(group) {
+  activeConversation.value = {
+    mode: 'group',
+    id: group.id,
+    title: group.name,
+    subtitle: `${group.member_count || '?'} members`,
+  }
+  activeContactId.value = null
+  messageOffset.value = 0
+  showGroupManager.value = false
+  await fetchGroup(group.id)
+  await fetchGroupMessages(group.id, { limit: PAGE_SIZE, offset: 0 })
+  await resetGroupUnread(group.id)
+}
+
+async function selectSupport() {
+  activeConversation.value = {
+    mode: 'support',
+    id: 'support',
+    title: 'Support',
+    subtitle: 'Get help from the team',
+  }
+  activeContactId.value = null
+  messageOffset.value = 0
+  showGroupManager.value = false
+  await fetchSupportMessages({ limit: PAGE_SIZE, offset: 0 })
+  await resetSupportUnread()
+}
+
+async function handleSend(payload) {
+  if (!activeConversation.value) return
+  const mode = activeConversation.value.mode
+
+  if (mode === 'dm') {
+    await sendMessage({
+      toUserId: activeConversation.value.contactId,
+      ...payload,
+    })
+  } else if (mode === 'group') {
+    await sendGroupMessage({
+      groupId: activeConversation.value.id,
+      ...payload,
+    })
+  } else if (mode === 'support') {
+    await sendSupportMessage(payload)
+  }
+}
+
+async function handleDelete(messageId) {
+  if (!activeConversation.value) return
+  const mode = activeConversation.value.mode
+
+  if (mode === 'dm') await deleteMessage(messageId)
+  else if (mode === 'group') await deleteGroupMessage(messageId)
+  else if (mode === 'support') await deleteSupportMessage(messageId)
+}
+
+async function handleForward(message) {
+  // Simple forward: prompt for recipient (could be enhanced with a modal)
+  const toUserId = prompt('Enter user ID to forward to:')
+  if (!toUserId) return
+  await forwardMessage(toUserId, message.id, message.message)
+}
+
+async function handleLoadMore() {
+  if (!activeConversation.value) return
+  messageOffset.value += PAGE_SIZE
+  const mode = activeConversation.value.mode
+
+  if (mode === 'dm') {
+    await fetchMessages(activeConversation.value.contactId, {
+      limit: PAGE_SIZE,
+      offset: messageOffset.value,
+    })
+  } else if (mode === 'group') {
+    await fetchGroupMessages(activeConversation.value.id, {
+      limit: PAGE_SIZE,
+      offset: messageOffset.value,
+    })
+  } else if (mode === 'support') {
+    await fetchSupportMessages({
+      limit: PAGE_SIZE,
+      offset: messageOffset.value,
+    })
+  }
+}
+
+function handleTypingInput(isTyping) {
+  if (!activeConversation.value) return
+  const mode = activeConversation.value.mode
+
+  const params = { isTyping }
+  if (mode === 'dm') params.toUserId = activeConversation.value.contactId
+  else if (mode === 'group') params.groupId = activeConversation.value.id
+  else if (mode === 'support') params.support = true
+
+  sendTyping(params)
+}
+
+function openGroupManager() {
+  if (!currentGroup.value) return
+  editingGroup.value = currentGroup.value
+  editingGroupMembers.value = currentGroup.value.members || []
+  showGroupManager.value = true
+}
+
+function closeGroupManager() {
+  showGroupManager.value = false
+  editingGroup.value = null
+  editingGroupMembers.value = []
+}
+
+async function handleGroupSave(payload) {
+  if (editingGroup.value) {
+    await updateGroup({
+      groupId: editingGroup.value.id,
+      name: payload.name,
+      addMemberIds: payload.memberIds,
+    })
+  } else {
+    await createGroup(payload.name, payload.memberIds)
+  }
+  closeGroupManager()
+  await fetchGroups()
+}
+
+async function handleGroupDelete() {
+  if (!editingGroup.value) return
+  await deleteGroup(editingGroup.value.id)
+  closeGroupManager()
+  activeConversation.value = null
+}
+
+async function handleRemoveGroupMember(userId) {
+  if (!editingGroup.value) return
+  await updateGroup({
+    groupId: editingGroup.value.id,
+    removeMemberIds: [userId],
+  })
+  editingGroupMembers.value = editingGroupMembers.value.filter((m) => m.user_id !== userId)
+}
+</script>
