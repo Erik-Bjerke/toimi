@@ -9,7 +9,7 @@
         <div class="relative">
           <button
             class="btn btn-ghost btn-sm btn-square"
-            title="Pick a date"
+            aria-label="Pick a date"
             @click="toggleDatePicker"
           >
             <Icon name="lucide:calendar-search" class="w-4 h-4" />
@@ -27,6 +27,9 @@
       <!-- Scrollable day strip -->
       <div
         ref="scrollContainerRef"
+        role="listbox"
+        aria-label="Calendar days"
+        :aria-activedescendant="selectedDate ? `day-${selectedDate}` : undefined"
         class="flex overflow-x-auto scrollbar-none select-none"
         @wheel.passive="onWheel"
         @mousedown="onMouseDown"
@@ -38,7 +41,11 @@
         <!-- Visible day cells -->
         <button
           v-for="day in visibleDays"
+          :id="`day-${day.dateStr}`"
           :key="day.dateStr"
+          role="option"
+          :aria-selected="day.dateStr === selectedDate"
+          :aria-label="`${day.weekday} ${day.dayNum}${day.count > 0 ? `, ${day.count} bookings` : ''}`"
           class="flex flex-col items-center justify-center shrink-0 py-2 px-1 transition-colors"
           :class="[
             day.dateStr === selectedDate

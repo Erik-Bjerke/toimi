@@ -10,6 +10,7 @@
         collapsed ? 'justify-center px-2' : '',
       ]"
       :title="collapsed ? item.label : undefined"
+      :aria-current="isActive(item.to) ? 'page' : undefined"
       @click="$emit('navigate')"
     >
       <Icon :name="item.icon" class="w-5 h-5 shrink-0" />

@@ -10,15 +10,15 @@
       />
 
       <!-- Session cards grouped by date -->
-      <div v-if="loading" class="flex justify-center py-8">
+      <div v-if="loading" class="flex justify-center py-8" aria-live="polite">
         <span class="loading loading-spinner loading-md" />
       </div>
 
-      <div v-else-if="!groupedSessions.length" class="text-center py-8 text-base-content/60">
+      <div v-else-if="!groupedSessions.length" class="text-center py-8 text-base-content/60" aria-live="polite">
         No sessions for this date.
       </div>
 
-      <div v-else class="space-y-4 px-3">
+      <div v-else class="space-y-4 px-3" aria-live="polite">
         <div v-for="group in groupedSessions" :key="group.date">
           <h3 class="text-sm font-semibold text-base-content/70 mb-2">{{ formatDate(group.date) }}</h3>
           <div class="space-y-2">

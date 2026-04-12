@@ -6,10 +6,11 @@
       <!-- Step 1: Phone number -->
       <form v-if="step === 'phone'" @submit.prevent="handleRequestOtp">
         <div class="flex flex-col mb-4">
-          <label class="label">
+          <label class="label" for="phone-input">
             <span class="text-sm">Phone number</span>
           </label>
           <input
+            id="phone-input"
             ref="phoneInputRef"
             v-model="phone"
             type="tel"
@@ -18,9 +19,11 @@
             :class="{ 'input-error': errors.phone }"
             placeholder="+44 7700 900000"
             autocomplete="tel"
+            :aria-invalid="!!errors.phone"
+            :aria-describedby="errors.phone ? 'phone-error' : undefined"
           />
           <label v-if="errors.phone" class="label">
-            <span class="text-xs text-error">{{ errors.phone }}</span>
+            <span id="phone-error" class="text-xs text-error" role="alert">{{ errors.phone }}</span>
           </label>
         </div>
         <button
@@ -87,7 +90,7 @@
       </form>
 
       <!-- API error -->
-      <div v-if="apiError" class="alert alert-error mt-4">
+      <div v-if="apiError" class="alert alert-error mt-4" role="alert">
         <span>{{ apiError }}</span>
       </div>
     </div>

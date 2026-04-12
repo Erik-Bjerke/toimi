@@ -17,7 +17,9 @@
       <!-- Search and filters -->
       <div class="flex flex-col sm:flex-row gap-3">
         <div class="flex flex-col flex-1">
+          <label for="client-search" class="sr-only">Search clients</label>
           <input
+            id="client-search"
             v-model="searchQuery"
             type="text"
             class="input w-full"
@@ -25,7 +27,7 @@
             @input="onSearchInput"
           />
         </div>
-        <select v-model="selectedGroupId" class="select w-full sm:w-48" @change="loadClients">
+        <select v-model="selectedGroupId" class="select w-full sm:w-48" aria-label="Filter by group" @change="loadClients">
           <option value="">All groups</option>
           <option v-for="g in groups" :key="g.id" :value="g.id">{{ g.name }}</option>
         </select>
@@ -62,7 +64,7 @@
                 <div class="flex items-center gap-3">
                   <div class="avatar placeholder">
                     <div class="w-8 h-8 rounded-full bg-base-300 text-base-content flex items-center justify-center text-xs">
-                      <img v-if="client.user_photo || client.photo" :src="client.user_photo || client.photo" class="rounded-full object-cover" />
+                      <img v-if="client.user_photo || client.photo" :src="client.user_photo || client.photo" class="rounded-full object-cover" loading="lazy" alt="" />
                       <span v-else>{{ clientInitials(client) }}</span>
                     </div>
                   </div>

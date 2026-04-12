@@ -1,7 +1,12 @@
 <template>
   <div
     class="flex items-center gap-2 p-2 rounded-lg bg-base-100 border border-base-300 cursor-pointer hover:bg-base-200 transition-colors"
+    role="button"
+    tabindex="0"
+    :aria-label="`${session.service_name || 'Service'} — ${session.status}`"
     @click="emit('click', session)"
+    @keydown.enter="emit('click', session)"
+    @keydown.space.prevent="emit('click', session)"
   >
     <span
       class="w-2.5 h-2.5 rounded-full shrink-0"

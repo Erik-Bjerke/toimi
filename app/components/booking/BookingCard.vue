@@ -1,7 +1,12 @@
 <template>
   <div
     class="card card-sm bg-base-100 shadow-sm border border-base-300 cursor-pointer hover:shadow-md transition-shadow"
+    role="button"
+    tabindex="0"
+    :aria-label="`${session.service_name || 'Service'} booking — ${session.status}`"
     @click="emit('click', session)"
+    @keydown.enter="emit('click', session)"
+    @keydown.space.prevent="emit('click', session)"
   >
     <div class="card-body p-3 gap-2">
       <!-- Header: service name + status -->

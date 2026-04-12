@@ -23,6 +23,8 @@
 
   <!-- Sidebar -->
   <aside
+    role="navigation"
+    aria-label="Main navigation"
     class="flex flex-col bg-base-200 border-r border-base-300 h-screen shrink-0 transition-all duration-200"
     :class="[
       collapsed ? 'w-16' : 'w-64',
@@ -60,7 +62,7 @@
         <!-- Avatar: photo or initials -->
         <div class="avatar" :class="collapsed ? '' : ''">
           <div class="w-9 h-9 rounded-full bg-primary text-primary-content flex items-center justify-center text-sm font-bold overflow-hidden">
-            <img v-if="user.photo" :src="user.photo" :alt="user.name" class="w-full h-full object-cover" />
+            <img v-if="user.photo" :src="user.photo" :alt="user.name" class="w-full h-full object-cover" loading="lazy" />
             <span v-else>{{ initials }}</span>
           </div>
         </div>
@@ -112,6 +114,7 @@
         class="btn btn-ghost btn-sm w-full gap-2 text-error"
         :class="collapsed ? 'px-2 justify-center' : 'justify-start'"
         :title="collapsed ? 'Logout' : undefined"
+        aria-label="Logout"
         @click="handleLogout"
       >
         <Icon name="heroicons:arrow-right-on-rectangle" class="w-5 h-5 shrink-0" />
