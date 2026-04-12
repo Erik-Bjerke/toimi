@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "# ── Getting Started": "─────────────────────────────────────────────────────",
-    "setup": "cp -n .env.dev .env && npm install && npm run infra:up && npm run migrate",
+    "setup": "cp -n .env.dev .env && npm install && npm run infra:up && npm run db:wait && npm run migrate",
 
     "# ── Development": "────────────────────────────────────────────────────────",
     "dev": "nuxt dev",
@@ -16,13 +16,14 @@
 
     "# ── Database": "───────────────────────────────────────────────────────────",
     "migrate": "node server/db/migrate.js",
-    "db:up": "docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d postgres pgbouncer-transaction pgbouncer-session",
-    "db:reset": "npm run infra:down -- -v && npm run infra:up && npm run migrate",
+    "db:up": "docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build postgres pgbouncer-transaction pgbouncer-session",
+    "db:wait": "until docker exec toimi-postgres pg_isready -U ${PG_USER:-user} -d ${PG_DATABASE:-db} > /dev/null 2>&1; do sleep 1; done",
+    "db:reset": "npm run infra:down -- -v && npm run infra:up && npm run db:wait && npm run migrate",
 
     "# ── Infrastructure (dev)": "───────────────────────────────────────────────",
-    "infra:up": "docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d",
+    "infra:up": "docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build",
     "infra:down": "docker compose -f docker-compose.yml -f docker-compose.dev.yml down",
-    "infra:reset": "npm run infra:down -- -v && npm run infra:up && npm run migrate",
+    "infra:reset": "npm run infra:down -- -v && npm run infra:up && npm run db:wait && npm run migrate",
     "infra:logs": "docker compose -f docker-compose.yml -f docker-compose.dev.yml logs -f",
     "infra:status": "docker compose -f docker-compose.yml -f docker-compose.dev.yml ps",
 

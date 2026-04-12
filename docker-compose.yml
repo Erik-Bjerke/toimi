@@ -1,8 +1,11 @@
-# Production infrastructure
-# Usage: docker compose up -d
+# Toimi — Docker Compose
 #
-# For local development with extra tools (Mailpit, etc.):
-#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+# Production:  docker compose up -d
+# Development: docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+#              (or: npm run infra:up)
+#
+# All credentials are read from .env — see .env.dev for local defaults,
+# .env.example for the full reference.
 
 services:
   app:
@@ -21,30 +24,26 @@ services:
       NODE_ENV: production
       PGBOUNCER_TX_HOST: pgbouncer-transaction
       PGBOUNCER_SESS_HOST: pgbouncer-session
-      PGBOUNCER_DB: db
-      PGBOUNCER_USER: user
-      PGBOUNCER_PASSWORD: password
-      S3_PRIMARY_ENDPOINT: http://minio:9000
 
   postgres:
-    image: postgres:18-alpine
+    build:
+      context: .
+      dockerfile: dev/postgres/Dockerfile
     container_name: toimi-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_DB: db
-      POSTGRES_USER: user
-      POSTGRES_PASSWORD: password
+      POSTGRES_DB: ${PG_DATABASE:-db}
+      POSTGRES_USER: ${PG_USER:-user}
+      POSTGRES_PASSWORD: ${PG_PASSWORD:-password}
       PGDATA: /var/lib/postgresql/data/pgdata
     ports:
-      - "5432:5432"
+      - "${PG_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./server/db/postgresql-tuning.conf:/etc/postgresql/postgresql-tuning.conf:ro
-    command: >
-      postgres
-      -c include=/etc/postgresql/postgresql-tuning.conf
+      - ./dev/pg-init-tuning.sh:/docker-entrypoint-initdb.d/pg-init-tuning.sh:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U user -d db"]
+      test: ["CMD-SHELL", "pg_isready -U ${PG_USER:-user} -d ${PG_DATABASE:-db}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -57,7 +56,7 @@ services:
       postgres:
         condition: service_healthy
     ports:
-      - "6432:6432"
+      - "${PGBOUNCER_TX_PORT:-6432}:6432"
     volumes:
       - ./pgbouncer/transaction/pgbouncer.ini:/etc/pgbouncer/pgbouncer.ini:ro
       - ./pgbouncer/userlist.txt:/etc/pgbouncer/userlist.txt:ro
@@ -70,7 +69,7 @@ services:
       postgres:
         condition: service_healthy
     ports:
-      - "6433:6433"
+      - "${PGBOUNCER_SESS_PORT:-6433}:6433"
     volumes:
       - ./pgbouncer/session/pgbouncer.ini:/etc/pgbouncer/pgbouncer.ini:ro
       - ./pgbouncer/userlist.txt:/etc/pgbouncer/userlist.txt:ro
@@ -80,11 +79,11 @@ services:
     container_name: toimi-minio
     restart: unless-stopped
     environment:
-      MINIO_ROOT_USER: minioadmin
-      MINIO_ROOT_PASSWORD: minioadmin
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      - "${MINIO_API_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
     volumes:
       - minio_data:/data
     command: server /data --console-address ":9001"
@@ -102,9 +101,9 @@ services:
         condition: service_healthy
     entrypoint: >
       /bin/sh -c "
-      mc alias set local http://minio:9000 minioadmin minioadmin;
-      mc mb --ignore-existing local/toimi-uploads;
-      mc anonymous set download local/toimi-uploads;
+      mc alias set local http://minio:9000 $${MINIO_ROOT_USER:-minioadmin} $${MINIO_ROOT_PASSWORD:-minioadmin};
+      mc mb --ignore-existing local/${S3_PRIMARY_BUCKET:-toimi-uploads};
+      mc anonymous set download local/${S3_PRIMARY_BUCKET:-toimi-uploads};
       echo 'MinIO bucket ready.';
       "
     restart: "no"

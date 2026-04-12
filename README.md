@@ -178,6 +178,11 @@ toimi/
 │   └── userlist.txt
 ├── public/                     # Static files (favicon, manifest, robots.txt)
 │
+├── dev/
+│   ├── postgres/Dockerfile     # Custom PG18 image (pg_cron, pgaudit, pg_partman, pgjwt, pgmq)
+│   └── pg-init-tuning.sh       # Appends tuning config on first DB init
+├── .env.dev                    # Pre-filled dev defaults (committed — copy to .env)
+├── .env.example                # Full variable reference for all environments (committed)
 ├── docker-compose.yml          # Production: app + PostgreSQL + PgBouncer + MinIO
 ├── docker-compose.dev.yml      # Dev overrides: disables app container, adds Mailpit
 ├── Dockerfile                  # Multi-stage production build
@@ -216,7 +221,7 @@ npm run dev
 
 That's it. The app is at `http://localhost:3000`.
 
-`npm run setup` copies `.env.dev` → `.env` (won't overwrite if `.env` already exists), starts Docker Compose, installs dependencies, and runs migrations — all in one command.
+`npm run setup` copies `.env.dev` → `.env` (won't overwrite if `.env` already exists), installs dependencies, builds and starts Docker Compose, waits for PostgreSQL to be healthy, and runs migrations — all in one command.
 
 ### Environment files
 
@@ -261,12 +266,13 @@ All pre-configured in `.env.dev`. No manual setup needed.
 
 | Script | Description |
 |---|---|
-| `npm run setup` | One-time setup: copies `.env.dev` → `.env`, starts infra, installs deps, runs migrations |
+| `npm run setup` | One-time setup: copies `.env.dev` → `.env`, installs deps, starts infra, waits for DB, runs migrations |
 | `npm run dev` | Start the Nuxt dev server |
 | `npm run migrate` | Run pending database migrations |
 | `npm run db:up` | Start only the database stack (PostgreSQL + PgBouncer) |
+| `npm run db:wait` | Block until PostgreSQL is accepting connections |
 | `npm run db:reset` | Wipe database volumes and re-migrate from scratch |
-| `npm run infra:up` | Start all infrastructure containers |
+| `npm run infra:up` | Build images (if needed) and start all infrastructure containers |
 | `npm run infra:down` | Stop and remove containers (keeps data volumes) |
 | `npm run infra:reset` | Wipe everything and start fresh (volumes + migrations) |
 | `npm run infra:logs` | Tail logs from all containers |
@@ -412,16 +418,19 @@ Tables are organized into PostgreSQL schemas:
 
 ### PostgreSQL Extensions
 
-| Extension | Purpose |
-|---|---|
-| `pgjwt` | JWT signing and verification (`sign()`, `verify()`) |
-| `pgcrypto` | bcrypt password hashing, secure random tokens |
-| `pg_trgm` | Fuzzy text search with trigram similarity |
-| `pg_cron` | Scheduled jobs (session cleanup, cache expiry) |
-| `pg_partman` | Automatic table partitioning |
-| `pgaudit` | DDL and role change audit logging |
-| `pgmq` | SQS-style message queue |
-| `uuid-ossp` | UUID generation |
+The base `postgres:18-alpine` image only includes `pg_stat_statements`, `pg_trgm`, `pgcrypto`, and `uuid-ossp`. The remaining extensions are compiled from source in a custom image (`dev/postgres/Dockerfile`):
+
+| Extension | Purpose | In base image |
+|---|---|---|
+| `pg_stat_statements` | Query performance tracking | ✓ |
+| `pg_trgm` | Fuzzy text search with trigram similarity | ✓ |
+| `pgcrypto` | bcrypt password hashing, secure random tokens | ✓ |
+| `uuid-ossp` | UUID generation | ✓ |
+| `pgjwt` | JWT signing and verification (`sign()`, `verify()`) | — |
+| `pg_cron` | Scheduled jobs (session cleanup, cache expiry) | — |
+| `pg_partman` | Automatic table partitioning | — |
+| `pgaudit` | DDL and role change audit logging | — |
+| `pgmq` | SQS-style message queue | — |
 
 ### Migrations
 
@@ -522,9 +531,21 @@ Test files follow the naming convention `<source>.test.js` next to their source 
 
 ## Deployment
 
-### Docker Build
+### Docker Compose (production)
 
-The Dockerfile uses a multi-stage build:
+The base `docker-compose.yml` runs the full stack in production mode:
+
+```bash
+docker compose up -d
+```
+
+This starts the Nuxt app, PostgreSQL (custom image with extensions), PgBouncer, and MinIO. All credentials are read from `.env` — see `.env.example` for the full reference.
+
+The custom PostgreSQL image (`dev/postgres/Dockerfile`) is built automatically on first run. It compiles `pg_cron`, `pgaudit`, `pg_partman`, `pgjwt`, and `pgmq` from source on top of `postgres:18-alpine`.
+
+### Docker Build (app only)
+
+The app Dockerfile uses a multi-stage build:
 
 1. **Build stage** — installs dependencies, runs `nuxt build`
 2. **Production stage** — copies only `.output/`, runs as non-root user (`nuxt:nodejs`)
@@ -540,6 +561,8 @@ The production server runs `node .output/server/index.mjs` (Nitro output).
 
 - [ ] Set a strong `JWT_SECRET` (not the dev default)
 - [ ] Set `NODE_ENV=production`
+- [ ] Change `PG_USER`, `PG_PASSWORD` to strong production credentials
+- [ ] Change `MINIO_ROOT_USER`, `MINIO_ROOT_PASSWORD` (or point `S3_PRIMARY_ENDPOINT` at AWS S3 / Cloudflare R2)
 - [ ] Point `PG_*` variables at your production PostgreSQL (for migrations)
 - [ ] Point `PGBOUNCER_*` variables at your production PgBouncer/PostgreSQL
 - [ ] Run `npm run migrate` against the production database
