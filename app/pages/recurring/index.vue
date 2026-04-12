@@ -23,7 +23,7 @@
 
     <template v-else>
       <!-- Create form -->
-      <MandateForm
+      <RecurringMandateForm
         v-if="showCreateForm"
         @submit="handleCreate"
         @cancel="showCreateForm = false"
@@ -54,7 +54,7 @@
 
       <!-- Mandate cards -->
       <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <MandateCard
+        <RecurringMandateCard
           v-for="m in mandates"
           :key="m.id"
           :mandate="m"

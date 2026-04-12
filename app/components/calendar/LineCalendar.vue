@@ -1,5 +1,5 @@
 <template>
-  <StickyHeader :enabled="stickyHeader">
+  <CalendarStickyHeader :enabled="stickyHeader">
     <div class="bg-base-100 border-b border-base-300">
       <!-- Date picker toggle row -->
       <div class="flex items-center justify-between px-3 py-2">
@@ -72,7 +72,7 @@
         <div :style="{ minWidth: rightSpacerWidth + 'px', flexShrink: 0 }" />
       </div>
     </div>
-  </StickyHeader>
+  </CalendarStickyHeader>
 </template>
 
 <script setup>

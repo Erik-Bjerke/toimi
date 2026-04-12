@@ -68,7 +68,7 @@
         </div>
 
         <!-- Schedule editor -->
-        <ScheduleEditor
+        <RecurringScheduleEditor
           :schedule-type="form.scheduleType"
           :schedule-config="form.scheduleConfig"
           @update:schedule-type="form.scheduleType = $event"

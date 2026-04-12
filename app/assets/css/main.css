@@ -65,3 +65,53 @@
   --color-error-900: #7f1d1d;
   --color-error-950: #450a0a;
 }
+
+/* vue-cal third-party overrides — shared across calendar components */
+.monthly-calendar .vuecal,
+.monthly-list-calendar .vuecal,
+.weekly-calendar .vuecal {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-base-300);
+  background-color: var(--color-base-100);
+}
+
+.weekly-calendar .vuecal {
+  min-height: 500px;
+}
+
+.monthly-calendar .vuecal__title-bar,
+.monthly-list-calendar .vuecal__title-bar,
+.weekly-calendar .vuecal__title-bar {
+  background-color: var(--color-base-200);
+  color: var(--color-base-content);
+}
+
+.monthly-calendar .vuecal__cell--today,
+.monthly-list-calendar .vuecal__cell--today {
+  background-color: oklch(var(--p) / 0.1);
+}
+
+.weekly-calendar .vuecal__cell--today {
+  background-color: oklch(var(--p) / 0.05);
+}
+
+.monthly-calendar .vuecal__cell--selected,
+.monthly-list-calendar .vuecal__cell--selected {
+  background-color: oklch(var(--p) / 0.2);
+}
+
+.weekly-calendar .vuecal__cell--selected {
+  background-color: oklch(var(--p) / 0.1);
+}
+
+.monthly-list-calendar .vuecal__event {
+  cursor: pointer;
+}
+
+.weekly-calendar .service-color-0 { background-color: oklch(var(--p) / 0.2); color: oklch(var(--p)); }
+.weekly-calendar .service-color-1 { background-color: oklch(var(--s) / 0.2); color: oklch(var(--s)); }
+.weekly-calendar .service-color-2 { background-color: oklch(var(--a) / 0.2); color: oklch(var(--a)); }
+.weekly-calendar .service-color-3 { background-color: oklch(var(--in) / 0.2); color: oklch(var(--in)); }
+.weekly-calendar .service-color-4 { background-color: oklch(var(--su) / 0.2); color: oklch(var(--su)); }
+.weekly-calendar .service-color-5 { background-color: oklch(var(--wa) / 0.2); color: oklch(var(--wa)); }
+.weekly-calendar .service-color-6 { background-color: oklch(var(--er) / 0.2); color: oklch(var(--er)); }

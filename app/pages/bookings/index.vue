@@ -2,7 +2,7 @@
   <div class="space-y-4">
     <!-- Calendar header for default/compact modes -->
     <template v-if="isLineCalendarMode">
-      <LineCalendar
+      <CalendarLineCalendar
         :day-counts="dayCounts"
         :selected-date="selectedDate"
         :sticky-header="stickyCalendar"
@@ -23,7 +23,7 @@
           <h3 class="text-sm font-semibold text-base-content/70 mb-2">{{ formatDate(group.date) }}</h3>
           <div class="space-y-2">
             <template v-if="viewMode === 'compact'">
-              <CompactBookingCard
+              <BookingCompactBookingCard
                 v-for="s in group.sessions"
                 :key="s.id"
                 :session="s"
@@ -44,7 +44,7 @@
     </template>
 
     <!-- Monthly calendar -->
-    <MonthlyCalendar
+    <CalendarMonthlyCalendar
       v-else-if="viewMode === 'monthly'"
       :sessions="calendarSessions"
       :selected-date="selectedDate"
@@ -52,7 +52,7 @@
     />
 
     <!-- Monthly list calendar -->
-    <MonthlyListCalendar
+    <CalendarMonthlyListCalendar
       v-else-if="viewMode === 'monthlyList'"
       :sessions="calendarSessions"
       :selected-date="selectedDate"
@@ -60,7 +60,7 @@
     />
 
     <!-- Weekly calendar -->
-    <WeeklyCalendar
+    <CalendarWeeklyCalendar
       v-else-if="viewMode === 'weekly'"
       :sessions="calendarSessions"
       :selected-date="selectedDate"

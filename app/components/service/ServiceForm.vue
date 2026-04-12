@@ -47,7 +47,7 @@
       </div>
 
       <!-- Flow Type -->
-      <FlowTypeSelector v-model="form.bookingFlowType" />
+      <ServiceFlowTypeSelector v-model="form.bookingFlowType" />
 
       <!-- Operating Hours -->
       <div class="divider text-sm">Operating Hours</div>
@@ -128,12 +128,12 @@
 
       <!-- Workdays -->
       <div class="divider text-sm">Workdays</div>
-      <WeekdaysPicker v-model="form.workdays" />
+      <UiWeekdaysPicker v-model="form.workdays" />
     </div>
 
     <!-- Discounts Tab -->
     <div v-show="activeTab === 'discounts'">
-      <DiscountsEditor v-model="discounts" />
+      <ServiceDiscountsEditor v-model="discounts" />
     </div>
 
     <!-- Cancellations Tab -->
@@ -174,12 +174,12 @@
 
     <!-- Exclusions Tab -->
     <div v-show="activeTab === 'exclusions'">
-      <ExclusionsEditor v-model="exclusions" />
+      <ServiceExclusionsEditor v-model="exclusions" />
     </div>
 
     <!-- Custom Prices Tab -->
     <div v-show="activeTab === 'customPrices'">
-      <CustomPricesEditor v-model="customPrices" />
+      <ServiceCustomPricesEditor v-model="customPrices" />
     </div>
 
     <!-- Error / Success -->

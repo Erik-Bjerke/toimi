@@ -8,7 +8,7 @@
       Skip to main content
     </a>
 
-    <AppSidebar />
+    <UiAppSidebar />
     <!-- Main content -->
     <main id="main-content" class="flex-1 min-w-0 pl-0 lg:pl-0" role="main">
       <slot />

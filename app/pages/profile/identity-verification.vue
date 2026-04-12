@@ -17,7 +17,7 @@
 
         <div class="space-y-4">
           <h3 class="font-semibold">Upload ID Document</h3>
-          <PhotoUploader
+          <UiPhotoUploader
             :model-value="documentUrl"
             entity-type="id_document"
             :entity-id="userId"

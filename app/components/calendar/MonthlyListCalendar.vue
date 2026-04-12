@@ -114,21 +114,3 @@ function onEventClick(event) {
   }
 }
 </script>
-
-<style scoped>
-.monthly-list-calendar :deep(.vuecal) {
-  @apply rounded-lg border border-base-300 bg-base-100;
-}
-.monthly-list-calendar :deep(.vuecal__title-bar) {
-  @apply bg-base-200 text-base-content;
-}
-.monthly-list-calendar :deep(.vuecal__cell--today) {
-  @apply bg-primary/10;
-}
-.monthly-list-calendar :deep(.vuecal__cell--selected) {
-  @apply bg-primary/20;
-}
-.monthly-list-calendar :deep(.vuecal__event) {
-  @apply cursor-pointer;
-}
-</style>

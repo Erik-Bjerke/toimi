@@ -106,17 +106,3 @@ function onEventClick(event) {
 }
 </script>
 
-<style scoped>
-.monthly-calendar :deep(.vuecal) {
-  @apply rounded-lg border border-base-300 bg-base-100;
-}
-.monthly-calendar :deep(.vuecal__title-bar) {
-  @apply bg-base-200 text-base-content;
-}
-.monthly-calendar :deep(.vuecal__cell--today) {
-  @apply bg-primary/10;
-}
-.monthly-calendar :deep(.vuecal__cell--selected) {
-  @apply bg-primary/20;
-}
-</style>

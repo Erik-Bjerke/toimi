@@ -47,7 +47,7 @@
 
       <!-- Permissions tab -->
       <div v-show="activeTab === 'permissions'">
-        <PermissionsEditor
+        <StaffPermissionsEditor
           :staff-id="currentStaff.id"
           :permissions="currentStaff.permissions || []"
           @saved="onPermissionsSaved"

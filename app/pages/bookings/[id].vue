@@ -69,10 +69,10 @@
         </div>
 
         <!-- Drop-off receipt -->
-        <DropoffReceipt :session="session" />
+        <BookingDropoffReceipt :session="session" />
 
         <!-- Session report (admin/staff) -->
-        <SessionReport
+        <BookingSessionReport
           v-if="canEdit"
           :session="session"
           :resources="session.resources || []"

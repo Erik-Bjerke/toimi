@@ -63,7 +63,7 @@
       </div>
 
       <!-- Edit form -->
-      <MandateForm
+      <RecurringMandateForm
         v-if="canEdit"
         :mandate="currentMandate"
         @submit="handleUpdate"

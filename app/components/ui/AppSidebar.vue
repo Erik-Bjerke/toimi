@@ -91,23 +91,23 @@
     </div>
 
     <!-- Company Switcher modal -->
-    <CompanySwitcher />
+    <AuthCompanySwitcher />
 
     <!-- Persistent navigation section -->
     <div class="flex-1 overflow-y-auto p-2">
-      <SidebarNav :items="navItems" :collapsed="collapsed" @navigate="closeMobile" />
+      <UiSidebarNav :items="navItems" :collapsed="collapsed" @navigate="closeMobile" />
 
       <!-- Contextual section divider -->
       <div v-if="contextualControls.length" class="divider my-2 px-2" />
 
       <!-- Contextual controls -->
-      <SidebarContext :controls="contextualControls" :collapsed="collapsed" />
+      <UiSidebarContext :controls="contextualControls" :collapsed="collapsed" />
     </div>
 
     <!-- Bottom section: theme toggle + logout -->
     <div class="border-t border-base-300 p-2 flex flex-col gap-1">
       <div class="flex items-center" :class="collapsed ? 'justify-center' : 'px-1'">
-        <ThemeToggle />
+        <UiThemeToggle />
         <span v-if="!collapsed" class="text-xs text-base-content/50 ml-2">Theme</span>
       </div>
       <button

@@ -106,25 +106,3 @@ function onEventClick(event) {
 }
 </script>
 
-<style scoped>
-.weekly-calendar :deep(.vuecal) {
-  @apply rounded-lg border border-base-300 bg-base-100;
-  min-height: 500px;
-}
-.weekly-calendar :deep(.vuecal__title-bar) {
-  @apply bg-base-200 text-base-content;
-}
-.weekly-calendar :deep(.vuecal__cell--today) {
-  @apply bg-primary/5;
-}
-.weekly-calendar :deep(.vuecal__cell--selected) {
-  @apply bg-primary/10;
-}
-.weekly-calendar :deep(.service-color-0) { background-color: oklch(var(--p) / 0.2); color: oklch(var(--p)); }
-.weekly-calendar :deep(.service-color-1) { background-color: oklch(var(--s) / 0.2); color: oklch(var(--s)); }
-.weekly-calendar :deep(.service-color-2) { background-color: oklch(var(--a) / 0.2); color: oklch(var(--a)); }
-.weekly-calendar :deep(.service-color-3) { background-color: oklch(var(--in) / 0.2); color: oklch(var(--in)); }
-.weekly-calendar :deep(.service-color-4) { background-color: oklch(var(--su) / 0.2); color: oklch(var(--su)); }
-.weekly-calendar :deep(.service-color-5) { background-color: oklch(var(--wa) / 0.2); color: oklch(var(--wa)); }
-.weekly-calendar :deep(.service-color-6) { background-color: oklch(var(--er) / 0.2); color: oklch(var(--er)); }
-</style>

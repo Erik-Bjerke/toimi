@@ -1,6 +1,6 @@
 <template>
   <div class="flex min-h-screen" :data-theme="theme">
-    <AppSidebar />
+    <UiAppSidebar />
     <main class="flex-1 min-w-0 bg-base-100">
       <slot />
     </main>

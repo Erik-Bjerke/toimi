@@ -61,7 +61,7 @@
         <!-- Days of week -->
         <div v-if="excl.date_type === 'daysOfWeek'" class="flex flex-col">
           <label class="label"><span class="text-sm">Days</span></label>
-          <WeekdaysPicker
+          <UiWeekdaysPicker
             :model-value="excl.days_of_week || defaultDays()"
             @update:model-value="update(idx, 'days_of_week', $event)"
           />

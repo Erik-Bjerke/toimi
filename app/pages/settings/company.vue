@@ -16,7 +16,7 @@
       <div class="card bg-base-100 shadow">
         <div class="card-body">
           <h2 class="card-title text-lg">Company Logo</h2>
-          <PhotoUploader
+          <UiPhotoUploader
             :model-value="company.logo || ''"
             entity-type="company_logo"
             :entity-id="company.id"

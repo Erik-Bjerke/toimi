@@ -3,7 +3,7 @@
     <!-- Avatar display -->
     <div class="avatar" :class="{ placeholder: !modelValue }">
       <div class="w-20 rounded-full ring ring-base-300 ring-offset-base-100 ring-offset-2">
-        <OptimizedImage
+        <UiOptimizedImage
           :src="modelValue"
           :alt="placeholder || 'Photo'"
           :placeholder="placeholder"

@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-3">
     <h3 class="font-medium">Photo</h3>
-    <PhotoUploader
+    <UiPhotoUploader
       :model-value="photo"
       entity-type="resource_photo"
       :entity-id="resourceId"

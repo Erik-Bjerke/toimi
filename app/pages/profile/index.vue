@@ -11,7 +11,7 @@
       <div class="card bg-base-100 shadow">
         <div class="card-body">
           <h2 class="card-title text-lg">Profile Photo</h2>
-          <PhotoUploader
+          <UiPhotoUploader
             :model-value="profile.photo || ''"
             entity-type="user_photo"
             :entity-id="profile.id"

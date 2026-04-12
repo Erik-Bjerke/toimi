@@ -66,7 +66,7 @@
       </div>
 
       <!-- Time selector -->
-      <FetchTimesSelector
+      <BookingFetchTimesSelector
         v-if="form.serviceId && form.dates.length"
         :service-id="form.serviceId"
         :date="form.dates[0]"
@@ -129,7 +129,7 @@
         </label>
       </div>
 
-      <ExclusionsWarning v-if="exclusions.length" :exclusions="exclusions" />
+      <BookingExclusionsWarning v-if="exclusions.length" :exclusions="exclusions" />
 
       <div class="flex justify-between">
         <button class="btn btn-ghost btn-sm" @click="step = 2">Back</button>

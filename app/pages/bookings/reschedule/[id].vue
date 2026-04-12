@@ -34,7 +34,7 @@
         </div>
 
         <!-- New time -->
-        <FetchTimesSelector
+        <BookingFetchTimesSelector
           v-if="session.service_id && newDate"
           :service-id="session.service_id"
           :date="newDate"
