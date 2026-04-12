@@ -1,19 +1,20 @@
 <template>
-  <div class="space-y-6">
+  <div class="p-4 lg:p-6 max-w-2xl mx-auto space-y-5">
     <!-- Forbidden -->
     <div v-if="!isAdmin" class="alert alert-error">
+      <Icon name="heroicons:shield-exclamation" class="w-5 h-5" />
       <span>You do not have permission to access this page.</span>
     </div>
 
-    <div v-else-if="loading" class="flex justify-center py-12">
-      <span class="loading loading-spinner loading-lg" />
+    <div v-else-if="loading" class="flex justify-center py-16">
+      <span class="loading loading-spinner loading-md text-primary" />
     </div>
 
     <template v-else-if="company">
       <!-- Logo -->
-      <div class="card bg-base-100 shadow">
-        <div class="card-body">
-          <h2 class="card-title text-lg">Company Logo</h2>
+      <div class="card bg-base-100 shadow-sm">
+        <div class="card-body p-5">
+          <h2 class="text-sm font-semibold text-base-content/70 uppercase tracking-wider mb-3">Logo</h2>
           <UiPhotoUploader
             :model-value="company.logo || ''"
             entity-type="company_logo"
@@ -25,45 +26,45 @@
       </div>
 
       <!-- Company details -->
-      <div class="card bg-base-100 shadow">
-        <div class="card-body">
-          <h2 class="card-title text-lg">Business Details</h2>
-          <form @submit.prevent="handleSave">
-            <div class="flex flex-col mb-3">
-              <label class="label"><span class="text-sm">Company name</span></label>
+      <div class="card bg-base-100 shadow-sm">
+        <div class="card-body p-5">
+          <h2 class="text-sm font-semibold text-base-content/70 uppercase tracking-wider mb-4">Business Details</h2>
+          <form class="space-y-3" @submit.prevent="handleSave">
+            <fieldset class="fieldset">
+              <legend class="fieldset-legend">Company name</legend>
               <input v-model="form.name" type="text" class="input w-full" placeholder="Company name" />
-            </div>
-            <div class="flex flex-col mb-3">
-              <label class="label"><span class="text-sm">Address</span></label>
+            </fieldset>
+            <fieldset class="fieldset">
+              <legend class="fieldset-legend">Address</legend>
               <input v-model="form.address" type="text" class="input w-full" placeholder="Address" />
-            </div>
-            <div class="grid grid-cols-2 gap-3 mb-3">
-              <div class="flex flex-col">
-                <label class="label"><span class="text-sm">City</span></label>
+            </fieldset>
+            <div class="grid grid-cols-2 gap-3">
+              <fieldset class="fieldset">
+                <legend class="fieldset-legend">City</legend>
                 <input v-model="form.city" type="text" class="input w-full" placeholder="City" />
-              </div>
-              <div class="flex flex-col">
-                <label class="label"><span class="text-sm">Postcode</span></label>
+              </fieldset>
+              <fieldset class="fieldset">
+                <legend class="fieldset-legend">Postcode</legend>
                 <input v-model="form.postcode" type="text" class="input w-full" placeholder="Postcode" />
-              </div>
+              </fieldset>
             </div>
-            <div class="flex flex-col mb-3">
-              <label class="label"><span class="text-sm">Business type</span></label>
+            <fieldset class="fieldset">
+              <legend class="fieldset-legend">Business type</legend>
               <input v-model="form.business_type" type="text" class="input w-full" placeholder="e.g. Dog Walking, Hair Salon" />
-            </div>
-            <div class="flex flex-col mb-4">
-              <label class="label"><span class="text-sm">About us</span></label>
-              <textarea v-model="form.about" class="textarea w-full" rows="4" placeholder="Tell clients about your business" />
-            </div>
+            </fieldset>
+            <fieldset class="fieldset">
+              <legend class="fieldset-legend">About us</legend>
+              <textarea v-model="form.about" class="textarea w-full" rows="3" placeholder="Tell clients about your business" />
+            </fieldset>
 
-            <div v-if="saveError" class="alert alert-error mb-3">
-              <span>{{ saveError }}</span>
+            <div v-if="saveError" class="alert alert-error alert-sm">
+              <span class="text-sm">{{ saveError }}</span>
             </div>
-            <div v-if="saveSuccess" class="alert alert-success mb-3">
-              <span>{{ saveSuccess }}</span>
+            <div v-if="saveSuccess" class="alert alert-success alert-sm">
+              <span class="text-sm">{{ saveSuccess }}</span>
             </div>
-            <button type="submit" class="btn btn-primary" :disabled="saving">
-              <span v-if="saving" class="loading loading-spinner loading-sm" />
+            <button type="submit" class="btn btn-primary btn-sm" :disabled="saving">
+              <span v-if="saving" class="loading loading-spinner loading-xs" />
               Save Changes
             </button>
           </form>
@@ -71,43 +72,43 @@
       </div>
 
       <!-- Contacts -->
-      <div class="card bg-base-100 shadow">
-        <div class="card-body">
-          <h2 class="card-title text-lg">Contact Information</h2>
-          <form @submit.prevent="handleSaveContacts">
-            <div class="flex flex-col mb-3">
-              <label class="label"><span class="text-sm">Email</span></label>
+      <div class="card bg-base-100 shadow-sm">
+        <div class="card-body p-5">
+          <h2 class="text-sm font-semibold text-base-content/70 uppercase tracking-wider mb-4">Contact Information</h2>
+          <form class="space-y-3" @submit.prevent="handleSaveContacts">
+            <fieldset class="fieldset">
+              <legend class="fieldset-legend">Email</legend>
               <input v-model="contacts.email" type="email" class="input w-full" placeholder="company@example.com" />
-            </div>
-            <div class="flex flex-col mb-3">
-              <label class="label"><span class="text-sm">Phone</span></label>
+            </fieldset>
+            <fieldset class="fieldset">
+              <legend class="fieldset-legend">Phone</legend>
               <input v-model="contacts.phone" type="tel" class="input w-full" placeholder="+44 7700 900000" />
-            </div>
-            <div class="flex flex-col mb-3">
-              <label class="label"><span class="text-sm">Website</span></label>
+            </fieldset>
+            <fieldset class="fieldset">
+              <legend class="fieldset-legend">Website</legend>
               <input v-model="contacts.website" type="url" class="input w-full" placeholder="https://example.com" />
-            </div>
-            <div class="flex flex-col mb-3">
-              <label class="label"><span class="text-sm">Facebook</span></label>
+            </fieldset>
+            <fieldset class="fieldset">
+              <legend class="fieldset-legend">Facebook</legend>
               <input v-model="contacts.facebook" type="url" class="input w-full" placeholder="https://facebook.com/yourpage" />
-            </div>
-            <div class="flex flex-col mb-3">
-              <label class="label"><span class="text-sm">Instagram</span></label>
+            </fieldset>
+            <fieldset class="fieldset">
+              <legend class="fieldset-legend">Instagram</legend>
               <input v-model="contacts.instagram" type="text" class="input w-full" placeholder="@yourhandle" />
-            </div>
-            <div class="flex flex-col mb-4">
-              <label class="label"><span class="text-sm">Twitter</span></label>
+            </fieldset>
+            <fieldset class="fieldset">
+              <legend class="fieldset-legend">Twitter</legend>
               <input v-model="contacts.twitter" type="text" class="input w-full" placeholder="@yourhandle" />
-            </div>
+            </fieldset>
 
-            <div v-if="contactsError" class="alert alert-error mb-3">
-              <span>{{ contactsError }}</span>
+            <div v-if="contactsError" class="alert alert-error alert-sm">
+              <span class="text-sm">{{ contactsError }}</span>
             </div>
-            <div v-if="contactsSuccess" class="alert alert-success mb-3">
-              <span>{{ contactsSuccess }}</span>
+            <div v-if="contactsSuccess" class="alert alert-success alert-sm">
+              <span class="text-sm">{{ contactsSuccess }}</span>
             </div>
-            <button type="submit" class="btn btn-primary" :disabled="savingContacts">
-              <span v-if="savingContacts" class="loading loading-spinner loading-sm" />
+            <button type="submit" class="btn btn-primary btn-sm" :disabled="savingContacts">
+              <span v-if="savingContacts" class="loading loading-spinner loading-xs" />
               Save Contacts
             </button>
           </form>

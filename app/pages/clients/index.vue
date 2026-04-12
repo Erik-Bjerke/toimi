@@ -1,115 +1,116 @@
 <template>
-  <div class="p-4 max-w-5xl mx-auto space-y-6">
+  <div class="p-4 lg:p-6 max-w-5xl mx-auto space-y-5">
+    <!-- Header -->
     <div class="flex items-center justify-between">
-      <h1 class="text-2xl font-bold">Clients</h1>
+      <h1 class="text-xl font-bold tracking-tight">Clients</h1>
       <div class="flex gap-2">
-        <NuxtLink v-if="canCreate" to="/clients/bulk-add" class="btn btn-outline btn-sm">Bulk Add</NuxtLink>
-        <NuxtLink v-if="canCreate" to="/clients/new" class="btn btn-primary btn-sm">+ New Client</NuxtLink>
+        <NuxtLink v-if="canCreate" to="/clients/bulk-add" class="btn btn-ghost btn-sm">Bulk Add</NuxtLink>
+        <NuxtLink v-if="canCreate" to="/clients/new" class="btn btn-primary btn-sm gap-1">
+          <Icon name="heroicons:plus" class="w-4 h-4" />
+          New Client
+        </NuxtLink>
       </div>
     </div>
 
     <!-- Forbidden -->
     <div v-if="!canView" class="alert alert-error">
+      <Icon name="heroicons:shield-exclamation" class="w-5 h-5" />
       <span>You do not have permission to view clients.</span>
     </div>
 
     <template v-else>
       <!-- Search and filters -->
-      <div class="flex flex-col sm:flex-row gap-3">
-        <div class="flex flex-col flex-1">
-          <label for="client-search" class="sr-only">Search clients</label>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <label class="input input-sm flex-1 flex items-center gap-2">
+          <Icon name="heroicons:magnifying-glass" class="w-4 h-4 text-base-content/40" />
           <input
-            id="client-search"
             v-model="searchQuery"
             type="text"
-            class="input w-full"
+            class="grow"
             placeholder="Search by name, phone, email..."
             @input="onSearchInput"
           />
-        </div>
-        <select v-model="selectedGroupId" class="select w-full sm:w-48" aria-label="Filter by group" @change="loadClients">
+        </label>
+        <select v-model="selectedGroupId" class="select select-sm w-full sm:w-44" aria-label="Filter by group" @change="loadClients">
           <option value="">All groups</option>
           <option v-for="g in groups" :key="g.id" :value="g.id">{{ g.name }}</option>
         </select>
       </div>
 
       <!-- Loading -->
-      <div v-if="loading" class="flex justify-center py-12">
-        <span class="loading loading-spinner loading-lg" />
+      <div v-if="loading" class="flex justify-center py-16">
+        <span class="loading loading-spinner loading-md text-primary" />
       </div>
 
       <!-- Empty state -->
-      <div v-else-if="!clients.length" class="text-center py-12 text-base-content/50">
-        <p>No clients found.</p>
-        <NuxtLink v-if="canCreate && !searchQuery" to="/clients/new" class="btn btn-primary btn-sm mt-4">
-          Add your first client
-        </NuxtLink>
+      <div v-else-if="!clients.length" class="card bg-base-100 shadow-sm">
+        <div class="card-body items-center text-center py-16">
+          <div class="w-12 h-12 rounded-full bg-base-200 flex items-center justify-center mb-2">
+            <Icon name="heroicons:user-group" class="w-6 h-6 text-base-content/30" />
+          </div>
+          <p class="text-base-content/50 text-sm">No clients found.</p>
+          <NuxtLink v-if="canCreate && !searchQuery" to="/clients/new" class="btn btn-primary btn-sm mt-3">
+            Add your first client
+          </NuxtLink>
+        </div>
       </div>
 
       <!-- Clients table -->
-      <div v-else class="overflow-x-auto">
-        <table class="table table-zebra w-full">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Phone</th>
-              <th>Email</th>
-              <th>Status</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="client in clients" :key="client.id || client.membership_id" class="hover:bg-base-200">
-              <td>
-                <div class="flex items-center gap-3">
-                  <div class="avatar placeholder">
-                    <div class="w-8 h-8 rounded-full bg-base-300 text-base-content flex items-center justify-center text-xs">
-                      <img v-if="client.user_photo || client.photo" :src="client.user_photo || client.photo" class="rounded-full object-cover" loading="lazy" alt="" />
+      <div v-else class="card bg-base-100 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="table table-sm">
+            <thead>
+              <tr class="text-xs text-base-content/50 uppercase tracking-wider">
+                <th>Name</th>
+                <th class="hidden sm:table-cell">Phone</th>
+                <th class="hidden md:table-cell">Email</th>
+                <th>Status</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="client in clients" :key="client.id || client.membership_id" class="hover:bg-base-200/50 transition-colors">
+                <td>
+                  <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold shrink-0 overflow-hidden">
+                      <img v-if="client.user_photo || client.photo" :src="client.user_photo || client.photo" class="w-full h-full object-cover" loading="lazy" alt="" />
                       <span v-else>{{ clientInitials(client) }}</span>
                     </div>
+                    <NuxtLink :to="`/clients/${client.id || client.membership_id}`" class="font-medium text-sm hover:text-primary transition-colors">
+                      {{ client.user_name || client.name }}
+                    </NuxtLink>
                   </div>
-                  <NuxtLink :to="`/clients/${client.id || client.membership_id}`" class="font-medium hover:underline">
-                    {{ client.user_name || client.name }}
+                </td>
+                <td class="hidden sm:table-cell text-sm text-base-content/60">{{ client.user_phone || client.phone }}</td>
+                <td class="hidden md:table-cell text-sm text-base-content/60 truncate max-w-[200px]">{{ client.user_email || client.email || '—' }}</td>
+                <td>
+                  <div class="flex gap-1">
+                    <span v-if="client.enabled === false" class="badge badge-xs badge-soft badge-error">Disabled</span>
+                    <span v-else class="badge badge-xs badge-soft badge-success">Active</span>
+                    <span v-if="client.can_book === false" class="badge badge-xs badge-soft badge-warning">No booking</span>
+                  </div>
+                </td>
+                <td>
+                  <NuxtLink :to="`/clients/${client.id || client.membership_id}`" class="btn btn-ghost btn-xs">
+                    <Icon name="heroicons:chevron-right" class="w-4 h-4" />
                   </NuxtLink>
-                </div>
-              </td>
-              <td>{{ client.user_phone || client.phone }}</td>
-              <td class="truncate max-w-[200px]">{{ client.user_email || client.email || '—' }}</td>
-              <td>
-                <div class="flex gap-1">
-                  <span v-if="client.enabled === false" class="badge badge-sm badge-error">Disabled</span>
-                  <span v-else class="badge badge-sm badge-success">Active</span>
-                  <span v-if="client.can_book === false" class="badge badge-sm badge-warning">No booking</span>
-                </div>
-              </td>
-              <td>
-                <NuxtLink :to="`/clients/${client.id || client.membership_id}`" class="btn btn-ghost btn-xs">
-                  View
-                </NuxtLink>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <!-- Pagination -->
-      <div v-if="clientsTotal > pageSize" class="flex justify-center gap-2 pt-4">
-        <button
-          class="btn btn-sm btn-outline"
-          :disabled="currentPage <= 1"
-          @click="goToPage(currentPage - 1)"
-        >
-          Previous
+      <div v-if="clientsTotal > pageSize" class="flex justify-center items-center gap-2 pt-2">
+        <button class="btn btn-sm btn-ghost" :disabled="currentPage <= 1" @click="goToPage(currentPage - 1)">
+          <Icon name="heroicons:chevron-left" class="w-4 h-4" />
         </button>
-        <span class="flex items-center px-3 text-sm text-base-content/60">
-          Page {{ currentPage }} of {{ totalPages }}
+        <span class="text-sm text-base-content/50 tabular-nums">
+          {{ currentPage }} / {{ totalPages }}
         </span>
-        <button
-          class="btn btn-sm btn-outline"
-          :disabled="currentPage >= totalPages"
-          @click="goToPage(currentPage + 1)"
-        >
-          Next
+        <button class="btn btn-sm btn-ghost" :disabled="currentPage >= totalPages" @click="goToPage(currentPage + 1)">
+          <Icon name="heroicons:chevron-right" class="w-4 h-4" />
         </button>
       </div>
     </template>

@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-base-100" :data-theme="theme">
+  <div class="min-h-screen bg-base-200/50" :data-theme="theme">
     <!-- Skip to content link for keyboard users -->
     <a
       href="#main-content"
@@ -17,7 +17,7 @@
     <!-- Main content — shifts right on desktop when sidebar is open -->
     <main
       id="main-content"
-      class="min-h-screen pt-[calc(3.5rem+env(safe-area-inset-top,0px))] pb-[calc(4rem+env(safe-area-inset-bottom,0px))] lg:pb-0 transition-[margin-left] duration-200"
+      class="min-h-screen pt-[calc(3.5rem+env(safe-area-inset-top,0px))] pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] lg:pb-0 transition-[margin-left] duration-200"
       :class="open ? 'lg:ml-72' : ''"
       role="main"
     >

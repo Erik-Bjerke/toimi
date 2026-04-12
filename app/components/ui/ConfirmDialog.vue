@@ -1,7 +1,7 @@
 <template>
   <dialog
     ref="dialogRef"
-    class="modal"
+    class="modal modal-bottom sm:modal-middle"
     role="dialog"
     aria-modal="true"
     :aria-labelledby="titleId"
@@ -10,19 +10,19 @@
     @keydown="trapFocus"
   >
     <div class="modal-box">
-      <h3 :id="titleId" class="text-lg font-bold">
+      <h3 :id="titleId" class="text-lg font-semibold">
         {{ title || $t('ui.confirmDialog.defaultTitle') }}
       </h3>
-      <p :id="messageId" class="py-4 text-base-content/70">
+      <p :id="messageId" class="py-4 text-sm text-base-content/60 leading-relaxed">
         {{ message || $t('ui.confirmDialog.defaultMessage') }}
       </p>
       <div class="modal-action">
-        <button ref="cancelBtnRef" class="btn" @click="handleCancel">
+        <button ref="cancelBtnRef" class="btn btn-ghost btn-sm" @click="handleCancel">
           {{ cancelText || $t('ui.confirmDialog.defaultCancel') }}
         </button>
         <button
           ref="confirmBtnRef"
-          class="btn"
+          class="btn btn-sm"
           :class="confirmClass || 'btn-primary'"
           @click="handleConfirm"
         >
@@ -62,7 +62,6 @@ const messageId = useId()
 
 function open() {
   dialogRef.value?.showModal()
-  // Focus the cancel button when dialog opens
   nextTick(() => cancelBtnRef.value?.focus())
 }
 

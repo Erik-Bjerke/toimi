@@ -1,12 +1,12 @@
 <template>
   <header
-    class="fixed top-0 left-0 right-0 z-30 bg-base-100 border-b border-base-300 flex items-center px-3 gap-2 h-[calc(3.5rem+env(safe-area-inset-top,0px))] pt-[env(safe-area-inset-top,0px)] transition-[left] duration-200"
+    class="fixed top-0 left-0 right-0 z-30 bg-base-100/80 backdrop-blur-lg border-b border-base-200 flex items-center px-4 gap-3 h-[calc(3.5rem+env(safe-area-inset-top,0px))] pt-[env(safe-area-inset-top,0px)] transition-[left] duration-200"
     :class="open ? 'lg:left-72' : ''"
   >
     <!-- Left: back button when navigable -->
     <button
       v-if="canGoBack"
-      class="btn btn-ghost btn-sm btn-square"
+      class="btn btn-ghost btn-sm btn-circle"
       aria-label="Go back"
       @click="router.back()"
     >
@@ -14,20 +14,21 @@
     </button>
 
     <!-- Section title -->
-    <span class="font-semibold text-base truncate select-none">{{ sectionTitle }}</span>
+    <h1 class="text-base font-semibold truncate select-none tracking-tight">{{ sectionTitle }}</h1>
 
     <div class="flex-1" />
 
-    <UiThemeToggle />
-
-    <!-- Right: sidebar toggle, desktop only -->
-    <button
-      class="btn btn-ghost btn-sm btn-square hidden lg:flex"
-      aria-label="Toggle sidebar"
-      @click="toggleSidebar"
-    >
-      <Icon :name="open ? 'heroicons:x-mark' : 'heroicons:bars-3'" class="w-5 h-5" />
-    </button>
+    <!-- Right actions -->
+    <div class="flex items-center gap-1">
+      <UiThemeToggle />
+      <button
+        class="btn btn-ghost btn-sm btn-circle hidden lg:inline-flex"
+        aria-label="Toggle sidebar"
+        @click="toggleSidebar"
+      >
+        <Icon :name="open ? 'heroicons:x-mark' : 'heroicons:bars-3'" class="w-5 h-5" />
+      </button>
+    </div>
   </header>
 </template>
 
@@ -91,4 +92,3 @@ const canGoBack = computed(() => {
   return !mobileMainPaths.value.includes(route.path)
 })
 </script>
-

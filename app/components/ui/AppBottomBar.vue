@@ -1,29 +1,33 @@
 <template>
   <nav
-    class="fixed bottom-0 left-0 right-0 z-30 bg-base-100 border-t border-base-300 lg:hidden pb-[env(safe-area-inset-bottom,0px)]"
+    class="fixed bottom-0 left-0 right-0 z-30 bg-base-100/80 backdrop-blur-lg border-t border-base-200 lg:hidden pb-[env(safe-area-inset-bottom,0px)]"
     role="navigation"
     aria-label="Bottom navigation"
   >
-    <div class="flex items-stretch justify-around h-14">
+    <div class="flex items-stretch justify-around h-16">
       <NuxtLink
         v-for="item in bottomItems"
         :key="item.to"
         :to="item.to"
-        class="flex flex-col items-center justify-center flex-1 gap-0.5 text-[10px] font-medium transition-colors"
-        :class="isActive(item.to) ? 'text-primary' : 'text-base-content/50'"
+        class="flex flex-col items-center justify-center flex-1 gap-1 text-[10px] font-medium transition-colors relative"
+        :class="isActive(item.to) ? 'text-primary' : 'text-base-content/40 active:text-base-content/60'"
         :aria-current="isActive(item.to) ? 'page' : undefined"
       >
-        <Icon :name="item.icon" class="w-5 h-5" />
+        <span
+          v-if="isActive(item.to)"
+          class="absolute top-1 w-8 h-1 rounded-full bg-primary"
+        />
+        <Icon :name="item.icon" class="w-5 h-5" :class="isActive(item.to) ? '' : 'opacity-70'" />
         <span>{{ item.label }}</span>
       </NuxtLink>
 
       <!-- Sidebar toggle as last item -->
       <button
-        class="flex flex-col items-center justify-center flex-1 gap-0.5 text-[10px] font-medium text-base-content/50"
+        class="flex flex-col items-center justify-center flex-1 gap-1 text-[10px] font-medium text-base-content/40 active:text-base-content/60 relative"
         aria-label="Open menu"
         @click="toggleSidebar"
       >
-        <Icon name="heroicons:bars-3" class="w-5 h-5" />
+        <Icon name="heroicons:bars-3" class="w-5 h-5 opacity-70" />
         <span>More</span>
       </button>
     </div>

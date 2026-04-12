@@ -1,6 +1,6 @@
 <template>
   <div
-    class="flex items-center gap-2 p-2 rounded-lg bg-base-100 border border-base-300 cursor-pointer hover:bg-base-200 transition-colors"
+    class="flex items-center gap-2.5 p-2.5 rounded-xl bg-base-100 shadow-sm cursor-pointer hover:shadow-md transition-all active:scale-[0.99]"
     role="button"
     tabindex="0"
     :aria-label="`${session.service_name || 'Service'} — ${session.status}`"
@@ -9,14 +9,14 @@
     @keydown.space.prevent="emit('click', session)"
   >
     <span
-      class="w-2.5 h-2.5 rounded-full shrink-0"
+      class="w-2 h-2 rounded-full shrink-0"
       :style="{ backgroundColor: session.service_color || '#888' }"
     />
     <span class="text-xs font-medium truncate">
       {{ timeLabel }}
     </span>
-    <span v-if="resourceCount > 0" class="text-xs text-base-content/60">
-      {{ resourceCount }}{{ resourceCount > 1 ? ' res' : ' res' }}
+    <span v-if="resourceCount > 0" class="text-xs text-base-content/50">
+      {{ resourceCount }} res
     </span>
     <span class="ml-auto">
       <BookingStatusBadge :status="session.status" :flow-type="session.booking_flow_type" />

@@ -1,6 +1,6 @@
 <template>
   <div
-    class="card card-sm bg-base-100 shadow-sm border border-base-300 cursor-pointer hover:shadow-md transition-shadow"
+    class="card bg-base-100 shadow-sm cursor-pointer hover:shadow-md transition-all active:scale-[0.99]"
     role="button"
     tabindex="0"
     :aria-label="`${session.service_name || 'Service'} booking — ${session.status}`"
@@ -8,12 +8,12 @@
     @keydown.enter="emit('click', session)"
     @keydown.space.prevent="emit('click', session)"
   >
-    <div class="card-body p-3 gap-2">
+    <div class="card-body p-3.5 gap-2.5">
       <!-- Header: service name + status -->
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2 min-w-0">
           <span
-            class="w-3 h-3 rounded-full shrink-0"
+            class="w-2.5 h-2.5 rounded-full shrink-0"
             :style="{ backgroundColor: session.service_color || '#888' }"
           />
           <span class="font-medium text-sm truncate">{{ session.service_name || 'Service' }}</span>
@@ -22,12 +22,12 @@
       </div>
 
       <!-- Time labels (flow-type-aware) -->
-      <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-base-content/70">
+      <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-base-content/60">
         <span v-if="startTime">
-          <span class="font-medium">{{ startLabel }}:</span> {{ startTime }}
+          <span class="font-medium text-base-content/70">{{ startLabel }}:</span> {{ startTime }}
         </span>
         <span v-if="endTime">
-          <span class="font-medium">{{ endLabel }}:</span> {{ endTime }}
+          <span class="font-medium text-base-content/70">{{ endLabel }}:</span> {{ endTime }}
         </span>
       </div>
 
@@ -36,16 +36,16 @@
         <span
           v-for="res in session.resources"
           :key="res.id"
-          class="badge badge-xs badge-outline"
+          class="badge badge-xs badge-ghost"
         >
           {{ res.name }}
         </span>
       </div>
 
       <!-- Footer: staff + payment -->
-      <div class="flex items-center justify-between text-xs text-base-content/60">
-        <span v-if="session.assigned_staff_name">
-          <Icon name="lucide:user" class="w-3 h-3 inline" />
+      <div v-if="session.assigned_staff_name || session.payment_method" class="flex items-center justify-between text-xs text-base-content/50 pt-0.5 border-t border-base-200">
+        <span v-if="session.assigned_staff_name" class="flex items-center gap-1">
+          <Icon name="lucide:user" class="w-3 h-3" />
           {{ session.assigned_staff_name }}
         </span>
         <span v-if="session.payment_method" class="badge badge-xs badge-ghost">

@@ -1,33 +1,31 @@
 <template>
-  <div class="card card-border bg-base-100 shadow-sm hover:shadow-md transition-shadow">
-    <div class="card-body p-4 flex-row items-center gap-4">
+  <div class="card bg-base-100 shadow-sm hover:shadow-md transition-all">
+    <div class="card-body p-4 flex-row items-center gap-3.5">
       <!-- Avatar -->
-      <div class="avatar" :class="{ placeholder: !staffPhoto }">
-        <div class="w-12 h-12 rounded-full bg-base-300 text-base-content flex items-center justify-center">
-          <img
-            v-if="staffPhoto"
-            :src="staffPhoto"
-            :alt="displayName"
-            class="rounded-full object-cover"
-          />
-          <span v-else class="text-lg font-bold">{{ initials }}</span>
-        </div>
+      <div class="w-11 h-11 rounded-full bg-secondary/10 text-secondary flex items-center justify-center shrink-0 overflow-hidden ring-2 ring-secondary/10">
+        <img
+          v-if="staffPhoto"
+          :src="staffPhoto"
+          :alt="displayName"
+          class="w-full h-full object-cover"
+        />
+        <span v-else class="text-sm font-bold">{{ initials }}</span>
       </div>
 
       <!-- Info -->
       <div class="flex-1 min-w-0">
-        <div class="font-medium truncate">{{ displayName }}</div>
-        <div v-if="displayPhone" class="text-sm text-base-content/60">{{ displayPhone }}</div>
-        <div v-if="displayEmail" class="text-sm text-base-content/60 truncate">{{ displayEmail }}</div>
+        <div class="font-medium text-sm truncate">{{ displayName }}</div>
+        <div v-if="displayPhone" class="text-xs text-base-content/50 mt-0.5">{{ displayPhone }}</div>
+        <div v-if="displayEmail" class="text-xs text-base-content/50 truncate">{{ displayEmail }}</div>
       </div>
 
       <!-- Badges -->
       <div class="flex flex-col gap-1 items-end">
-        <span class="badge badge-sm badge-primary">{{ member.role || 'staff' }}</span>
-        <span v-if="permissionsCount > 0" class="badge badge-sm badge-outline">
-          {{ permissionsCount }} permission{{ permissionsCount !== 1 ? 's' : '' }}
+        <span class="badge badge-xs badge-soft badge-primary">{{ member.role || 'staff' }}</span>
+        <span v-if="permissionsCount > 0" class="badge badge-xs badge-ghost tabular-nums">
+          {{ permissionsCount }} perm{{ permissionsCount !== 1 ? 's' : '' }}
         </span>
-        <span v-if="!isEnabled" class="badge badge-sm badge-error">Disabled</span>
+        <span v-if="!isEnabled" class="badge badge-xs badge-soft badge-error">Disabled</span>
       </div>
     </div>
   </div>

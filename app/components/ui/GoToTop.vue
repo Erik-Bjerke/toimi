@@ -2,11 +2,11 @@
   <Transition name="fade-up">
     <button
       v-if="visible"
-      class="btn btn-circle btn-primary btn-sm fixed bottom-6 right-6 z-30 shadow-lg"
+      class="btn btn-circle btn-primary btn-sm fixed bottom-20 lg:bottom-6 right-4 z-30 shadow-lg"
       :aria-label="$t('ui.goToTop')"
       @click="scrollToTop"
     >
-      <Icon name="heroicons:arrow-up" class="w-5 h-5" />
+      <Icon name="heroicons:arrow-up" class="w-4 h-4" />
     </button>
   </Transition>
 </template>

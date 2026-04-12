@@ -1,30 +1,39 @@
 <template>
-  <div class="p-4 max-w-4xl mx-auto space-y-6">
+  <div class="p-4 lg:p-6 max-w-4xl mx-auto space-y-5">
     <div class="flex items-center justify-between">
-      <h1 class="text-2xl font-bold">Services</h1>
-      <NuxtLink v-if="canCreate" to="/services/new" class="btn btn-primary btn-sm">+ New Service</NuxtLink>
+      <h1 class="text-xl font-bold tracking-tight">Services</h1>
+      <NuxtLink v-if="canCreate" to="/services/new" class="btn btn-primary btn-sm gap-1">
+        <Icon name="heroicons:plus" class="w-4 h-4" />
+        New Service
+      </NuxtLink>
     </div>
 
     <!-- Forbidden -->
     <div v-if="!canView" class="alert alert-error">
+      <Icon name="heroicons:shield-exclamation" class="w-5 h-5" />
       <span>You do not have permission to view services.</span>
     </div>
 
-    <div v-else-if="loading" class="flex justify-center py-12">
-      <span class="loading loading-spinner loading-lg" />
+    <div v-else-if="loading" class="flex justify-center py-16">
+      <span class="loading loading-spinner loading-md text-primary" />
     </div>
 
-    <div v-else-if="!services.length" class="text-center py-12 text-base-content/50">
-      <p>No services configured yet.</p>
-      <NuxtLink v-if="canCreate" to="/services/new" class="btn btn-primary btn-sm mt-4">Create your first service</NuxtLink>
+    <div v-else-if="!services.length" class="card bg-base-100 shadow-sm">
+      <div class="card-body items-center text-center py-16">
+        <div class="w-12 h-12 rounded-full bg-base-200 flex items-center justify-center mb-2">
+          <Icon name="heroicons:wrench-screwdriver" class="w-6 h-6 text-base-content/30" />
+        </div>
+        <p class="text-base-content/50 text-sm">No services configured yet.</p>
+        <NuxtLink v-if="canCreate" to="/services/new" class="btn btn-primary btn-sm mt-3">Create your first service</NuxtLink>
+      </div>
     </div>
 
     <!-- Service cards (drag-to-reorder) -->
-    <div v-else class="space-y-3">
+    <div v-else class="space-y-2">
       <div
         v-for="(svc, idx) in services"
         :key="svc.id"
-        class="card card-border bg-base-100 shadow-sm cursor-grab active:cursor-grabbing"
+        class="card bg-base-100 shadow-sm cursor-grab active:cursor-grabbing hover:shadow-md transition-shadow"
         draggable="true"
         @dragstart="onDragStart(idx, $event)"
         @dragover.prevent="onDragOver(idx)"
@@ -33,26 +42,26 @@
       >
         <div class="card-body p-4 flex-row items-center gap-4">
           <!-- Drag handle + color -->
-          <div class="flex items-center gap-2">
-            <span class="text-base-content/30 select-none">⠿</span>
+          <div class="flex items-center gap-2.5">
+            <Icon name="heroicons:bars-2" class="w-4 h-4 text-base-content/20" />
             <div
-              class="w-3 h-8 rounded-full"
+              class="w-2.5 h-8 rounded-full"
               :style="{ backgroundColor: svc.color || '#94a3b8' }"
             />
           </div>
 
           <!-- Info -->
           <div class="flex-1 min-w-0">
-            <div class="flex items-center gap-2">
-              <NuxtLink :to="`/services/${svc.id}`" class="font-medium hover:underline truncate">
+            <div class="flex items-center gap-2 flex-wrap">
+              <NuxtLink :to="`/services/${svc.id}`" class="font-medium text-sm hover:text-primary transition-colors truncate">
                 {{ svc.name }}
               </NuxtLink>
-              <span class="badge badge-sm badge-outline">{{ svc.type }}</span>
-              <span class="badge badge-sm" :class="flowBadgeClass(svc.booking_flow_type)">
+              <span class="badge badge-xs badge-ghost">{{ svc.type }}</span>
+              <span class="badge badge-xs" :class="flowBadgeClass(svc.booking_flow_type)">
                 {{ flowLabel(svc.booking_flow_type) }}
               </span>
             </div>
-            <div class="text-sm text-base-content/60 mt-1">
+            <div class="text-xs text-base-content/50 mt-1">
               {{ formatPrice(svc.pricing) }}
               <span v-if="svc.hour && svc.end_hour" class="ml-2">{{ svc.hour }} – {{ svc.end_hour }}</span>
             </div>
@@ -66,8 +75,8 @@
             :checked="svc.enabled"
             @change="toggleEnabled(svc)"
           />
-          <span v-else class="badge badge-sm" :class="svc.enabled ? 'badge-success' : 'badge-ghost'">
-            {{ svc.enabled ? 'Active' : 'Disabled' }}
+          <span v-else class="badge badge-xs" :class="svc.enabled ? 'badge-soft badge-success' : 'badge-ghost'">
+            {{ svc.enabled ? 'Active' : 'Off' }}
           </span>
         </div>
       </div>

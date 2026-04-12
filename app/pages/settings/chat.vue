@@ -1,68 +1,69 @@
 <template>
-  <div class="space-y-6">
+  <div class="p-4 lg:p-6 max-w-2xl mx-auto space-y-5">
     <div v-if="!isAdmin" class="alert alert-error">
+      <Icon name="heroicons:shield-exclamation" class="w-5 h-5" />
       <span>You do not have permission to access this page.</span>
     </div>
 
-    <div v-else-if="loading" class="flex justify-center py-12">
-      <span class="loading loading-spinner loading-lg" />
+    <div v-else-if="loading" class="flex justify-center py-16">
+      <span class="loading loading-spinner loading-md text-primary" />
     </div>
 
     <template v-else>
       <!-- Chat Enable/Disable -->
-      <div class="card bg-base-100 shadow">
-        <div class="card-body space-y-4">
-          <h2 class="card-title text-lg">Chat</h2>
-          <label class="label cursor-pointer">
+      <div class="card bg-base-100 shadow-sm">
+        <div class="card-body p-5 space-y-3">
+          <h2 class="text-sm font-semibold text-base-content/70 uppercase tracking-wider">Chat</h2>
+          <label class="flex items-center justify-between py-2 cursor-pointer">
             <span class="text-sm">Enable chat for all users</span>
             <input
               type="checkbox"
-              class="toggle toggle-primary"
+              class="toggle toggle-sm toggle-primary"
               :checked="chatEnabled"
               :disabled="saving"
               @change="toggleChat($event.target.checked)"
             />
           </label>
-          <p class="text-xs text-base-content/60">
+          <p class="text-xs text-base-content/40 leading-relaxed">
             When enabled, admins can chat with anyone, staff can chat with each other and you, and clients can chat with you and selected staff.
           </p>
         </div>
       </div>
 
       <!-- Support Chat Config -->
-      <div class="card bg-base-100 shadow">
-        <div class="card-body space-y-4">
-          <h2 class="card-title text-lg">Support Chat</h2>
+      <div class="card bg-base-100 shadow-sm">
+        <div class="card-body p-5 space-y-3">
+          <h2 class="text-sm font-semibold text-base-content/70 uppercase tracking-wider">Support Chat</h2>
 
-          <label class="label cursor-pointer">
+          <label class="flex items-center justify-between py-2 cursor-pointer">
             <span class="text-sm">Enable support chat</span>
             <input
               type="checkbox"
-              class="toggle toggle-primary"
+              class="toggle toggle-sm toggle-primary"
               :checked="supportConfig.enabled"
               :disabled="saving"
               @change="updateSupport('enabled', $event.target.checked)"
             />
           </label>
 
-          <div class="flex flex-col">
-            <label class="label"><span class="text-sm">Display name</span></label>
-            <div class="flex gap-2">
+          <div class="flex items-end gap-2">
+            <fieldset class="fieldset flex-1">
+              <legend class="fieldset-legend">Display name</legend>
               <input
                 v-model="supportConfig.display_name"
                 type="text"
                 class="input w-full"
                 placeholder="Support"
               />
-              <button class="btn btn-primary btn-sm" :disabled="saving" @click="updateSupport('display_name', supportConfig.display_name)">
-                Save
-              </button>
-            </div>
-            <p class="text-xs text-base-content/60 mt-1">The name clients see for the support chat.</p>
+              <p class="fieldset-label">The name clients see for the support chat.</p>
+            </fieldset>
+            <button class="btn btn-primary btn-sm" :disabled="saving" @click="updateSupport('display_name', supportConfig.display_name)">
+              Save
+            </button>
           </div>
 
-          <div class="flex flex-col">
-            <label class="label"><span class="text-sm">Responder identity</span></label>
+          <fieldset class="fieldset">
+            <legend class="fieldset-legend">Responder identity</legend>
             <select
               v-model="supportConfig.responder_identity"
               class="select w-full"
@@ -73,31 +74,31 @@
               <option value="name">Staff member name</option>
               <option value="both">Both (name + company)</option>
             </select>
-            <p class="text-xs text-base-content/60 mt-1">How clients see who replied in support chat.</p>
-          </div>
+            <p class="fieldset-label">How clients see who replied in support chat.</p>
+          </fieldset>
 
-          <label class="label cursor-pointer">
+          <label class="flex items-center justify-between py-2 cursor-pointer">
             <div>
               <span class="text-sm">Disable direct messages to clients</span>
-              <p class="text-xs text-base-content/60">When on, all client communication goes through support chat only.</p>
+              <p class="text-xs text-base-content/40">All client communication goes through support chat only.</p>
             </div>
             <input
               type="checkbox"
-              class="toggle toggle-primary"
+              class="toggle toggle-sm toggle-primary"
               :checked="supportConfig.disable_dms"
               :disabled="saving"
               @change="updateSupport('disable_dms', $event.target.checked)"
             />
           </label>
 
-          <label class="label cursor-pointer">
+          <label class="flex items-center justify-between py-2 cursor-pointer">
             <div>
               <span class="text-sm">Staff can initiate support threads</span>
-              <p class="text-xs text-base-content/60">When off, only admins can start new support conversations.</p>
+              <p class="text-xs text-base-content/40">When off, only admins can start new support conversations.</p>
             </div>
             <input
               type="checkbox"
-              class="toggle toggle-primary"
+              class="toggle toggle-sm toggle-primary"
               :checked="supportConfig.staff_can_initiate"
               :disabled="saving"
               @change="updateSupport('staff_can_initiate', $event.target.checked)"
@@ -107,11 +108,11 @@
       </div>
 
       <!-- Status messages -->
-      <div v-if="error" class="alert alert-error">
-        <span>{{ error }}</span>
+      <div v-if="error" class="alert alert-error alert-sm">
+        <span class="text-sm">{{ error }}</span>
       </div>
-      <div v-if="success" class="alert alert-success">
-        <span>{{ success }}</span>
+      <div v-if="success" class="alert alert-success alert-sm">
+        <span class="text-sm">{{ success }}</span>
       </div>
     </template>
   </div>
@@ -191,7 +192,6 @@ async function updateSupport(key, value) {
     success.value = 'Support chat settings updated'
   } catch (err) {
     error.value = err?.data?.message || 'Failed to update support chat setting'
-    // Revert the local value
     const config = await fetchSupportChatConfig()
     if (config) {
       supportConfig.value = {

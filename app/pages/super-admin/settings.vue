@@ -1,85 +1,91 @@
 <template>
-  <div class="p-6 space-y-6">
+  <div class="p-4 lg:p-6 max-w-3xl mx-auto space-y-5">
     <div>
-      <h1 class="text-2xl font-bold">{{ $t('settings.instance.title') }}</h1>
-      <p class="text-sm text-base-content/60 mt-1">{{ $t('settings.instance.description') }}</p>
+      <h1 class="text-xl font-bold tracking-tight">{{ $t('settings.instance.title') }}</h1>
+      <p class="text-sm text-base-content/50 mt-1">{{ $t('settings.instance.description') }}</p>
     </div>
 
-    <div v-if="loading" class="flex justify-center py-12">
-      <span class="loading loading-spinner loading-lg" />
+    <div v-if="loading" class="flex justify-center py-16">
+      <span class="loading loading-spinner loading-md text-primary" />
     </div>
 
-    <div v-if="error" class="alert alert-error text-sm">
+    <div v-if="error" class="alert alert-error alert-sm">
       <Icon name="lucide:alert-circle" class="w-4 h-4" />
-      <span>{{ error }}</span>
+      <span class="text-sm">{{ error }}</span>
     </div>
 
-    <div v-if="success" class="alert alert-success text-sm">
+    <div v-if="success" class="alert alert-success alert-sm">
       <Icon name="lucide:check-circle" class="w-4 h-4" />
-      <span>{{ success }}</span>
+      <span class="text-sm">{{ success }}</span>
     </div>
 
-    <div v-for="section in sections" :key="section.key" class="card card-border bg-base-100 shadow-sm">
-      <div class="card-body">
-        <div class="flex items-center gap-2 mb-4">
-          <Icon :name="section.icon" class="w-5 h-5" />
-          <h2 class="card-title text-lg">{{ $t(section.label) }}</h2>
+    <div v-for="section in sections" :key="section.key" class="card bg-base-100 shadow-sm">
+      <div class="card-body p-5">
+        <div class="flex items-center gap-2.5 mb-4">
+          <div class="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+            <Icon :name="section.icon" class="w-4 h-4" />
+          </div>
+          <h2 class="font-semibold text-sm">{{ $t(section.label) }}</h2>
         </div>
-        <p class="text-sm text-base-content/60 mb-4">{{ $t(section.description) }}</p>
+        <p class="text-xs text-base-content/50 mb-4">{{ $t(section.description) }}</p>
 
         <div v-for="group in section.groups" :key="group" class="space-y-3 mb-4">
-          <h3 class="text-sm font-semibold uppercase tracking-wide text-base-content/60">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-base-content/40">
             {{ $t(`settings.group.${group}`) }}
           </h3>
 
-          <div v-for="field in fieldsForGroup(section, group)" :key="field.key" class="form-control">
-            <label class="label">
-              <span class="text-sm">{{ $t(field.label) }}</span>
-              <span v-if="field.required" class="text-error text-xs">*</span>
-            </label>
+          <div v-for="field in fieldsForGroup(section, group)" :key="field.key">
+            <fieldset v-if="field.type !== 'toggle'" class="fieldset">
+              <legend class="fieldset-legend">
+                {{ $t(field.label) }}
+                <span v-if="field.required" class="text-error">*</span>
+              </legend>
+              <input
+                v-if="field.type === 'secret'"
+                type="password"
+                class="input w-full"
+                :placeholder="field.placeholder || ''"
+                :value="getFieldValue(section.key, field.key, section)"
+                @input="onFieldChange(section.key, field.key, $event.target.value)"
+              />
+              <input
+                v-else-if="field.type === 'number'"
+                type="number"
+                class="input w-full"
+                :placeholder="field.placeholder || ''"
+                :value="getFieldValue(section.key, field.key, section)"
+                @input="onFieldChange(section.key, field.key, Number($event.target.value))"
+              />
+              <input
+                v-else-if="field.type === 'email'"
+                type="email"
+                class="input w-full"
+                :placeholder="field.placeholder || ''"
+                :value="getFieldValue(section.key, field.key, section)"
+                @input="onFieldChange(section.key, field.key, $event.target.value)"
+              />
+              <input
+                v-else
+                type="text"
+                class="input w-full"
+                :placeholder="field.placeholder || ''"
+                :value="getFieldValue(section.key, field.key, section)"
+                @input="onFieldChange(section.key, field.key, $event.target.value)"
+              />
+              <p v-if="field.helpText" class="fieldset-label">{{ $t(field.helpText) }}</p>
+            </fieldset>
 
-            <input
-              v-if="field.type === 'secret'"
-              type="password"
-              class="input input-bordered w-full"
-              :placeholder="field.placeholder || ''"
-              :value="getFieldValue(section.key, field.key, section)"
-              @input="onFieldChange(section.key, field.key, $event.target.value)"
-            />
-            <input
-              v-else-if="field.type === 'toggle'"
-              type="checkbox"
-              class="toggle toggle-primary"
-              :checked="getFieldValue(section.key, field.key, section)"
-              @change="onFieldChange(section.key, field.key, $event.target.checked)"
-            />
-            <input
-              v-else-if="field.type === 'number'"
-              type="number"
-              class="input input-bordered w-full"
-              :placeholder="field.placeholder || ''"
-              :value="getFieldValue(section.key, field.key, section)"
-              @input="onFieldChange(section.key, field.key, Number($event.target.value))"
-            />
-            <input
-              v-else-if="field.type === 'email'"
-              type="email"
-              class="input input-bordered w-full"
-              :placeholder="field.placeholder || ''"
-              :value="getFieldValue(section.key, field.key, section)"
-              @input="onFieldChange(section.key, field.key, $event.target.value)"
-            />
-            <input
-              v-else
-              type="text"
-              class="input input-bordered w-full"
-              :placeholder="field.placeholder || ''"
-              :value="getFieldValue(section.key, field.key, section)"
-              @input="onFieldChange(section.key, field.key, $event.target.value)"
-            />
-
-            <label v-if="field.helpText" class="label">
-              <span class="text-xs text-base-content/50">{{ $t(field.helpText) }}</span>
+            <label v-else class="flex items-center justify-between py-2 cursor-pointer">
+              <div>
+                <span class="text-sm">{{ $t(field.label) }}</span>
+                <p v-if="field.helpText" class="text-xs text-base-content/40">{{ $t(field.helpText) }}</p>
+              </div>
+              <input
+                type="checkbox"
+                class="toggle toggle-sm toggle-primary"
+                :checked="getFieldValue(section.key, field.key, section)"
+                @change="onFieldChange(section.key, field.key, $event.target.checked)"
+              />
             </label>
           </div>
         </div>
@@ -89,11 +95,11 @@
           <input
             v-model="testEmailTo"
             type="email"
-            class="input input-bordered input-sm flex-1"
+            class="input input-sm flex-1"
             placeholder="test@example.com"
           />
           <button
-            class="btn btn-outline btn-sm"
+            class="btn btn-ghost btn-sm"
             :disabled="!testEmailTo || testingEmail"
             @click="onTestEmail"
           >
@@ -102,7 +108,7 @@
           </button>
         </div>
 
-        <div class="card-actions justify-end mt-4">
+        <div class="flex justify-end mt-4 pt-3 border-t border-base-200">
           <button
             class="btn btn-primary btn-sm"
             :disabled="!hasChanges(section.key) || saving === section.key"

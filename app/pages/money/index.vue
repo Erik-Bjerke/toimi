@@ -1,28 +1,35 @@
 <template>
-  <div class="p-4 max-w-5xl mx-auto space-y-6">
-    <h1 class="text-2xl font-bold">{{ $t('money.title') }}</h1>
+  <div class="p-4 lg:p-6 max-w-5xl mx-auto space-y-5">
+    <h1 class="text-xl font-bold tracking-tight">{{ $t('money.title') }}</h1>
 
     <div v-if="!isAdmin" class="alert alert-error">
+      <Icon name="heroicons:shield-exclamation" class="w-5 h-5" />
       <span>{{ $t('error.forbidden') }}</span>
     </div>
 
     <template v-else>
       <!-- Balance stats -->
-      <div class="stats stats-vertical sm:stats-horizontal shadow w-full">
-        <div class="stat">
-          <div class="stat-title">{{ $t('money.availableBalance') }}</div>
-          <div class="stat-value text-success">{{ formatCurrency(incomingPayout?.netAmount) }}</div>
-          <div class="stat-desc">{{ $t('money.readyForPayout') }}</div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="card bg-base-100 shadow-sm">
+          <div class="card-body p-4">
+            <p class="text-xs text-base-content/50 uppercase tracking-wider">{{ $t('money.availableBalance') }}</p>
+            <p class="text-2xl font-bold text-success tabular-nums mt-1">{{ formatCurrency(incomingPayout?.netAmount) }}</p>
+            <p class="text-xs text-base-content/40 mt-0.5">{{ $t('money.readyForPayout') }}</p>
+          </div>
         </div>
-        <div class="stat">
-          <div class="stat-title">{{ $t('money.pendingBalance') }}</div>
-          <div class="stat-value text-warning">{{ formatCurrency(pendingTotal) }}</div>
-          <div class="stat-desc">{{ $t('money.processingPayouts') }}</div>
+        <div class="card bg-base-100 shadow-sm">
+          <div class="card-body p-4">
+            <p class="text-xs text-base-content/50 uppercase tracking-wider">{{ $t('money.pendingBalance') }}</p>
+            <p class="text-2xl font-bold text-warning tabular-nums mt-1">{{ formatCurrency(pendingTotal) }}</p>
+            <p class="text-xs text-base-content/40 mt-0.5">{{ $t('money.processingPayouts') }}</p>
+          </div>
         </div>
-        <div class="stat">
-          <div class="stat-title">{{ $t('money.totalPayouts') }}</div>
-          <div class="stat-value">{{ formatCurrency(paidTotal) }}</div>
-          <div class="stat-desc">{{ $t('money.allTimePaid') }}</div>
+        <div class="card bg-base-100 shadow-sm">
+          <div class="card-body p-4">
+            <p class="text-xs text-base-content/50 uppercase tracking-wider">{{ $t('money.totalPayouts') }}</p>
+            <p class="text-2xl font-bold tabular-nums mt-1">{{ formatCurrency(paidTotal) }}</p>
+            <p class="text-xs text-base-content/40 mt-0.5">{{ $t('money.allTimePaid') }}</p>
+          </div>
         </div>
       </div>
 
@@ -34,30 +41,45 @@
       />
 
       <!-- Quick links -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <NuxtLink to="/money/payouts" class="card card-border bg-base-100 shadow-sm hover:shadow-md transition-shadow">
-          <div class="card-body p-4 text-center">
-            <h3 class="font-semibold">{{ $t('payout.payouts') }}</h3>
-            <p class="text-sm text-base-content/60">{{ $t('money.viewPayouts') }}</p>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <NuxtLink to="/money/payouts" class="card bg-base-100 shadow-sm hover:shadow-md transition-shadow group">
+          <div class="card-body p-4 flex-row items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 group-hover:bg-primary/15 transition-colors">
+              <Icon name="heroicons:banknotes" class="w-5 h-5" />
+            </div>
+            <div>
+              <h3 class="font-medium text-sm">{{ $t('payout.payouts') }}</h3>
+              <p class="text-xs text-base-content/50">{{ $t('money.viewPayouts') }}</p>
+            </div>
           </div>
         </NuxtLink>
-        <NuxtLink to="/money/payments" class="card card-border bg-base-100 shadow-sm hover:shadow-md transition-shadow">
-          <div class="card-body p-4 text-center">
-            <h3 class="font-semibold">{{ $t('nav.payments') }}</h3>
-            <p class="text-sm text-base-content/60">{{ $t('money.viewPayments') }}</p>
+        <NuxtLink to="/money/payments" class="card bg-base-100 shadow-sm hover:shadow-md transition-shadow group">
+          <div class="card-body p-4 flex-row items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-secondary/10 text-secondary flex items-center justify-center shrink-0 group-hover:bg-secondary/15 transition-colors">
+              <Icon name="heroicons:credit-card" class="w-5 h-5" />
+            </div>
+            <div>
+              <h3 class="font-medium text-sm">{{ $t('nav.payments') }}</h3>
+              <p class="text-xs text-base-content/50">{{ $t('money.viewPayments') }}</p>
+            </div>
           </div>
         </NuxtLink>
-        <NuxtLink to="/money/bank-account" class="card card-border bg-base-100 shadow-sm hover:shadow-md transition-shadow">
-          <div class="card-body p-4 text-center">
-            <h3 class="font-semibold">{{ $t('money.bankAccount') }}</h3>
-            <p class="text-sm text-base-content/60">{{ $t('money.manageBankAccount') }}</p>
+        <NuxtLink to="/money/bank-account" class="card bg-base-100 shadow-sm hover:shadow-md transition-shadow group">
+          <div class="card-body p-4 flex-row items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-accent/10 text-accent flex items-center justify-center shrink-0 group-hover:bg-accent/15 transition-colors">
+              <Icon name="heroicons:building-library" class="w-5 h-5" />
+            </div>
+            <div>
+              <h3 class="font-medium text-sm">{{ $t('money.bankAccount') }}</h3>
+              <p class="text-xs text-base-content/50">{{ $t('money.manageBankAccount') }}</p>
+            </div>
           </div>
         </NuxtLink>
       </div>
 
       <!-- Loading -->
       <div v-if="loading" class="flex justify-center py-8">
-        <span class="loading loading-spinner loading-lg" />
+        <span class="loading loading-spinner loading-md text-primary" />
       </div>
     </template>
   </div>

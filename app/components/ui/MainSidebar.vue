@@ -4,7 +4,7 @@
     <Transition name="fade">
       <div
         v-if="open"
-        class="fixed inset-0 bg-black/40 z-40 lg:hidden"
+        class="fixed inset-0 bg-black/30 backdrop-blur-sm z-40 lg:hidden"
         @click="closeSidebar"
       />
     </Transition>
@@ -18,7 +18,7 @@
         :data-theme="theme"
         role="navigation"
         aria-label="Main navigation"
-        class="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-base-100 shadow-xl flex flex-col lg:hidden"
+        class="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-base-100 shadow-2xl flex flex-col lg:hidden"
       >
         <SidebarInner @navigate="closeSidebar" />
       </aside>
@@ -30,7 +30,7 @@
     v-if="open"
     role="navigation"
     aria-label="Main navigation"
-    class="hidden lg:flex w-72 bg-base-100 border-r border-base-300 flex-col shrink-0 fixed inset-y-0 left-0 z-40"
+    class="hidden lg:flex w-72 bg-base-100 border-r border-base-200 flex-col shrink-0 fixed inset-y-0 left-0 z-40"
   >
     <SidebarInner />
   </aside>

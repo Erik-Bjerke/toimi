@@ -1,103 +1,107 @@
 <template>
-  <div class="p-4 max-w-5xl mx-auto space-y-6">
+  <div class="p-4 lg:p-6 max-w-5xl mx-auto space-y-5">
     <div class="flex items-center justify-between">
-      <h1 class="text-2xl font-bold">Team</h1>
-      <NuxtLink v-if="canCreate" to="/staff/new" class="btn btn-primary btn-sm">+ New Staff</NuxtLink>
+      <h1 class="text-xl font-bold tracking-tight">Team</h1>
+      <NuxtLink v-if="canCreate" to="/staff/new" class="btn btn-primary btn-sm gap-1">
+        <Icon name="heroicons:plus" class="w-4 h-4" />
+        New Staff
+      </NuxtLink>
     </div>
 
     <!-- Forbidden -->
     <div v-if="!canView" class="alert alert-error">
+      <Icon name="heroicons:shield-exclamation" class="w-5 h-5" />
       <span>You do not have permission to view team members.</span>
     </div>
 
     <template v-else>
       <!-- Search -->
-      <div class="flex flex-col">
+      <label class="input input-sm flex items-center gap-2 w-full">
+        <Icon name="heroicons:magnifying-glass" class="w-4 h-4 text-base-content/40" />
         <input
           v-model="searchQuery"
           type="text"
-          class="input w-full"
+          class="grow"
           placeholder="Search by name, phone, email..."
           @input="onSearchInput"
         />
-      </div>
+      </label>
 
       <!-- Loading -->
-      <div v-if="loading" class="flex justify-center py-12">
-        <span class="loading loading-spinner loading-lg" />
+      <div v-if="loading" class="flex justify-center py-16">
+        <span class="loading loading-spinner loading-md text-primary" />
       </div>
 
       <!-- Empty state -->
-      <div v-else-if="!staff.length" class="text-center py-12 text-base-content/50">
-        <p>No staff members found.</p>
-        <NuxtLink v-if="canCreate && !searchQuery" to="/staff/new" class="btn btn-primary btn-sm mt-4">
-          Add your first staff member
-        </NuxtLink>
+      <div v-else-if="!staff.length" class="card bg-base-100 shadow-sm">
+        <div class="card-body items-center text-center py-16">
+          <div class="w-12 h-12 rounded-full bg-base-200 flex items-center justify-center mb-2">
+            <Icon name="heroicons:users" class="w-6 h-6 text-base-content/30" />
+          </div>
+          <p class="text-base-content/50 text-sm">No staff members found.</p>
+          <NuxtLink v-if="canCreate && !searchQuery" to="/staff/new" class="btn btn-primary btn-sm mt-3">
+            Add your first staff member
+          </NuxtLink>
+        </div>
       </div>
 
       <!-- Staff table -->
-      <div v-else class="overflow-x-auto">
-        <table class="table table-zebra w-full">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Phone</th>
-              <th>Email</th>
-              <th>Permissions</th>
-              <th>Status</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="member in staff" :key="member.id" class="hover:bg-base-200">
-              <td>
-                <div class="flex items-center gap-3">
-                  <div class="avatar placeholder">
-                    <div class="w-8 h-8 rounded-full bg-base-300 text-base-content flex items-center justify-center text-xs">
-                      <img v-if="member.user_photo" :src="member.user_photo" class="rounded-full object-cover" />
+      <div v-else class="card bg-base-100 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="table table-sm">
+            <thead>
+              <tr class="text-xs text-base-content/50 uppercase tracking-wider">
+                <th>Name</th>
+                <th class="hidden sm:table-cell">Phone</th>
+                <th class="hidden md:table-cell">Email</th>
+                <th>Permissions</th>
+                <th>Status</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="member in staff" :key="member.id" class="hover:bg-base-200/50 transition-colors">
+                <td>
+                  <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-secondary/10 text-secondary flex items-center justify-center text-xs font-bold shrink-0 overflow-hidden">
+                      <img v-if="member.user_photo" :src="member.user_photo" class="w-full h-full object-cover" />
                       <span v-else>{{ staffInitials(member) }}</span>
                     </div>
+                    <NuxtLink :to="`/staff/${member.id}`" class="font-medium text-sm hover:text-primary transition-colors">
+                      {{ member.user_name || member.name }}
+                    </NuxtLink>
                   </div>
-                  <NuxtLink :to="`/staff/${member.id}`" class="font-medium hover:underline">
-                    {{ member.user_name || member.name }}
+                </td>
+                <td class="hidden sm:table-cell text-sm text-base-content/60">{{ member.user_phone || member.phone }}</td>
+                <td class="hidden md:table-cell text-sm text-base-content/60 truncate max-w-[200px]">{{ member.user_email || member.email || '—' }}</td>
+                <td>
+                  <span class="badge badge-xs badge-ghost tabular-nums">{{ (member.permissions || []).length }}</span>
+                </td>
+                <td>
+                  <span v-if="member.enabled === false" class="badge badge-xs badge-soft badge-error">Disabled</span>
+                  <span v-else class="badge badge-xs badge-soft badge-success">Active</span>
+                </td>
+                <td>
+                  <NuxtLink :to="`/staff/${member.id}`" class="btn btn-ghost btn-xs">
+                    <Icon name="heroicons:chevron-right" class="w-4 h-4" />
                   </NuxtLink>
-                </div>
-              </td>
-              <td>{{ member.user_phone || member.phone }}</td>
-              <td class="truncate max-w-[200px]">{{ member.user_email || member.email || '—' }}</td>
-              <td>
-                <span class="badge badge-sm badge-outline">{{ (member.permissions || []).length }}</span>
-              </td>
-              <td>
-                <span v-if="member.enabled === false" class="badge badge-sm badge-error">Disabled</span>
-                <span v-else class="badge badge-sm badge-success">Active</span>
-              </td>
-              <td>
-                <NuxtLink :to="`/staff/${member.id}`" class="btn btn-ghost btn-xs">View</NuxtLink>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <!-- Pagination -->
-      <div v-if="staffTotal > pageSize" class="flex justify-center gap-2 pt-4">
-        <button
-          class="btn btn-sm btn-outline"
-          :disabled="currentPage <= 1"
-          @click="goToPage(currentPage - 1)"
-        >
-          Previous
+      <div v-if="staffTotal > pageSize" class="flex justify-center items-center gap-2 pt-2">
+        <button class="btn btn-sm btn-ghost" :disabled="currentPage <= 1" @click="goToPage(currentPage - 1)">
+          <Icon name="heroicons:chevron-left" class="w-4 h-4" />
         </button>
-        <span class="flex items-center px-3 text-sm text-base-content/60">
-          Page {{ currentPage }} of {{ totalPages }}
+        <span class="text-sm text-base-content/50 tabular-nums">
+          {{ currentPage }} / {{ totalPages }}
         </span>
-        <button
-          class="btn btn-sm btn-outline"
-          :disabled="currentPage >= totalPages"
-          @click="goToPage(currentPage + 1)"
-        >
-          Next
+        <button class="btn btn-sm btn-ghost" :disabled="currentPage >= totalPages" @click="goToPage(currentPage + 1)">
+          <Icon name="heroicons:chevron-right" class="w-4 h-4" />
         </button>
       </div>
     </template>

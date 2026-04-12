@@ -1,11 +1,11 @@
 <template>
-  <div class="flex flex-col sm:flex-row gap-3 flex-wrap items-end">
+  <div class="flex flex-col sm:flex-row gap-2 flex-wrap items-end">
     <template v-for="filter in filters" :key="filter.key">
       <!-- Select -->
       <select
         v-if="filter.type === 'select'"
         :value="modelValue[filter.key] || ''"
-        class="select w-full sm:w-48"
+        class="select select-sm w-full sm:w-44"
         @change="updateFilter(filter.key, $event.target.value)"
       >
         <option value="">{{ filter.label }}</option>
@@ -23,7 +23,7 @@
         v-else-if="filter.type === 'date'"
         type="date"
         :value="modelValue[filter.key] || ''"
-        class="input w-full sm:w-44"
+        class="input input-sm w-full sm:w-40"
         :placeholder="filter.label"
         @change="updateFilter(filter.key, $event.target.value)"
       />
@@ -33,14 +33,14 @@
         <input
           type="date"
           :value="modelValue[filter.key + 'Start'] || ''"
-          class="input w-full sm:w-44"
+          class="input input-sm w-full sm:w-40"
           :placeholder="filter.label"
           @change="updateFilter(filter.key + 'Start', $event.target.value)"
         />
         <input
           type="date"
           :value="modelValue[filter.key + 'End'] || ''"
-          class="input w-full sm:w-44"
+          class="input input-sm w-full sm:w-40"
           :placeholder="filter.label"
           @change="updateFilter(filter.key + 'End', $event.target.value)"
         />
@@ -51,13 +51,13 @@
         v-else-if="filter.type === 'text'"
         type="text"
         :value="modelValue[filter.key] || ''"
-        class="input w-full sm:w-48"
+        class="input input-sm w-full sm:w-44"
         :placeholder="filter.label"
         @input="updateFilter(filter.key, $event.target.value)"
       />
     </template>
 
-    <div class="flex gap-2">
+    <div class="flex gap-1.5">
       <button class="btn btn-sm btn-primary" @click="emit('apply')">
         {{ $t('common.search') }}
       </button>
