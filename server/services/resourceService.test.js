@@ -287,12 +287,10 @@ describe('Property 29: Resource record expiry computation', () => {
     fc.assert(
       fc.property(
         fc.integer({ min: 1, max: 365 }), // warning period
-        fc.integer({ min: 0, max: 0 }).chain((zero) =>
-          fc.integer({ min: 0, max: 365 }).map((w) => w) // will be clamped below
-        ),
-        (warningDays) => {
+        fc.double({ min: 0, max: 1, noNaN: true }), // fraction to pick a day within the window
+        (warningDays, fraction) => {
           // Pick a day count from 0 to warningDays (inclusive) — should be expiring_soon
-          const daysAhead = Math.floor(Math.random() * (warningDays + 1))
+          const daysAhead = Math.floor(fraction * warningDays)
           const record = { next_due_date: dateFromToday(daysAhead) }
           expect(computeExpiryStatus(record, warningDays)).toBe('expiring_soon')
         },

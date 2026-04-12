@@ -22,8 +22,8 @@ export function computeExpiryStatus(record, warningDays = DEFAULT_WARNING_DAYS) 
 
   if (due < today) return 'expired'
 
-  const warningMs = warningDays * 24 * 60 * 60 * 1000
-  if (due.getTime() - today.getTime() <= warningMs) return 'expiring_soon'
+  const diffDays = Math.round((due.getTime() - today.getTime()) / (24 * 60 * 60 * 1000))
+  if (diffDays <= warningDays) return 'expiring_soon'
 
   return 'valid'
 }

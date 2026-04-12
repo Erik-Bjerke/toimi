@@ -181,7 +181,7 @@ describe('Property 12: Service exclusion enforcement', () => {
         uuidArb,
         dateTypeArb,
         fc.boolean(),
-        fc.date({ min: new Date('2024-01-01'), max: new Date('2026-12-31') }),
+        fc.date({ min: new Date('2024-01-01'), max: new Date('2026-12-31') }).filter((d) => !isNaN(d.getTime())),
         async (serviceId, companyId, excludedResourceId, otherResourceId, dateType, useExcludedResource, testDate) => {
           vi.resetAllMocks()
 
