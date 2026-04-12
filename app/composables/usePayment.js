@@ -11,7 +11,11 @@
  * Payment composable — card management, setup intents, payment intents via `useState`.
  * Uses `$fetch` for API calls to /api/profile/* and /api/booking/* endpoints.
  *
- * Validates: Requirements 14.6, 14.10, 25.5, 25.6
+ * All card data is tokenized client-side by the gateway's JS library (e.g.,
+ * Stripe.js `createPaymentMethod()`, Mollie.js `createToken()`). The resulting
+ * `cardToken` is sent to the server — no provider widgets or hosted pages are used.
+ *
+ * Validates: Requirements 14.4, 14.6, 14.10, 25.5, 25.6
  */
 export function usePayment() {
   const paymentMethod = useState('payment-method', () => null)
@@ -34,17 +38,21 @@ export function usePayment() {
   }
 
   /**
-   * Create a setup intent for saving a card via Stripe Elements.
-   * Returns the client secret for frontend card confirmation.
-   * @returns {Promise<string>} clientSecret
+   * Create a setup intent for saving a card.
+   * The `cardToken` is obtained client-side from the gateway's tokenization
+   * library and passed to the server, which creates the setup intent with
+   * the token attached.
+   * @param {string} cardToken - Token from client-side tokenization
+   * @returns {Promise<{ id: string, clientSecret: string }>}
    */
-  async function saveCard() {
+  async function saveCard(cardToken) {
     loading.value = true
     try {
       const data = await $fetch('/api/profile/setup-intent', {
         method: 'POST',
+        body: { cardToken },
       })
-      return data.clientSecret
+      return data
     } finally {
       loading.value = false
     }
@@ -68,14 +76,16 @@ export function usePayment() {
 
   /**
    * Create a payment intent for checkout.
-   * @param {number} amount - Amount in smallest currency unit
-   * @param {string} currency - Currency code (e.g. 'eur')
-   * @returns {Promise<{ clientSecret: string, paymentIntentId: string }>}
+   * The `cardToken` is obtained client-side from the gateway's tokenization
+   * library and passed to the server, which creates the payment with the
+   * token attached — no hosted payment pages.
+   * @param {{ amount: number, currency: string, cardToken: string }} params
+   * @returns {Promise<{ id: string, clientSecret: string, status: string }>}
    */
-  async function createPaymentIntent(amount, currency) {
+  async function createPaymentIntent({ amount, currency, cardToken }) {
     const data = await $fetch('/api/booking/payment-intent', {
       method: 'POST',
-      body: { amount, currency },
+      body: { amount, currency, cardToken },
     })
     return data
   }

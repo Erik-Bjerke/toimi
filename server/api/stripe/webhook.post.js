@@ -7,7 +7,7 @@
  * registry so the business logic stays provider-agnostic.
  */
 import { getGateway } from '~~/server/gateways/gatewayRegistry.js'
-import { handlePlatformWebhook } from '~~/server/gateways/stripe/webhooks.js'
+import { handlePlatformWebhook } from '~~/server/gateways/webhookHandlers.js'
 
 export default defineEventHandler(async (event) => {
   const rawBody = await readRawBody(event)

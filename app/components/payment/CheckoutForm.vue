@@ -26,16 +26,24 @@
           </div>
         </div>
 
-        <!-- Stripe Elements placeholder -->
-        <div class="flex flex-col">
+        <!-- Card input fields — gateway's tokenization library mounts here -->
+        <div class="flex flex-col gap-3">
           <label class="label">
             <span class="text-sm">{{ $t('payment.cardDetails') }}</span>
           </label>
           <div
-            id="checkout-card-element"
+            id="checkout-card-number"
             class="input flex items-center min-h-[2.5rem] px-3"
-          >
-            <!-- Stripe Elements payment form mounts here -->
+          />
+          <div class="grid grid-cols-2 gap-3">
+            <div
+              id="checkout-card-expiry"
+              class="input flex items-center min-h-[2.5rem] px-3"
+            />
+            <div
+              id="checkout-card-cvc"
+              class="input flex items-center min-h-[2.5rem] px-3"
+            />
           </div>
         </div>
 
@@ -57,21 +65,26 @@
 
 <script setup>
 /**
- * CheckoutForm — payment confirmation with order summary and Stripe Elements placeholder.
- * Props receive amount, currency, and clientSecret from a payment intent.
+ * CheckoutForm — payment confirmation with order summary and card input.
  *
- * Validates: Requirements 14.6
+ * Card details are collected via the gateway's client-side tokenization library
+ * (mounted into the #checkout-card-* divs as secure iframes). On submit, the
+ * library produces a cardToken which is sent to the server to create the payment.
+ * No provider-hosted payment pages or embedded widgets are used.
+ *
+ * The parent component is responsible for initializing the gateway's JS library
+ * and mounting the card input fields into the placeholder divs.
+ *
+ * Validates: Requirements 14.4, 14.6
  */
 const props = defineProps({
   /** Amount in smallest currency unit (e.g. cents) */
   amount: { type: Number, required: true },
   /** Currency code (e.g. 'eur', 'gbp') */
   currency: { type: String, required: true },
-  /** Client secret from payment intent */
-  clientSecret: { type: String, required: true },
 })
 
-const emit = defineEmits(['success', 'error'])
+const emit = defineEmits(['success', 'error', 'tokenize'])
 
 const confirming = ref(false)
 const status = ref('idle')
@@ -89,23 +102,47 @@ const formattedAmount = computed(() => {
   }
 })
 
+/**
+ * Handle payment confirmation.
+ * Emits 'tokenize' so the parent can call the gateway's tokenization method
+ * and then pass the result back via confirmWithToken().
+ */
 async function handleConfirm() {
   confirming.value = true
   status.value = 'idle'
   errorMessage.value = ''
 
-  try {
-    // In production, this would call the payment gateway's client-side SDK
-    // to confirm the payment (e.g., stripe.confirmCardPayment(clientSecret)).
-    // For now, emit success for integration.
-    emit('success', { clientSecret: props.clientSecret })
+  // Ask parent to tokenize card details via the gateway's client-side library
+  emit('tokenize', { confirm: confirmWithToken, cancel: cancelConfirm })
+}
+
+/**
+ * Called by parent after tokenization succeeds.
+ * @param {{ id: string, clientSecret: string, status: string }} result - Server response
+ */
+function confirmWithToken(result) {
+  confirming.value = false
+
+  if (result.status === 'succeeded') {
     status.value = 'success'
-  } catch (err) {
-    errorMessage.value = err?.message || 'Payment failed'
-    status.value = 'error'
-    emit('error', errorMessage.value)
-  } finally {
-    confirming.value = false
+    emit('success', result)
+  } else if (result.status === 'requires_action' && result.clientSecret) {
+    // 3DS redirect needed — parent handles the redirect
+    emit('success', result)
+  } else {
+    status.value = 'success'
+    emit('success', result)
   }
+}
+
+/**
+ * Called by parent if tokenization fails.
+ * @param {string} message
+ */
+function cancelConfirm(message) {
+  confirming.value = false
+  errorMessage.value = message || 'Payment failed'
+  status.value = 'error'
+  emit('error', errorMessage.value)
 }
 </script>

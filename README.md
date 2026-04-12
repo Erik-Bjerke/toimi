@@ -85,7 +85,7 @@ Toimi is multi-tenant at the company level. A single user can hold memberships a
 | Calendar | vue-cal (monthly/weekly) + custom LineCalendar |
 | Database | PostgreSQL 18 + raw SQL via `postgres.js` (no ORM) |
 | Connection pooling | PgBouncer (transaction + session modes) |
-| Payments | Modular gateway interface → Stripe implementation |
+| Payments | Modular gateway interface → Stripe + Mollie implementations |
 | File storage | S3-compatible (MinIO local, AWS S3 / Cloudflare R2 prod) |
 | Images | @nuxt/image (WebP/AVIF, responsive) |
 | Testing | Vitest + fast-check (property-based) |
@@ -152,7 +152,8 @@ toimi/
 │   │   ├── route/              #   Multi-stop route management
 │   │   ├── service/            #   Service CRUD
 │   │   ├── staff/              #   Staff CRUD
-│   │   ├── stripe/             #   Webhook endpoints
+│   │   ├── stripe/             #   Stripe webhook endpoints
+│   │   ├── mollie/             #   Mollie webhook endpoints
 │   │   ├── subscription/       #   Subscription management
 │   │   ├── super-admin/        #   Instance management
 │   │   ├── user/               #   User CRUD
@@ -166,9 +167,17 @@ toimi/
 │   │   └── SCALING.md          # PostgreSQL scaling guide
 │   ├── services/               # Business logic by domain
 │   ├── gateways/
-│   │   ├── paymentGateway.js   # Gateway interface (JSDoc contract)
-│   │   ├── gatewayRegistry.js  # Registry: register, select, get gateway
-│   │   └── stripe/             # Stripe implementation (stripeModule, webhooks, helpers)
+│   │   ├── paymentGateway.js   # Gateway interface (JSDoc contract + onboarding schema types)
+│   │   ├── gatewayRegistry.js  # Registry: register, select, get gateway (validates env vars)
+│   │   ├── webhookHandlers.js  # Shared normalized webhook event handlers
+│   │   ├── stripe/             # Stripe implementation
+│   │   │   ├── stripeModule.js #   PaymentGateway implementation (Custom accounts, API-only)
+│   │   │   ├── helpers.js      #   SDK init, status mapping, account normalization
+│   │   │   └── onboardingSchema.js  # KYC field schema for Stripe onboarding
+│   │   └── mollie/             # Mollie implementation
+│   │       ├── mollieModule.js #   PaymentGateway implementation (Connect, card tokens)
+│   │       ├── helpers.js      #   SDK init, amount formatting, status mapping
+│   │       └── onboardingSchema.js  # KYC field schema for Mollie onboarding
 │   ├── middleware/
 │   │   └── auth.js             # JWT verify (pgjwt), session check, RLS tenant_id
 │   └── utils/                  # Server utilities (errors, permissions, pricing, dates, etc.)
@@ -339,13 +348,13 @@ The migration runner (`server/db/migrate.js`) connects directly to PostgreSQL, b
 | `PGBOUNCER_USER` | Database user | `user` |
 | `PGBOUNCER_PASSWORD` | Database password | `password` |
 
-### Stripe (payments)
+### Payment Gateway Encryption
 
 | Variable | Description | Required |
 |---|---|---|
-| `STRIPE_SECRET_KEY` | Stripe API secret key (`sk_test_…` / `sk_live_…`) | For payments |
-| `STRIPE_WEBHOOK_SECRET` | Platform webhook signing secret (`whsec_…`) | For webhooks |
-| `STRIPE_CONNECT_WEBHOOK_SECRET` | Connect webhook signing secret (`whsec_…`) | For Connect webhooks |
+| `GATEWAY_ENCRYPTION_KEY` | Encryption key for gateway credentials stored in the database. **Change in production.** | Yes |
+
+Payment gateway credentials (API keys, webhook secrets, etc.) are stored encrypted in the database and managed via the Super Admin dashboard — not in env vars. `GATEWAY_ENCRYPTION_KEY` is the only payment-related env var.
 
 ### S3-Compatible File Storage
 
@@ -588,12 +597,34 @@ The root super admin (`root@localhost` / `ChangeMe100%`) is created by migration
 
 ### Payment Gateway
 
-Payments use a modular gateway interface (`server/gateways/paymentGateway.js`). The registry (`gatewayRegistry.js`) supports a global default and per-company overrides. Currently Stripe is the only implementation.
+Payments use a modular gateway interface (`server/gateways/paymentGateway.js`). The registry (`gatewayRegistry.js`) supports a global default and per-company overrides. Two implementations are included: Stripe (Custom accounts) and Mollie (Connect).
+
+**Key principles:**
+- All payment operations go through the provider's API exclusively — no hosted payment pages, no provider widgets, no embedded components.
+- Card details are tokenized client-side by the provider's JS library (Stripe.js / Mollie.js) and passed as a `cardToken` to the server. The user only sees the Toimi UI.
+- Connected account onboarding is fully API-driven — admins fill in business details, identity, and bank account info within Toimi. No redirect to Stripe Dashboard or Mollie Dashboard.
+- Gateway credentials (API keys, webhook secrets) are stored encrypted in the database and managed via the Super Admin dashboard — not in env vars. The only payment-related env var is `GATEWAY_ENCRYPTION_KEY`.
+- Each gateway module declares a `configSchema` — the Super Admin dashboard renders a settings form from it. Secret fields are encrypted at rest using pgcrypto.
+- Each gateway module declares an `onboardingSchema` — the frontend renders the KYC form dynamically from this schema, enforcing required fields per provider.
+- The only external redirect is 3DS authentication (card issuer's bank page) — this is a regulatory requirement, not a provider UI.
+
+**Gateway interface highlights:**
+- `configSchema` — declares all settings the gateway needs (rendered in Super Admin → Payment Gateways)
+- `onboardingSchema` / `getOnboardingSchema()` — KYC field schema for connected account onboarding forms
+- `createPaymentIntent` / `createSetupIntent` — accept `cardToken` for API-only card payments
+- `createAccount` / `updateAccount` — full connected account management via API
+- `upsertAccountPerson` / `listAccountPersons` — KYC person management (owners, directors)
+- `uploadAccountDocument` / `submitAccountDocument` — identity verification documents
+- `getAccountRequirements` — outstanding KYC requirements from the provider
+- `handleWebhook` / `handleConnectWebhook` — normalize provider events into generic types
 
 To add a new payment provider:
-1. Create `server/gateways/<provider>/` implementing all methods from `paymentGateway.js`
-2. Register it in the gateway registry
-3. No other code changes needed — all payment logic goes through `getGateway(companyId)`
+1. Create `server/gateways/<provider>/` with `<provider>Module.js`, `helpers.js`, and `onboardingSchema.js`
+2. Implement all methods from `paymentGateway.js`
+3. Declare `configSchema` and `onboardingSchema` on the module
+4. Call `registerGateway('<provider>', module)` — configs are loaded from the DB at startup
+5. Add a webhook endpoint at `server/api/<provider>/webhook.post.js`
+6. Configure the gateway in Super Admin → Payment Gateways (no env vars, no redeployment)
 
 ### File Uploads
 
@@ -663,7 +694,8 @@ The production server runs `node .output/server/index.mjs` (Nitro output).
 - [ ] Point `PG_*` variables at your production PostgreSQL (for migrations)
 - [ ] Point `PGBOUNCER_*` variables at your production PgBouncer/PostgreSQL
 - [ ] Run `npm run migrate` against the production database
-- [ ] Set `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and `STRIPE_CONNECT_WEBHOOK_SECRET`
+- [ ] Set a strong `GATEWAY_ENCRYPTION_KEY` (random 32+ character string)
+- [ ] Configure payment gateway credentials in Super Admin → Payment Gateways (after first login)
 - [ ] Configure S3 storage: `S3_PRIMARY_ENDPOINT`, `S3_PRIMARY_BUCKET`, `S3_PRIMARY_ACCESS_KEY`, `S3_PRIMARY_SECRET_KEY`
 - [ ] Set `FCM_PROJECT_ID`, `GOOGLE_APPLICATION_CREDENTIALS` (or `FCM_SERVICE_ACCOUNT_JSON`), `NUXT_PUBLIC_VAPID_PUBLIC_KEY`, and `VAPID_PRIVATE_KEY` for push notifications (see [`docs/push-notifications-setup.md`](docs/push-notifications-setup.md))
 - [ ] Ensure `SEND_OTP_IN_RESPONSE` is **not** set (or set to `false`)
@@ -757,7 +789,7 @@ Both the client-side route middleware (`app/middleware/super-admin.js`) and ever
 | No ORM | Raw parameterized SQL via `postgres.js`. Full control over queries, no abstraction leaks, easier to optimize. |
 | No TypeScript (app code) | Plain JS + JSDoc. Reduces build complexity, faster iteration. Framework configs stay in TS as that's the Nuxt default. |
 | No Pinia | Composables with `useState` are sufficient. One less dependency, simpler mental model. |
-| Modular payment gateway | Provider-agnostic interface. Stripe is the current implementation, but switching or adding providers requires no changes outside `server/gateways/`. |
+| Modular payment gateway | Provider-agnostic interface with self-describing modules. Each gateway declares its env vars, onboarding field schema, and KYC requirements. Stripe and Mollie are included; switching or adding providers requires no changes outside `server/gateways/`. The user never sees provider UI — all card input, onboarding, and account management happens within Toimi. |
 | Presigned URLs for files | The server never proxies file bytes. Clients upload/download directly to/from S3. PostgreSQL stores all metadata. |
 | PgBouncer dual-pool | Transaction pooling for high-concurrency short queries. Session pooling for features that need connection affinity (LISTEN/NOTIFY, SET LOCAL). |
 | Co-located tests | Tests live next to source files. No separate `__tests__/` directory. Easier to find and maintain. |
