@@ -59,11 +59,10 @@ const error = ref('')
 const loading = computed(() => saLoading.value)
 
 onMounted(async () => {
-  // Check if normal user is logged in — if so, redirect away
-  if (!authInitialized.value) {
-    await authInit()
-  }
-  if (isAuthenticated.value) {
+  // If normal auth was already initialized and user is logged in, redirect away.
+  // We do NOT call authInit() here — the super admin login page should not
+  // trigger /api/auth/me which would produce a 401 error.
+  if (authInitialized.value && isAuthenticated.value) {
     return navigateTo('/')
   }
 

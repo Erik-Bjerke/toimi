@@ -264,7 +264,7 @@ All `npm run infra:*` scripts automatically use both files. In production, use `
 | MinIO (S3 API) | `9000` | ✓ | ✓ | S3-compatible file storage |
 | MinIO Console | [`localhost:9001`](http://localhost:9001) | ✓ | ✓ | MinIO web UI (`minioadmin` / `minioadmin`) |
 | Mailpit | [`localhost:8025`](http://localhost:8025) | ✓ | — | Email inbox — catches all outgoing mail |
-| Mailpit SMTP | `1025` | ✓ | — | SMTP server (set `SMTP_HOST`/`SMTP_PORT` in `.env`) |
+| Mailpit SMTP | `1025` | ✓ | — | SMTP server (configure in Super Admin → Settings) |
 
 ### Default credentials
 
@@ -390,14 +390,9 @@ Generate a VAPID key pair with `npx web-push generate-vapid-keys`.
 |---|---|---|
 | `SEND_OTP_IN_RESPONSE` | When `true`, OTP codes are returned in API responses. **Never enable in production.** | _(unset)_ |
 
-### SMTP (external service)
+### SMTP (email)
 
-| Variable | Description |
-|---|---|
-| `SMTP_HOST` | SMTP server host. For local dev, use Mailpit (`localhost:1025`, included in `docker-compose.dev.yml`). |
-| `SMTP_PORT` | SMTP server port. |
-| `SMTP_FROM` | Sender address for outgoing emails. |
-| `SMTP_SECURE` | Set to `true` for TLS connections (production). |
+Email/SMTP settings are configured entirely through the Super Admin dashboard at `/super-admin/settings`. There are no SMTP-related environment variables. For local development, Mailpit is included in `docker-compose.dev.yml` — configure `localhost` port `1025` in the Super Admin settings and view caught emails at [`localhost:8025`](http://localhost:8025).
 
 ---
 
@@ -778,6 +773,7 @@ Both the client-side route middleware (`app/middleware/super-admin.js`) and ever
 | `/super-admin/subscriptions` | View and manage subscriptions |
 | `/super-admin/config` | Instance-wide configuration and terminology overrides |
 | `/super-admin/gateways` | Payment gateway configuration (API keys, webhook secrets, enable/disable) |
+| `/super-admin/settings` | Instance settings (email/SMTP, push notifications) |
 | `/super-admin/system` | System information |
 | `/super-admin/maintenance` | Run maintenance operations |
 | `/super-admin/audit` | Searchable audit log of super admin actions |

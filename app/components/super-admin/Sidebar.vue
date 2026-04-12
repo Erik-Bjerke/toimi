@@ -45,6 +45,7 @@ const navItems = [
   { to: '/super-admin/subscriptions', label: 'Subscriptions', icon: 'heroicons:credit-card' },
   { to: '/super-admin/config', label: 'Config', icon: 'heroicons:cog-6-tooth' },
   { to: '/super-admin/gateways', label: 'Payment Gateways', icon: 'heroicons:banknotes' },
+  { to: '/super-admin/settings', label: 'Email & Services', icon: 'heroicons:envelope' },
   { to: '/super-admin/system', label: 'System', icon: 'heroicons:server-stack' },
   { to: '/super-admin/maintenance', label: 'Maintenance', icon: 'heroicons:wrench-screwdriver' },
   { to: '/super-admin/audit', label: 'Audit Log', icon: 'heroicons:clipboard-document-list' },

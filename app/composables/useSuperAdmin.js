@@ -183,6 +183,39 @@ export function useSuperAdmin() {
     })
   }
 
+  /**
+   * Fetch all instance settings schemas with current values.
+   * @returns {Promise<{ settings: Object[] }>}
+   */
+  async function fetchSettings() {
+    return await $fetch('/api/super-admin/settings')
+  }
+
+  /**
+   * Update instance settings for a group.
+   * @param {string} key - Settings group (e.g., 'email')
+   * @param {Object} config
+   * @returns {Promise<Object>}
+   */
+  async function updateSettings(key, config) {
+    return await $fetch(`/api/super-admin/settings/${key}`, {
+      method: 'PUT',
+      body: { config },
+    })
+  }
+
+  /**
+   * Send a test email to verify SMTP settings.
+   * @param {string} to - Recipient email
+   * @returns {Promise<Object>}
+   */
+  async function sendTestEmail(to) {
+    return await $fetch('/api/super-admin/settings/test-email', {
+      method: 'POST',
+      body: { to },
+    })
+  }
+
   return {
     stats,
     loading,
@@ -201,5 +234,8 @@ export function useSuperAdmin() {
     fetchAuditLog,
     fetchGateways,
     updateGatewayConfig,
+    fetchSettings,
+    updateSettings,
+    sendTestEmail,
   }
 }

@@ -50,7 +50,7 @@ export function useSuperAdminAuth() {
     } finally {
       authenticated.value = false
       initialized.value = false
-      navigateTo('/super-admin')
+      navigateTo('/super-admin/login')
     }
   }
 

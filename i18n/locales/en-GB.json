@@ -488,6 +488,38 @@
       "title": "Sample Page"
     }
   },
+  "settings": {
+    "instance": {
+      "title": "Instance Settings",
+      "description": "Configure email delivery, push notifications, and other instance-level services."
+    },
+    "group": {
+      "smtp": "SMTP Server",
+      "sender": "Sender Details",
+      "options": "Options"
+    },
+    "email": {
+      "title": "Email / SMTP",
+      "description": "Configure the SMTP server used for sending emails (OTP codes, notifications, invoices).",
+      "host": "SMTP Host",
+      "port": "SMTP Port",
+      "secure": "Use TLS",
+      "username": "SMTP Username",
+      "password": "SMTP Password",
+      "fromAddress": "From Address",
+      "fromName": "From Name",
+      "replyTo": "Reply-To Address",
+      "sendTest": "Send Test Email",
+      "help": {
+        "host": "SMTP server hostname (e.g., smtp.gmail.com, smtp.mailgun.org). For local dev, use localhost with Mailpit.",
+        "port": "Common ports: 587 (TLS/STARTTLS), 465 (SSL), 25 (unencrypted), 1025 (Mailpit dev)",
+        "secure": "Enable for port 465 (implicit TLS). Leave off for port 587 (STARTTLS is negotiated automatically).",
+        "username": "Leave empty if your SMTP server doesn't require authentication (e.g., Mailpit).",
+        "password": "SMTP password or app-specific password.",
+        "fromAddress": "The email address that appears in the From field of outgoing emails."
+      }
+    }
+  },
   "gateway": {
     "title": "Payment Gateways",
     "description": "Configure payment provider credentials, enable or disable gateways, and set the default provider.",
