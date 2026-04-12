@@ -81,7 +81,7 @@ Toimi is multi-tenant at the company level. A single user can hold memberships a
 | PWA | @vite-pwa/nuxt |
 | Utilities | VueUse (@vueuse/nuxt) |
 | Calendar | vue-cal (monthly/weekly) + custom LineCalendar |
-| Database | PostgreSQL 15 + raw SQL via `postgres.js` (no ORM) |
+| Database | PostgreSQL 18 + raw SQL via `postgres.js` (no ORM) |
 | Connection pooling | PgBouncer (transaction + session modes) |
 | Payments | Modular gateway interface → Stripe implementation |
 | File storage | S3-compatible (MinIO local, AWS S3 / Cloudflare R2 prod) |
@@ -221,7 +221,7 @@ docker compose up -d
 ```
 
 This starts:
-- PostgreSQL 15 on port `5432`
+- PostgreSQL 18 on port `5432`
 - PgBouncer (transaction mode) on port `6432`
 - PgBouncer (session mode) on port `6433`
 
