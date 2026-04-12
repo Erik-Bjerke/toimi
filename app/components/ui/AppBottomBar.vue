@@ -1,6 +1,6 @@
 <template>
   <nav
-    class="fixed bottom-0 left-0 right-0 z-30 bg-base-100 border-t border-base-300 lg:hidden safe-bottom"
+    class="fixed bottom-0 left-0 right-0 z-30 bg-base-100 border-t border-base-300 lg:hidden pb-[env(safe-area-inset-bottom,0px)]"
     role="navigation"
     aria-label="Bottom navigation"
   >
@@ -69,9 +69,3 @@ function isActive(to) {
   return route.path === to || route.path.startsWith(to + '/')
 }
 </script>
-
-<style scoped>
-.safe-bottom {
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-}
-</style>

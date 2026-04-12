@@ -1,6 +1,6 @@
 <template>
   <header
-    class="fixed top-0 left-0 right-0 z-30 bg-base-100 border-b border-base-300 flex items-center px-3 gap-2 h-14 safe-top transition-[left] duration-200"
+    class="fixed top-0 left-0 right-0 z-30 bg-base-100 border-b border-base-300 flex items-center px-3 gap-2 h-[calc(3.5rem+env(safe-area-inset-top,0px))] pt-[env(safe-area-inset-top,0px)] transition-[left] duration-200"
     :class="open ? 'lg:left-72' : ''"
   >
     <!-- Left: back button when navigable -->
@@ -92,9 +92,3 @@ const canGoBack = computed(() => {
 })
 </script>
 
-<style scoped>
-.safe-top {
-  padding-top: env(safe-area-inset-top, 0px);
-  height: calc(3.5rem + env(safe-area-inset-top, 0px));
-}
-</style>

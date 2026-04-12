@@ -74,6 +74,15 @@ html {
   --color-error-950: #450a0a;
 }
 
+/* Scrollbar-hide utility (cross-browser hidden scrollbar) */
+@utility scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* vue-cal third-party overrides — shared across calendar components */
 .monthly-calendar .vuecal,
 .monthly-list-calendar .vuecal,

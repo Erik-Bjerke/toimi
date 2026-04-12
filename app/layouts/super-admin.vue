@@ -13,7 +13,7 @@
 
     <main
       id="main-content"
-      class="min-h-screen main-content transition-[margin-left] duration-200"
+      class="min-h-screen pt-[calc(3.5rem+env(safe-area-inset-top,0px))] pb-[calc(4rem+env(safe-area-inset-bottom,0px))] lg:pb-0 transition-[margin-left] duration-200"
       :class="open ? 'lg:ml-72' : ''"
       role="main"
     >
@@ -28,15 +28,3 @@
 const { theme } = useTheme()
 const { open } = useSidebar()
 </script>
-
-<style scoped>
-.main-content {
-  padding-top: calc(3.5rem + env(safe-area-inset-top, 0px));
-  padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
-}
-@media (min-width: 1024px) {
-  .main-content {
-    padding-bottom: 0;
-  }
-}
-</style>
