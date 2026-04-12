@@ -16,9 +16,18 @@
     </div>
 
     <!-- Loading -->
-    <div v-if="loading" class="flex justify-center py-12">
+    <div v-if="loading && !isNew" class="flex justify-center py-12">
       <span class="loading loading-spinner loading-lg" />
     </div>
+
+    <!-- Create new invoice -->
+    <template v-else-if="isNew">
+      <InvoiceForm
+        mode="create"
+        @submit="handleCreate"
+        @cancel="navigateTo('/invoices')"
+      />
+    </template>
 
     <template v-else-if="currentInvoice">
       <!-- Invoice header card -->
@@ -88,18 +97,29 @@ definePageMeta({
 
 const route = useRoute()
 const { t } = useI18n()
-const { currentInvoice, loading, fetchInvoice, updateInvoice, deleteInvoice, deleteInvoiceItem } = useInvoices()
+const { currentInvoice, loading, fetchInvoice, createInvoice, updateInvoice, deleteInvoice, deleteInvoiceItem } = useInvoices()
 const { canAccess, PERMISSIONS } = usePermissions()
 
 const canEdit = computed(() => canAccess(PERMISSIONS.INVOICES.EDIT))
 const canDelete = computed(() => canAccess(PERMISSIONS.INVOICES.DELETE))
 
+const isNew = computed(() => route.params.id === 'new')
+
 onMounted(() => {
-  fetchInvoice(route.params.id)
+  if (!isNew.value) {
+    fetchInvoice(route.params.id)
+  }
 })
 
 async function handleUpdate(data) {
   await updateInvoice(route.params.id, data)
+}
+
+async function handleCreate(data) {
+  const invoice = await createInvoice(data)
+  if (invoice?.id) {
+    navigateTo(`/invoices/${invoice.id}`)
+  }
 }
 
 async function handleDeleteItem(itemId) {

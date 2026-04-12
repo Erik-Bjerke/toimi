@@ -10,12 +10,12 @@ import { sql } from '../index.js'
 export async function findPayoutById(payoutId) {
   const rows = await sql`
     SELECT
-      p.id, p.company_id, p.status, p.amount, p.fees, p.currency,
-      p.gateway_payout_id, p.arrival_date, p.description,
+      p.id, p.company_id, p.status, p.total, 
+      p.gateway_payout_id, p.arrival_date, p.notes,
       p.created_at, p.updated_at,
-      pi.id AS item_id, pi.session_id, pi.description AS item_description,
-      pi.price AS item_price, pi.fee AS item_fee, pi.app_fee AS item_app_fee,
-      pi.stripe_fee AS item_stripe_fee, pi.net AS item_net,
+      pi.id AS item_id, pi.session_id,
+      pi.amount AS item_amount, pi.fee AS item_fee,
+      pi.net_amount AS item_net_amount,
       pi.created_at AS item_created_at
     FROM app.payouts p
     LEFT JOIN app.payout_items pi ON pi.payout_id = p.id
@@ -28,12 +28,10 @@ export async function findPayoutById(payoutId) {
     id: first.id,
     company_id: first.company_id,
     status: first.status,
-    amount: first.amount,
-    fees: first.fees,
-    currency: first.currency,
+    total: first.total,
     gateway_payout_id: first.gateway_payout_id,
     arrival_date: first.arrival_date,
-    description: first.description,
+    notes: first.notes,
     created_at: first.created_at,
     updated_at: first.updated_at,
     items: [],
@@ -44,12 +42,9 @@ export async function findPayoutById(payoutId) {
       payout.items.push({
         id: row.item_id,
         session_id: row.session_id,
-        description: row.item_description,
-        price: row.item_price,
+        amount: row.item_amount,
         fee: row.item_fee,
-        app_fee: row.item_app_fee,
-        stripe_fee: row.item_stripe_fee,
-        net: row.item_net,
+        net_amount: row.item_net_amount,
         created_at: row.item_created_at,
       })
     }
@@ -84,8 +79,8 @@ export async function findPayoutsByCompany(companyId, filters = {}) {
   const where = conditions.reduce((acc, c, i) => (i === 0 ? c : sql`${acc} AND ${c}`))
 
   return sql`
-    SELECT p.id, p.company_id, p.status, p.amount, p.fees, p.currency,
-           p.gateway_payout_id, p.arrival_date, p.description,
+    SELECT p.id, p.company_id, p.status, p.total,
+           p.gateway_payout_id, p.arrival_date, p.notes,
            p.created_at, p.updated_at
     FROM app.payouts p
     WHERE ${where}
@@ -101,17 +96,15 @@ export async function findPayoutsByCompany(companyId, filters = {}) {
 export async function createPayout(data) {
   const [payout] = await sql`
     INSERT INTO app.payouts (
-      company_id, status, amount, fees, currency,
-      gateway_payout_id, arrival_date, description
+      company_id, status, total,
+      gateway_payout_id, arrival_date, notes
     ) VALUES (
       ${data.company_id},
       ${data.status ?? 'pending'},
-      ${data.amount ?? 0},
-      ${data.fees ?? 0},
-      ${data.currency ?? 'GBP'},
+      ${data.total ?? 0},
       ${data.gateway_payout_id ?? null},
       ${data.arrival_date ?? null},
-      ${data.description ?? null}
+      ${data.notes ?? null}
     )
     RETURNING *
   `
@@ -150,16 +143,13 @@ export async function updatePayoutStatus(payoutId, status, gatewayPayoutId) {
 export async function createPayoutItem(data) {
   const [item] = await sql`
     INSERT INTO app.payout_items (
-      payout_id, session_id, description, price, fee, app_fee, stripe_fee, net
+      payout_id, session_id, amount, fee, net_amount
     ) VALUES (
       ${data.payout_id},
       ${data.session_id ?? null},
-      ${data.description ?? null},
-      ${data.price ?? 0},
+      ${data.amount ?? 0},
       ${data.fee ?? 0},
-      ${data.app_fee ?? 0},
-      ${data.stripe_fee ?? 0},
-      ${data.net ?? 0}
+      ${data.net_amount ?? 0}
     )
     RETURNING *
   `
@@ -173,8 +163,8 @@ export async function createPayoutItem(data) {
  */
 export async function findPayoutItems(payoutId) {
   return sql`
-    SELECT id, payout_id, session_id, description, price, fee, app_fee,
-           stripe_fee, net, created_at
+    SELECT id, payout_id, session_id, amount, fee,
+           net_amount, created_at
     FROM app.payout_items
     WHERE payout_id = ${payoutId}
     ORDER BY created_at ASC
