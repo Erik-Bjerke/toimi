@@ -393,6 +393,11 @@
     "dark": "Dark",
     "toggle": "Toggle theme"
   },
+  "maintenance": {
+    "title": "We'll be right back",
+    "description": "We're currently performing scheduled maintenance. Please check back shortly.",
+    "autoCheck": "This page will automatically refresh when we're back online."
+  },
   "error": {
     "generic": "Something went wrong",
     "notFound": "Page not found",
@@ -402,8 +407,80 @@
   },
   "index": {
     "welcome": {
-      "title": "Welcome to Toimi"
+      "title": "Welcome to Toimi",
+      "subtitle": "Your all-in-one booking management platform",
+      "signIn": "Sign in to your account",
+      "signUp": "Create an account",
+      "features": {
+        "bookings": "Manage bookings effortlessly",
+        "clients": "Keep track of your clients",
+        "invoicing": "Streamlined invoicing and payments"
+      }
     }
+  },
+  "terms": {
+    "title": "Terms and Conditions",
+    "description": "Please review our terms and conditions.",
+    "lastUpdated": "Last updated: {date}",
+    "noContent": "Terms and conditions content is not yet available. Please contact us for more information."
+  },
+  "privacy": {
+    "title": "Privacy Policy",
+    "description": "Learn how we handle your data.",
+    "lastUpdated": "Last updated: {date}",
+    "noContent": "Privacy policy content is not yet available. Please contact us for more information."
+  },
+  "contact": {
+    "title": "Contact Us",
+    "description": "Get in touch with us.",
+    "email": "Email",
+    "phone": "Phone",
+    "address": "Address",
+    "noContact": "Contact information is not yet available."
+  },
+  "policies": {
+    "title": "Terms and Policies",
+    "companyTerms": "Company Terms",
+    "privacyPolicy": "Privacy Policy",
+    "staffTerms": "Staff Terms",
+    "socialMedia": "Social Media Policy",
+    "socialMediaTitle": "Social Media Policy",
+    "noContent": "This policy is not yet available.",
+    "lastUpdated": "Last updated: {date}",
+    "reAcceptRequired": "These terms have been updated. Please review and re-accept them."
+  },
+  "disabledAccount": {
+    "title": "Account Disabled",
+    "description": "Your account has been disabled. Please contact the business for more information.",
+    "contactSupport": "Contact Support"
+  },
+  "noAccount": {
+    "title": "No Account Found",
+    "description": "You don't have an active membership with any company. Please contact the business that invited you or sign up.",
+    "signUp": "Sign Up",
+    "signIn": "Sign In"
+  },
+  "supportPage": {
+    "title": "Support",
+    "description": "Need help? Get in touch with us.",
+    "contactEmail": "Support Email",
+    "contactPhone": "Support Phone",
+    "noSupport": "Support contact information is not yet configured."
+  },
+  "ui": {
+    "offline": "You are currently offline. Some features may be unavailable.",
+    "backOnline": "You are back online.",
+    "goToTop": "Go to top",
+    "copied": "Copied to clipboard",
+    "share": "Share",
+    "shareFailed": "Could not share. Link copied to clipboard instead.",
+    "confirmDialog": {
+      "defaultTitle": "Are you sure?",
+      "defaultMessage": "This action cannot be undone.",
+      "defaultConfirm": "Confirm",
+      "defaultCancel": "Cancel"
+    },
+    "helpTip": "Help"
   },
   "sample": {
     "welcome": {

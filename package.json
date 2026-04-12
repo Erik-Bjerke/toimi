@@ -27,14 +27,14 @@
     "@vueuse/nuxt": "^13.5.0",
     "daisyui": "^4.12.24",
     "nuxt": "^4.4.2",
-    "postgres": "^3.4.7",
+    "postgres": "^3.4.9",
     "vue": "^3.5.32",
-    "vue-cal": "^4.10.0",
+    "vue-cal": "^4.10.2",
     "vue-router": "^5.0.4"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^3.2.4",
-    "fast-check": "^4.1.1",
+    "fast-check": "^4.6.0",
     "vitest": "^3.2.4"
   }
 }

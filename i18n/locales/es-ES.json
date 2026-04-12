@@ -393,6 +393,11 @@
     "dark": "Oscuro",
     "toggle": "Cambiar tema"
   },
+  "maintenance": {
+    "title": "Volvemos enseguida",
+    "description": "Estamos realizando un mantenimiento programado. Por favor, vuelve a intentarlo en breve.",
+    "autoCheck": "Esta página se actualizará automáticamente cuando estemos de vuelta."
+  },
   "error": {
     "generic": "Algo salió mal",
     "notFound": "Página no encontrada",
@@ -402,8 +407,80 @@
   },
   "index": {
     "welcome": {
-      "title": "Bienvenido a Toimi"
+      "title": "Bienvenido a Toimi",
+      "subtitle": "Tu plataforma integral de gestión de reservas",
+      "signIn": "Inicia sesión en tu cuenta",
+      "signUp": "Crea una cuenta",
+      "features": {
+        "bookings": "Gestiona reservas sin esfuerzo",
+        "clients": "Lleva un registro de tus clientes",
+        "invoicing": "Facturación y pagos simplificados"
+      }
     }
+  },
+  "terms": {
+    "title": "Términos y Condiciones",
+    "description": "Por favor revisa nuestros términos y condiciones.",
+    "lastUpdated": "Última actualización: {date}",
+    "noContent": "El contenido de los términos y condiciones aún no está disponible. Contáctanos para más información."
+  },
+  "privacy": {
+    "title": "Política de Privacidad",
+    "description": "Conoce cómo manejamos tus datos.",
+    "lastUpdated": "Última actualización: {date}",
+    "noContent": "El contenido de la política de privacidad aún no está disponible. Contáctanos para más información."
+  },
+  "contact": {
+    "title": "Contáctanos",
+    "description": "Ponte en contacto con nosotros.",
+    "email": "Correo electrónico",
+    "phone": "Teléfono",
+    "address": "Dirección",
+    "noContact": "La información de contacto aún no está disponible."
+  },
+  "policies": {
+    "title": "Términos y Políticas",
+    "companyTerms": "Términos de la Empresa",
+    "privacyPolicy": "Política de Privacidad",
+    "staffTerms": "Términos del Personal",
+    "socialMedia": "Política de Redes Sociales",
+    "socialMediaTitle": "Política de Redes Sociales",
+    "noContent": "Esta política aún no está disponible.",
+    "lastUpdated": "Última actualización: {date}",
+    "reAcceptRequired": "Estos términos han sido actualizados. Por favor revísalos y acéptalos de nuevo."
+  },
+  "disabledAccount": {
+    "title": "Cuenta Deshabilitada",
+    "description": "Tu cuenta ha sido deshabilitada. Contacta con la empresa para más información.",
+    "contactSupport": "Contactar Soporte"
+  },
+  "noAccount": {
+    "title": "Cuenta No Encontrada",
+    "description": "No tienes una membresía activa con ninguna empresa. Contacta con la empresa que te invitó o regístrate.",
+    "signUp": "Registrarse",
+    "signIn": "Iniciar Sesión"
+  },
+  "supportPage": {
+    "title": "Soporte",
+    "description": "¿Necesitas ayuda? Ponte en contacto con nosotros.",
+    "contactEmail": "Correo de Soporte",
+    "contactPhone": "Teléfono de Soporte",
+    "noSupport": "La información de contacto de soporte aún no está configurada."
+  },
+  "ui": {
+    "offline": "Estás sin conexión. Algunas funciones pueden no estar disponibles.",
+    "backOnline": "Estás de vuelta en línea.",
+    "goToTop": "Ir arriba",
+    "copied": "Copiado al portapapeles",
+    "share": "Compartir",
+    "shareFailed": "No se pudo compartir. El enlace se copió al portapapeles.",
+    "confirmDialog": {
+      "defaultTitle": "¿Estás seguro?",
+      "defaultMessage": "Esta acción no se puede deshacer.",
+      "defaultConfirm": "Confirmar",
+      "defaultCancel": "Cancelar"
+    },
+    "helpTip": "Ayuda"
   },
   "sample": {
     "welcome": {

@@ -69,4 +69,7 @@ export const PERMISSIONS = {
     VIEW: 'CHAT_VIEW',
     SEND: 'CHAT_SEND',
   },
+  REPORT: {
+    CREATE: 'REPORT_CREATE',
+  },
 }
