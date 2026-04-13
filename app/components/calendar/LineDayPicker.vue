@@ -77,8 +77,7 @@
 
 <script setup>
 /**
- * LineCalendar — custom-built horizontal scrollable day strip.
- * REBUILT FROM SCRATCH (not a library).
+ * LineDayPicker — horizontal scrollable day strip for date selection.
  *
  * Features:
  * - Renders a horizontal strip of day cells (day number, weekday abbreviation, booking count badge)
@@ -88,10 +87,8 @@
  * - Selected day is highlighted
  * - Date picker toggle button with native date input
  * - Emits `select` event when a day is clicked
- * - Uses `useLineCalendar` composable for navigation
+ * - Uses `useLineDayPicker` composable for navigation
  * - Sticky header support via StickyHeader component
- *
- * Validates: Requirements 11.2, 11.3, 11.4, 11.5
  */
 
 const props = defineProps({
@@ -105,7 +102,7 @@ const props = defineProps({
 
 const emit = defineEmits(['select'])
 
-const { navigateToDate } = useLineCalendar()
+const { navigateToDate } = useLineDayPicker()
 
 /** Width of each day cell in pixels */
 const DAY_CELL_WIDTH = 48

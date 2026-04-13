@@ -1,26 +1,27 @@
 /**
  * Calendar composable — calendar data fetching, view state via `useState`.
- * Uses `$fetch` for API calls to /api/session endpoints.
- *
- * Validates: Requirements 11.1, 11.20
+ * View modes: 'list', 'compact', 'calendar'
  */
 export function useCalendar() {
   const calendarSessions = useState('calendar-sessions', () => [])
   const selectedDate = useState('calendar-selected-date', () => new Date().toISOString().slice(0, 10))
   const viewMode = useState('calendar-view-mode', () => {
     if (import.meta.client) {
-      return localStorage.getItem('calendar-view-mode') || 'default'
+      const saved = localStorage.getItem('calendar-view-mode')
+      // Migrate old values
+      if (saved === 'default') return 'list'
+      if (saved === 'monthly' || saved === 'monthlyList' || saved === 'weekly') return 'calendar'
+      if (saved === 'list' || saved === 'compact' || saved === 'calendar') return saved
     }
-    return 'default'
+    return 'list'
   })
   const loading = useState('calendar-loading', () => false)
 
   /**
    * Fetch sessions for a date range with optional filters.
-   * @param {string} startDate - epoch ms or ISO string
-   * @param {string} endDate - epoch ms or ISO string
+   * @param {string} startDate
+   * @param {string} endDate
    * @param {{ status?: string, serviceId?: string, staffId?: string }} [filters]
-   * @returns {Promise<void>}
    */
   async function fetchCalendarData(startDate, endDate, filters = {}) {
     loading.value = true
@@ -41,7 +42,7 @@ export function useCalendar() {
 
   /**
    * Set the calendar view mode and persist to localStorage.
-   * @param {'default' | 'compact' | 'monthly' | 'monthlyList' | 'weekly'} mode
+   * @param {'list' | 'compact' | 'calendar'} mode
    */
   function setViewMode(mode) {
     viewMode.value = mode

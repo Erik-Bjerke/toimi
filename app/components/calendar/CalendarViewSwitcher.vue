@@ -16,23 +16,17 @@
 
 <script setup>
 /**
- * CalendarViewSwitcher — 5 view modes selector using DaisyUI button group.
- * Modes: Default, Compact, Monthly, Monthly List, Weekly.
- *
- * Validates: Requirements 11.1, 11.20
+ * CalendarViewSwitcher — 3 view modes: List, Compact, Calendar.
  */
 defineProps({
-  /** Current view mode */
-  modelValue: { type: String, default: 'default' },
+  modelValue: { type: String, default: 'list' },
 })
 
 const emit = defineEmits(['update:modelValue'])
 
 const modes = [
-  { value: 'default', label: 'Default', icon: 'lucide:layout-list' },
-  { value: 'compact', label: 'Compact', icon: 'lucide:layout-grid' },
-  { value: 'monthly', label: 'Monthly', icon: 'lucide:calendar' },
-  { value: 'monthlyList', label: 'Monthly List', icon: 'lucide:list' },
-  { value: 'weekly', label: 'Weekly', icon: 'lucide:calendar-days' },
+  { value: 'list', label: 'List', icon: 'heroicons:list-bullet' },
+  { value: 'compact', label: 'Compact', icon: 'heroicons:squares-2x2' },
+  { value: 'calendar', label: 'Calendar', icon: 'heroicons:calendar-days' },
 ]
 </script>

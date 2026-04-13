@@ -1,26 +1,33 @@
 <template>
-  <div class="space-y-4">
-    <!-- Calendar header for default/compact modes -->
-    <template v-if="isLineCalendarMode">
-      <CalendarLineCalendar
+  <div :class="isListMode ? 'space-y-4' : ''">
+    <!-- ═══ LIST & COMPACT modes: LineDayPicker + session cards ═══ -->
+    <template v-if="isListMode">
+      <CalendarLineDayPicker
         :day-counts="dayCounts"
         :selected-date="selectedDate"
         :sticky-header="stickyCalendar"
         @select="onDateSelect"
       />
 
+      <!-- Loading -->
+      <div v-if="loading" class="flex justify-center py-12" aria-live="polite">
+        <span class="loading loading-spinner loading-md text-primary" />
+      </div>
+
+      <!-- Empty state -->
+      <div v-else-if="!groupedSessions.length" class="card bg-base-100 shadow-sm mx-3" aria-live="polite">
+        <div class="card-body items-center text-center py-12">
+          <div class="w-12 h-12 rounded-full bg-base-200 flex items-center justify-center mb-2">
+            <Icon name="heroicons:calendar-days" class="w-6 h-6 text-base-content/30" />
+          </div>
+          <p class="text-sm text-base-content/50">No sessions for this date.</p>
+        </div>
+      </div>
+
       <!-- Session cards grouped by date -->
-      <div v-if="loading" class="flex justify-center py-8" aria-live="polite">
-        <span class="loading loading-spinner loading-md" />
-      </div>
-
-      <div v-else-if="!groupedSessions.length" class="text-center py-8 text-base-content/60" aria-live="polite">
-        No sessions for this date.
-      </div>
-
       <div v-else class="space-y-4 px-3" aria-live="polite">
         <div v-for="group in groupedSessions" :key="group.date">
-          <h3 class="text-sm font-semibold text-base-content/70 mb-2">{{ formatDate(group.date) }}</h3>
+          <h3 class="text-xs font-semibold text-base-content/50 uppercase tracking-wider mb-2">{{ formatDate(group.date) }}</h3>
           <div class="space-y-2">
             <template v-if="viewMode === 'compact'">
               <BookingCompactBookingCard
@@ -43,42 +50,25 @@
       </div>
     </template>
 
-    <!-- Monthly calendar -->
-    <CalendarMonthlyCalendar
-      v-else-if="viewMode === 'monthly'"
+    <!-- ═══ CALENDAR mode: full vue-cal with all views ═══ -->
+    <CalendarView
+      v-else
       :sessions="calendarSessions"
       :selected-date="selectedDate"
+      initial-view="month"
       @select-date="onDateSelect"
       @select-event="goToSession"
-    />
-
-    <!-- Monthly list calendar -->
-    <CalendarMonthlyListCalendar
-      v-else-if="viewMode === 'monthlyList'"
-      :sessions="calendarSessions"
-      :selected-date="selectedDate"
-      @select-date="onDateSelect"
-      @select-event="goToSession"
-    />
-
-    <!-- Weekly calendar -->
-    <CalendarWeeklyCalendar
-      v-else-if="viewMode === 'weekly'"
-      :sessions="calendarSessions"
-      :selected-date="selectedDate"
-      @select-date="onDateSelect"
-      @select-event="goToSession"
+      @view-change="onCalendarViewChange"
     />
   </div>
 </template>
 
 <script setup>
 /**
- * Bookings calendar view page.
- * Delegates to calendar components based on viewMode.
- * Sidebar contextual controls: view switcher, filters, toggles.
- *
- * Validates: Requirements 11.1, 11.2, 11.5, 11.6, 11.7, 11.20, 28.9, 28.12
+ * Bookings page — 3 view modes:
+ *   - List: LineDayPicker + full BookingCards
+ *   - Compact: LineDayPicker + CompactBookingCards
+ *   - Calendar: vue-cal with day/days/week/month/year views
  */
 definePageMeta({
   layout: 'default',
@@ -97,7 +87,7 @@ const {
   setSelectedDate,
 } = useCalendar()
 
-const { dayCounts, fetchDayCounts, dateRange } = useLineCalendar()
+const { dayCounts, fetchDayCounts, dateRange } = useLineDayPicker()
 const { setContextualControls } = useSidebar()
 const { services, fetchServices } = useServices()
 
@@ -105,13 +95,9 @@ const { services, fetchServices } = useServices()
 const staffFilter = ref('')
 const serviceFilter = ref('')
 const showCancelled = ref(false)
-const autoTag = ref(false)
-const stickyHeader = ref(true)
 const stickyCalendar = ref(true)
 
-const isLineCalendarMode = computed(() =>
-  viewMode.value === 'default' || viewMode.value === 'compact'
-)
+const isListMode = computed(() => viewMode.value === 'list' || viewMode.value === 'compact')
 
 /** Group sessions by date for list views */
 const groupedSessions = computed(() => {
@@ -149,25 +135,35 @@ function formatDate(dateStr) {
   })
 }
 
+const calendarSubView = ref('month')
+
 async function loadData() {
   const d = new Date(selectedDate.value)
   let start, end
 
-  if (viewMode.value === 'monthly' || viewMode.value === 'monthlyList') {
-    // Fetch the entire month (plus a few buffer days for edge display)
-    start = new Date(d.getFullYear(), d.getMonth(), 1)
-    start.setDate(start.getDate() - 7)
-    end = new Date(d.getFullYear(), d.getMonth() + 1, 0)
-    end.setDate(end.getDate() + 7)
-  } else if (viewMode.value === 'weekly') {
-    // Fetch the full week around the selected date
-    const day = d.getDay()
-    start = new Date(d)
-    start.setDate(start.getDate() - day)
-    end = new Date(start)
-    end.setDate(end.getDate() + 6)
+  if (viewMode.value === 'calendar') {
+    // Fetch range based on the active vue-cal sub-view
+    if (calendarSubView.value === 'year' || calendarSubView.value === 'years') {
+      start = new Date(d.getFullYear(), 0, 1)
+      end = new Date(d.getFullYear(), 11, 31)
+    } else if (calendarSubView.value === 'month') {
+      start = new Date(d.getFullYear(), d.getMonth() - 1, 1)
+      end = new Date(d.getFullYear(), d.getMonth() + 2, 0)
+    } else if (calendarSubView.value === 'week' || calendarSubView.value === 'days') {
+      const day = d.getDay()
+      start = new Date(d)
+      start.setDate(start.getDate() - day - 7)
+      end = new Date(d)
+      end.setDate(end.getDate() + (6 - day) + 7)
+    } else {
+      // day view
+      start = new Date(d)
+      start.setDate(start.getDate() - 1)
+      end = new Date(d)
+      end.setDate(end.getDate() + 1)
+    }
   } else {
-    // Default / compact — line calendar range
+    // List/compact — line day picker range
     start = new Date(d)
     start.setDate(start.getDate() - 1)
     end = new Date(d)
@@ -184,7 +180,12 @@ async function loadData() {
   )
 }
 
-// Set up sidebar contextual controls
+function onCalendarViewChange(view) {
+  calendarSubView.value = view
+  loadData()
+}
+
+// Sidebar contextual controls
 onMounted(async () => {
   await fetchServices()
 
@@ -195,11 +196,9 @@ onMounted(async () => {
       type: 'select',
       value: viewMode.value,
       options: [
-        { label: 'Default', value: 'default' },
+        { label: 'List', value: 'list' },
         { label: 'Compact', value: 'compact' },
-        { label: 'Monthly', value: 'monthly' },
-        { label: 'Monthly List', value: 'monthlyList' },
-        { label: 'Weekly', value: 'weekly' },
+        { label: 'Calendar', value: 'calendar' },
       ],
       onChange: (val) => setViewMode(val),
     },
@@ -230,22 +229,8 @@ onMounted(async () => {
       onChange: (val) => { showCancelled.value = val },
     },
     {
-      id: 'auto-tag',
-      label: 'Auto-tag Assign',
-      type: 'toggle',
-      value: autoTag.value,
-      onChange: (val) => { autoTag.value = val },
-    },
-    {
-      id: 'sticky-header',
-      label: 'Sticky Header',
-      type: 'toggle',
-      value: stickyHeader.value,
-      onChange: (val) => { stickyHeader.value = val },
-    },
-    {
       id: 'sticky-calendar',
-      label: 'Sticky Calendar',
+      label: 'Sticky Day Picker',
       type: 'toggle',
       value: stickyCalendar.value,
       onChange: (val) => { stickyCalendar.value = val },
@@ -253,7 +238,9 @@ onMounted(async () => {
   ])
 
   // Initial data load
-  await fetchDayCounts(dateRange.value.start, dateRange.value.end)
+  if (isListMode.value) {
+    await fetchDayCounts(dateRange.value.start, dateRange.value.end)
+  }
   await loadData()
 })
 
@@ -265,5 +252,12 @@ onBeforeUnmount(() => {
 // Reload when date, view mode, or filters change
 watch([selectedDate, viewMode, staffFilter, serviceFilter], () => {
   loadData()
+})
+
+// Fetch day counts when switching to list mode
+watch(isListMode, async (isList) => {
+  if (isList) {
+    await fetchDayCounts(dateRange.value.start, dateRange.value.end)
+  }
 })
 </script>

@@ -15,15 +15,14 @@
       <!-- Select control -->
       <div v-else-if="control.type === 'select'">
         <label v-if="!collapsed" class="text-xs text-base-content/40 mb-1 block">{{ control.label }}</label>
-        <select
-          class="select select-xs w-full"
-          :value="control.value"
-          @change="control.onChange?.($event.target.value)"
-        >
-          <option v-for="opt in control.options" :key="opt.value" :value="opt.value">
-            {{ opt.label }}
-          </option>
-        </select>
+        <UiAppSelect
+          :model-value="control.value"
+          :options="control.options"
+          :placeholder="control.label"
+          size="xs"
+          :allow-empty="false"
+          @update:model-value="control.onChange?.($event)"
+        />
       </div>
 
       <!-- Button control -->

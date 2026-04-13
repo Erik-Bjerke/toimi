@@ -14,7 +14,7 @@ const MAX_CACHE_MONTHS = 12
  *
  * Validates: Requirements 11.2, 11.3, 11.4, 11.5
  */
-export function useLineCalendar() {
+export function useLineDayPicker() {
   const dayCounts = useState('line-calendar-day-counts', () => new Map())
   const currentDate = useState('line-calendar-current-date', () => new Date().toISOString().slice(0, 10))
   const dateRange = useState('line-calendar-date-range', () => {
