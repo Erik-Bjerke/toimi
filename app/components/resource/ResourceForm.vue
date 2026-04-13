@@ -15,16 +15,16 @@
       </div>
 
       <!-- Number -->
-      <div v-else-if="field.type === 'number'" class="flex flex-col">
-        <label class="label"><span class="text-sm">{{ field.label }}</span></label>
-        <input v-model.number="form.data[field.key]" type="number" class="input" />
-      </div>
+      <fieldset v-else-if="field.type === 'number'" class="fieldset">
+        <legend class="fieldset-legend">{{ field.label }}</legend>
+        <UiAppNumberInput v-model="form.data[field.key]" layout="right" size="sm" />
+      </fieldset>
 
       <!-- Date -->
-      <div v-else-if="field.type === 'date'" class="flex flex-col">
-        <label class="label"><span class="text-sm">{{ field.label }}</span></label>
-        <input v-model="form.data[field.key]" type="date" class="input" />
-      </div>
+      <fieldset v-else-if="field.type === 'date'" class="fieldset">
+        <legend class="fieldset-legend">{{ field.label }}</legend>
+        <UiAppDatePicker v-model="form.data[field.key]" />
+      </fieldset>
 
       <!-- Boolean -->
       <div v-else-if="field.type === 'boolean'" class="flex flex-col">

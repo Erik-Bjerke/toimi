@@ -24,14 +24,10 @@
         </div>
 
         <!-- New date -->
-        <div class="flex flex-col">
-          <label class="label"><span class="text-sm font-medium">New Date</span></label>
-          <input
-            v-model="newDate"
-            type="date"
-            class="input w-full"
-          />
-        </div>
+        <fieldset class="fieldset">
+          <legend class="fieldset-legend">New Date</legend>
+          <UiAppDatePicker v-model="newDate" />
+        </fieldset>
 
         <!-- New time -->
         <BookingFetchTimesSelector

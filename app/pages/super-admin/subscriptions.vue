@@ -72,7 +72,7 @@
                     </div>
                     <div class="form-control">
                       <label class="label"><span class="label-text">Trial End</span></label>
-                      <input v-model="editForm.trial_end" type="date" class="input input-bordered input-sm" />
+                      <UiAppDatePicker v-model="editForm.trial_end" size="sm" />
                     </div>
                   </div>
                   <div class="flex justify-end gap-2">

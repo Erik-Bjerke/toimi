@@ -82,24 +82,24 @@
 
         <!-- Time range -->
         <div v-if="excl.time_type === 'timeRange'" class="flex gap-3">
-          <div class="flex flex-col flex-1">
-            <label class="label"><span class="text-sm">From</span></label>
-            <input
-              type="time"
-              class="input-sm"
-              :value="excl.time_from || '09:00'"
-              @input="update(idx, 'time_from', $event.target.value)"
+          <fieldset class="fieldset flex-1">
+            <legend class="fieldset-legend">From</legend>
+            <UiAppTimePicker
+              size="sm"
+              :model-value="excl.time_from || '09:00'"
+              :step="15"
+              @update:model-value="update(idx, 'time_from', $event)"
             />
-          </div>
-          <div class="flex flex-col flex-1">
-            <label class="label"><span class="text-sm">To</span></label>
-            <input
-              type="time"
-              class="input-sm"
-              :value="excl.time_to || '17:00'"
-              @input="update(idx, 'time_to', $event.target.value)"
+          </fieldset>
+          <fieldset class="fieldset flex-1">
+            <legend class="fieldset-legend">To</legend>
+            <UiAppTimePicker
+              size="sm"
+              :model-value="excl.time_to || '17:00'"
+              :step="15"
+              @update:model-value="update(idx, 'time_to', $event)"
             />
-          </div>
+          </fieldset>
         </div>
       </div>
     </div>

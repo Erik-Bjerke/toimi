@@ -112,28 +112,26 @@
       </div>
 
       <!-- Password change -->
-      <div class="card bg-base-100 shadow">
-        <div class="card-body">
-          <h2 class="card-title text-lg">Change Password</h2>
-          <form @submit.prevent="handlePasswordChange">
-            <div class="flex flex-col mb-3">
-              <label class="label"><span class="text-sm">Current password</span></label>
-              <input
+      <div class="card bg-base-100 shadow-sm">
+        <div class="card-body p-5">
+          <h2 class="text-sm font-semibold text-base-content/70 uppercase tracking-wider mb-4">Change Password</h2>
+          <form class="space-y-3" @submit.prevent="handlePasswordChange">
+            <fieldset class="fieldset">
+              <legend class="fieldset-legend">Current password</legend>
+              <UiAppPasswordInput
                 v-model="passwordForm.currentPassword"
-                type="password"
-                class="input w-full"
                 placeholder="Current password (leave blank if not set)"
+                autocomplete="current-password"
               />
-            </div>
-            <div class="flex flex-col mb-4">
-              <label class="label"><span class="text-sm">New password</span></label>
-              <input
+            </fieldset>
+            <fieldset class="fieldset">
+              <legend class="fieldset-legend">New password</legend>
+              <UiAppPasswordInput
                 v-model="passwordForm.newPassword"
-                type="password"
-                class="input w-full"
                 placeholder="New password"
+                autocomplete="new-password"
               />
-            </div>
+            </fieldset>
             <div v-if="passwordError" class="alert alert-error mb-3">
               <span>{{ passwordError }}</span>
             </div>

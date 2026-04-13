@@ -76,28 +76,22 @@
         />
 
         <!-- Start date -->
-        <div class="flex flex-col">
-          <label class="label">
-            <span class="text-sm">{{ $t('recurring.startDate') }}</span>
-          </label>
-          <input v-model="form.startDate" type="date" class="input w-full" />
-        </div>
+        <fieldset class="fieldset">
+          <legend class="fieldset-legend">{{ $t('recurring.startDate') }}</legend>
+          <UiAppDatePicker v-model="form.startDate" />
+        </fieldset>
 
         <!-- End date (optional) -->
-        <div class="flex flex-col">
-          <label class="label">
-            <span class="text-sm">{{ $t('recurring.endDate') }}</span>
-          </label>
-          <input v-model="form.endDate" type="date" class="input w-full" />
-        </div>
+        <fieldset class="fieldset">
+          <legend class="fieldset-legend">{{ $t('recurring.endDate') }}</legend>
+          <UiAppDatePicker v-model="form.endDate" placeholder="No end date" />
+        </fieldset>
 
         <!-- Skip dates -->
-        <div class="flex flex-col">
-          <label class="label">
-            <span class="text-sm">{{ $t('recurring.skipDates') }}</span>
-          </label>
+        <fieldset class="fieldset">
+          <legend class="fieldset-legend">{{ $t('recurring.skipDates') }}</legend>
           <div class="flex gap-2">
-            <input v-model="skipDateInput" type="date" class="input flex-1" />
+            <UiAppDatePicker v-model="skipDateInput" class="flex-1" />
             <button type="button" class="btn btn-ghost btn-sm" @click="addSkipDate">+</button>
           </div>
           <div v-if="form.skipDates.length" class="flex flex-wrap gap-1 mt-2">
@@ -131,18 +125,10 @@
         </div>
 
         <!-- Lead time months -->
-        <div class="flex flex-col">
-          <label class="label">
-            <span class="text-sm">{{ $t('recurring.leadTimeMonths') }}</span>
-          </label>
-          <input
-            v-model.number="form.leadTimeMonths"
-            type="number"
-            min="1"
-            max="12"
-            class="input w-full"
-          />
-        </div>
+        <fieldset class="fieldset">
+          <legend class="fieldset-legend">{{ $t('recurring.leadTimeMonths') }}</legend>
+          <UiAppNumberInput v-model="form.leadTimeMonths" :min="1" :max="12" layout="split" size="sm" />
+        </fieldset>
 
         <!-- Reschedule checkbox (edit mode only) -->
         <div v-if="mandate" class="flex flex-col mt-2">

@@ -29,10 +29,10 @@
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div class="flex flex-col">
-          <label class="label"><span class="text-sm">Price (pence/cents)</span></label>
-          <input v-model.number="form.pricing" type="number" class="input w-full" min="0" placeholder="0" />
-        </div>
+        <fieldset class="fieldset">
+          <legend class="fieldset-legend">Price (pence/cents)</legend>
+          <UiAppNumberInput v-model="form.pricing" :min="0" :step="50" layout="right" size="sm" />
+        </fieldset>
         <div class="flex flex-col">
           <label class="label"><span class="text-sm">Color</span></label>
           <input v-model="form.color" type="color" class="input w-16 h-10 p-1 cursor-pointer" />
@@ -52,19 +52,19 @@
       <!-- Operating Hours -->
       <div class="divider text-sm">Operating Hours</div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div class="flex flex-col">
-          <label class="label"><span class="text-sm">Start hour</span></label>
-          <input v-model="form.hour" type="time" class="input w-full" />
-        </div>
-        <div class="flex flex-col">
-          <label class="label"><span class="text-sm">End hour</span></label>
-          <input v-model="form.endHour" type="time" class="input w-full" />
-        </div>
+        <fieldset class="fieldset">
+          <legend class="fieldset-legend">Start hour</legend>
+          <UiAppTimePicker v-model="form.hour" :step="15" />
+        </fieldset>
+        <fieldset class="fieldset">
+          <legend class="fieldset-legend">End hour</legend>
+          <UiAppTimePicker v-model="form.endHour" :step="15" />
+        </fieldset>
       </div>
-      <div class="flex flex-col">
-        <label class="label"><span class="text-sm">Cut-off time</span></label>
-        <input v-model="form.cutOffTime" type="time" class="input w-48" />
-      </div>
+      <fieldset class="fieldset">
+        <legend class="fieldset-legend">Cut-off time</legend>
+        <UiAppTimePicker v-model="form.cutOffTime" :step="15" class="w-48" />
+      </fieldset>
 
       <!-- Time Slots -->
       <div class="divider text-sm">Time Slots</div>
@@ -104,14 +104,14 @@
       <!-- Resource Limits -->
       <div class="divider text-sm">Resource Limits</div>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="flex flex-col">
-          <label class="label"><span class="text-sm">Total limit</span></label>
-          <input v-model.number="form.resourcesLimit" type="number" class="input w-full" min="0" />
-        </div>
-        <div class="flex flex-col">
-          <label class="label"><span class="text-sm">Large resources limit</span></label>
-          <input v-model.number="form.largeResourcesLimit" type="number" class="input w-full" min="0" />
-        </div>
+        <fieldset class="fieldset">
+          <legend class="fieldset-legend">Total limit</legend>
+          <UiAppNumberInput v-model="form.resourcesLimit" :min="0" layout="right" size="sm" />
+        </fieldset>
+        <fieldset class="fieldset">
+          <legend class="fieldset-legend">Large resources limit</legend>
+          <UiAppNumberInput v-model="form.largeResourcesLimit" :min="0" layout="right" size="sm" />
+        </fieldset>
         <div class="flex flex-col">
           <label class="label cursor-pointer justify-start gap-2">
             <input v-model="form.doLargeResourcesLimit" type="checkbox" class="checkbox checkbox-sm" />
@@ -145,30 +145,30 @@
         </label>
       </div>
       <template v-if="cancellation.enabled">
-        <div class="flex flex-col">
-          <label class="label"><span class="text-sm">Cancellation hours before</span></label>
-          <input v-model.number="cancellation.hours_before" type="number" class="input w-48" min="0" />
-        </div>
+        <fieldset class="fieldset">
+          <legend class="fieldset-legend">Cancellation hours before</legend>
+          <UiAppNumberInput v-model="cancellation.hours_before" :min="0" layout="right" size="sm" class="w-48" />
+        </fieldset>
         <div class="flex flex-col">
           <label class="label cursor-pointer justify-start gap-2">
             <input v-model="cancellation.auto_refund" type="checkbox" class="checkbox checkbox-sm" />
             <span class="text-sm">Auto-refund on cancellation</span>
           </label>
         </div>
-        <div v-if="cancellation.auto_refund" class="flex flex-col">
-          <label class="label"><span class="text-sm">Auto-refund hours</span></label>
-          <input v-model.number="cancellation.auto_refund_hours" type="number" class="input w-48" min="0" />
-        </div>
+        <fieldset v-if="cancellation.auto_refund" class="fieldset">
+          <legend class="fieldset-legend">Auto-refund hours</legend>
+          <UiAppNumberInput v-model="cancellation.auto_refund_hours" :min="0" layout="right" size="sm" class="w-48" />
+        </fieldset>
         <div class="flex flex-col">
           <label class="label cursor-pointer justify-start gap-2">
             <input v-model="cancellation.rescheduling_enabled" type="checkbox" class="checkbox checkbox-sm" />
             <span class="text-sm">Allow rescheduling</span>
           </label>
         </div>
-        <div v-if="cancellation.rescheduling_enabled" class="flex flex-col">
-          <label class="label"><span class="text-sm">Rescheduling hours before</span></label>
-          <input v-model.number="cancellation.rescheduling_hours_before" type="number" class="input w-48" min="0" />
-        </div>
+        <fieldset v-if="cancellation.rescheduling_enabled" class="fieldset">
+          <legend class="fieldset-legend">Rescheduling hours before</legend>
+          <UiAppNumberInput v-model="cancellation.rescheduling_hours_before" :min="0" layout="right" size="sm" class="w-48" />
+        </fieldset>
       </template>
     </div>
 

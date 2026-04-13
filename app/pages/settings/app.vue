@@ -19,12 +19,12 @@
           <div class="flex items-end gap-2">
             <fieldset class="fieldset flex-1">
               <legend class="fieldset-legend">Calendar months ahead</legend>
-              <input
-                v-model.number="settingsMap.calendar_months_ahead"
-                type="number"
-                min="1"
-                max="12"
-                class="input w-full"
+              <UiAppNumberInput
+                v-model="settingsMap.calendar_months_ahead"
+                :min="1"
+                :max="12"
+                layout="right"
+                size="sm"
               />
             </fieldset>
             <button class="btn btn-primary btn-sm" :disabled="savingKey === 'calendar_months_ahead'" @click="save('calendar_months_ahead')">
@@ -36,11 +36,12 @@
           <div class="flex items-end gap-2">
             <fieldset class="fieldset flex-1">
               <legend class="fieldset-legend">Max resources per booking</legend>
-              <input
-                v-model.number="settingsMap.max_resources_per_booking"
-                type="number"
-                min="1"
-                class="input w-full"
+              <UiAppNumberInput
+                v-model="settingsMap.max_resources_per_booking"
+                :min="1"
+                :max="100"
+                layout="right"
+                size="sm"
               />
             </fieldset>
             <button class="btn btn-primary btn-sm" :disabled="savingKey === 'max_resources_per_booking'" @click="save('max_resources_per_booking')">

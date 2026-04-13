@@ -21,26 +21,14 @@
 
           <!-- Date range -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3">
-            <div class="flex flex-col">
-              <label class="label">
-                <span class="text-sm">{{ $t('report.startDate') }}</span>
-              </label>
-              <input
-                v-model="form.startDate"
-                type="date"
-                class="input w-full"
-              />
-            </div>
-            <div class="flex flex-col">
-              <label class="label">
-                <span class="text-sm">{{ $t('report.endDate') }}</span>
-              </label>
-              <input
-                v-model="form.endDate"
-                type="date"
-                class="input w-full"
-              />
-            </div>
+            <fieldset class="fieldset">
+              <legend class="fieldset-legend">{{ $t('report.startDate') }}</legend>
+              <UiAppDatePicker v-model="form.startDate" />
+            </fieldset>
+            <fieldset class="fieldset">
+              <legend class="fieldset-legend">{{ $t('report.endDate') }}</legend>
+              <UiAppDatePicker v-model="form.endDate" />
+            </fieldset>
           </div>
 
           <!-- Optional filters -->

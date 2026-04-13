@@ -31,10 +31,15 @@
             @input="onSearchInput"
           />
         </label>
-        <select v-model="selectedGroupId" class="select select-sm w-full sm:w-44" aria-label="Filter by group" @change="loadClients">
-          <option value="">All groups</option>
-          <option v-for="g in groups" :key="g.id" :value="g.id">{{ g.name }}</option>
-        </select>
+        <UiAppSelect
+          v-model="selectedGroupId"
+          :options="groupOptions"
+          placeholder="All groups"
+          :searchable="groups.length > 5"
+          size="sm"
+          class="w-full sm:w-44"
+          @update:model-value="loadClients"
+        />
       </div>
 
       <!-- Loading -->
@@ -133,6 +138,8 @@ const searchQuery = ref('')
 const selectedGroupId = ref('')
 const pageSize = 50
 const currentPage = ref(1)
+
+const groupOptions = computed(() => groups.value.map((g) => ({ value: g.id, label: g.name })))
 
 const totalPages = computed(() => Math.max(1, Math.ceil(clientsTotal.value / pageSize)))
 

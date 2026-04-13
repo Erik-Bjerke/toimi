@@ -40,13 +40,12 @@
                 {{ $t(field.label) }}
                 <span v-if="field.required" class="text-error">*</span>
               </legend>
-              <input
+              <UiAppPasswordInput
                 v-if="field.type === 'secret'"
-                type="password"
-                class="input w-full"
+                class="w-full"
                 :placeholder="field.placeholder || ''"
-                :value="getFieldValue(section.key, field.key, section)"
-                @input="onFieldChange(section.key, field.key, $event.target.value)"
+                :model-value="getFieldValue(section.key, field.key, section) || ''"
+                @update:model-value="onFieldChange(section.key, field.key, $event)"
               />
               <input
                 v-else-if="field.type === 'number'"

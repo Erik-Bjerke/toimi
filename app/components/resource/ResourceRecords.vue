@@ -35,7 +35,7 @@
                   </span>
                 </td>
                 <td>
-                  <input v-if="record._editing" v-model="record.nextDueDate" type="date" class="input-xs" />
+                  <UiAppDatePicker v-if="record._editing" v-model="record.nextDueDate" size="xs" />
                   <span v-else>{{ record.next_due_date ? formatDate(record.next_due_date) : '—' }}</span>
                 </td>
                 <td>

@@ -13,7 +13,21 @@
       xsmall
       @cell-click="onCellClick"
       @event-focus="onEventClick"
-    />
+    >
+      <template #event="{ event }">
+        <div
+          class="flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] leading-tight truncate cursor-pointer"
+          :class="event._colorClass"
+        >
+          <span
+            class="w-1.5 h-1.5 rounded-full shrink-0"
+            :style="{ backgroundColor: event._session?.service_color || 'currentColor' }"
+          />
+          <span class="font-medium truncate">{{ event.title }}</span>
+          <span v-if="event._session?.status" class="opacity-60 ml-auto shrink-0">{{ shortStatus(event._session.status) }}</span>
+        </div>
+      </template>
+    </VueCal>
   </div>
 </template>
 
@@ -28,37 +42,24 @@ import VueCal from 'vue-cal'
 import 'vue-cal/dist/vuecal.css'
 
 const props = defineProps({
-  /** Array of session objects */
   sessions: { type: Array, default: () => [] },
-  /** Selected date as ISO string (YYYY-MM-DD) */
   selectedDate: { type: String, default: '' },
 })
 
 const emit = defineEmits(['select-date', 'select-event'])
 
-/** @type {string[]} */
-const SERVICE_COLORS = [
-  'bg-primary/20 text-primary',
-  'bg-secondary/20 text-secondary',
-  'bg-accent/20 text-accent',
-  'bg-info/20 text-info',
-  'bg-success/20 text-success',
-  'bg-warning/20 text-warning',
-  'bg-error/20 text-error',
+const COLOR_CLASSES = [
+  'bg-primary/15 text-primary',
+  'bg-secondary/15 text-secondary',
+  'bg-accent/15 text-accent',
+  'bg-info/15 text-info',
+  'bg-success/15 text-success',
+  'bg-warning/15 text-warning',
+  'bg-error/15 text-error',
 ]
 
-const parsedDate = computed(() => {
-  if (!props.selectedDate) return ''
-  return props.selectedDate
-})
+const parsedDate = computed(() => props.selectedDate || '')
 
-/**
- * Map sessions to vue-cal event format.
- * Sessions store start_time/end_time as time-only strings (e.g. "08:00")
- * and the actual date as an epoch ms `timestamp`. We combine them to build
- * proper Date objects that vue-cal requires.
- * @returns {Array<{ start: Date, end: Date, title: string, class: string, content: string, _session: Object }>}
- */
 const calEvents = computed(() => {
   const colorMap = new Map()
   let colorIdx = 0
@@ -66,7 +67,7 @@ const calEvents = computed(() => {
   return props.sessions.map((session) => {
     const serviceId = session.service_id || ''
     if (!colorMap.has(serviceId)) {
-      colorMap.set(serviceId, SERVICE_COLORS[colorIdx % SERVICE_COLORS.length])
+      colorMap.set(serviceId, COLOR_CLASSES[colorIdx % COLOR_CLASSES.length])
       colorIdx++
     }
 
@@ -81,49 +82,50 @@ const calEvents = computed(() => {
       start,
       end,
       title: session.service_name || 'Session',
-      class: colorMap.get(serviceId),
-      content: session.status || '',
+      class: '',
+      content: '',
+      _colorClass: colorMap.get(serviceId),
       _session: session,
     }
   })
 })
 
-/**
- * Combine a base date with a time-only string like "08:00" or "14:30".
- * Falls back to the base date if the time string is missing or already a full datetime.
- */
+const STATUS_SHORT = {
+  scheduled: 'Sched',
+  in_progress: 'Active',
+  completed: 'Done',
+  cancelled: 'Canc',
+  dropped_off: 'Drop',
+  collected: 'Coll',
+  checked_in: 'In',
+  checked_out: 'Out',
+}
+
+function shortStatus(status) {
+  return STATUS_SHORT[status] || ''
+}
+
 function parseSessionTime(baseDate, timeStr) {
   if (!timeStr) return null
-  // If it's already a full ISO string or parseable datetime, use it directly
   if (timeStr.length > 10) {
     const d = new Date(timeStr)
     if (!isNaN(d.getTime())) return d
   }
-  // Time-only string like "08:00" — combine with base date
   const [h, m] = timeStr.split(':').map(Number)
   const d = new Date(baseDate)
   d.setHours(h || 0, m || 0, 0, 0)
   return d
 }
 
-/**
- * Handle cell click — emit selected date.
- * @param {Date} date
- */
 function onCellClick(date) {
   if (date instanceof Date) {
     emit('select-date', date.toISOString().slice(0, 10))
   }
 }
 
-/**
- * Handle event click — emit selected session.
- * @param {Object} event
- */
 function onEventClick(event) {
   if (event._session) {
     emit('select-event', event._session)
   }
 }
 </script>
-

@@ -30,19 +30,19 @@
           <option value="paid">{{ $t('invoice.paid') }}</option>
           <option value="overdue">{{ $t('invoice.overdue') }}</option>
         </select>
-        <input
+        <UiAppDatePicker
           v-model="startDate"
-          type="date"
-          class="input w-full sm:w-44"
+          size="sm"
+          class="w-full sm:w-44"
           :placeholder="$t('invoice.dateFrom')"
-          @change="loadInvoices"
+          @update:model-value="loadInvoices"
         />
-        <input
+        <UiAppDatePicker
           v-model="endDate"
-          type="date"
-          class="input w-full sm:w-44"
+          size="sm"
+          class="w-full sm:w-44"
           :placeholder="$t('invoice.dateTo')"
-          @change="loadInvoices"
+          @update:model-value="loadInvoices"
         />
       </div>
 

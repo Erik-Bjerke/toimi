@@ -76,22 +76,16 @@
           </label>
         </div>
 
-        <div class="flex flex-col mb-4">
-          <label class="label">
-            <span class="text-sm">{{ $t('auth.password') }} *</span>
-          </label>
-          <input
+        <fieldset class="fieldset mb-4">
+          <legend class="fieldset-legend">{{ $t('auth.password') }} *</legend>
+          <UiAppPasswordInput
             v-model="password"
-            type="password"
-            class="input w-full"
-            :class="{ 'input-error': errors.password }"
+            :error="!!errors.password"
             placeholder="Min 8 characters"
             autocomplete="new-password"
           />
-          <label v-if="errors.password" class="label">
-            <span class="text-xs text-error">{{ errors.password }}</span>
-          </label>
-        </div>
+          <p v-if="errors.password" class="fieldset-label text-error">{{ errors.password }}</p>
+        </fieldset>
 
         <button
           class="btn btn-primary w-full"

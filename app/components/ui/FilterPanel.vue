@@ -19,30 +19,31 @@
       </select>
 
       <!-- Date -->
-      <input
+      <UiAppDatePicker
         v-else-if="filter.type === 'date'"
-        type="date"
-        :value="modelValue[filter.key] || ''"
-        class="input input-sm w-full sm:w-40"
+        :model-value="modelValue[filter.key] || ''"
+        size="sm"
+        class="w-full sm:w-40"
         :placeholder="filter.label"
-        @change="updateFilter(filter.key, $event.target.value)"
+        @update:model-value="updateFilter(filter.key, $event)"
       />
 
-      <!-- Date Range (two inputs) -->
+      <!-- Date Range (two pickers) -->
       <template v-else-if="filter.type === 'dateRange'">
-        <input
-          type="date"
-          :value="modelValue[filter.key + 'Start'] || ''"
-          class="input input-sm w-full sm:w-40"
+        <UiAppDatePicker
+          :model-value="modelValue[filter.key + 'Start'] || ''"
+          size="sm"
+          class="w-full sm:w-40"
           :placeholder="filter.label"
-          @change="updateFilter(filter.key + 'Start', $event.target.value)"
+          @update:model-value="updateFilter(filter.key + 'Start', $event)"
         />
-        <input
-          type="date"
-          :value="modelValue[filter.key + 'End'] || ''"
-          class="input input-sm w-full sm:w-40"
+        <UiAppDatePicker
+          :model-value="modelValue[filter.key + 'End'] || ''"
+          size="sm"
+          class="w-full sm:w-40"
           :placeholder="filter.label"
-          @change="updateFilter(filter.key + 'End', $event.target.value)"
+          popover-align="right"
+          @update:model-value="updateFilter(filter.key + 'End', $event)"
         />
       </template>
 

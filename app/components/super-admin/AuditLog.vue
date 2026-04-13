@@ -25,19 +25,11 @@
           </div>
           <div class="form-control">
             <label class="label"><span class="label-text">From</span></label>
-            <input
-              v-model="filters.from"
-              type="date"
-              class="input input-bordered input-sm"
-            />
+            <UiAppDatePicker v-model="filters.from" size="sm" />
           </div>
           <div class="form-control">
             <label class="label"><span class="label-text">To</span></label>
-            <input
-              v-model="filters.to"
-              type="date"
-              class="input input-bordered input-sm"
-            />
+            <UiAppDatePicker v-model="filters.to" size="sm" />
           </div>
         </div>
         <div class="flex justify-end mt-2">

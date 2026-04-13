@@ -84,13 +84,11 @@
               <span v-if="field.required" class="text-error text-xs">*</span>
             </label>
 
-            <input
+            <UiAppPasswordInput
               v-if="field.type === 'secret'"
-              type="password"
-              class="input input-bordered w-full"
               :placeholder="field.placeholder || ''"
-              :value="getFieldValue(gw, field.key)"
-              @input="onFieldChange(gw.name, currentTab(gw.name), field.key, $event.target.value)"
+              :model-value="getFieldValue(gw, field.key) || ''"
+              @update:model-value="onFieldChange(gw.name, currentTab(gw.name), field.key, $event)"
             />
             <input
               v-else-if="field.type === 'url'"

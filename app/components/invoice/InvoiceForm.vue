@@ -32,16 +32,10 @@
         </div>
 
         <!-- Due date -->
-        <div class="flex flex-col">
-          <label class="label">
-            <span class="text-sm">{{ $t('invoice.dueDate') }}</span>
-          </label>
-          <input
-            v-model="form.dueDate"
-            type="date"
-            class="input w-full"
-          />
-        </div>
+        <fieldset class="fieldset">
+          <legend class="fieldset-legend">{{ $t('invoice.dueDate') }}</legend>
+          <UiAppDatePicker v-model="form.dueDate" />
+        </fieldset>
 
         <!-- VAT toggle + rate -->
         <div class="flex items-center gap-4 mt-2">
@@ -49,15 +43,14 @@
             <span class="text-sm">{{ $t('invoice.includeVat') }}</span>
             <input v-model="form.includeVat" type="checkbox" class="toggle toggle-primary toggle-sm" />
           </label>
-          <div v-if="form.includeVat" class="flex flex-col w-32">
-            <input
-              v-model.number="form.taxRate"
-              type="number"
-              min="0"
-              max="100"
-              step="0.01"
-              class="input-sm"
-              :placeholder="$t('invoice.vatRate')"
+          <div v-if="form.includeVat" class="w-32">
+            <UiAppNumberInput
+              v-model="form.taxRate"
+              :min="0"
+              :max="100"
+              :step="0.5"
+              size="sm"
+              layout="right"
             />
           </div>
         </div>
@@ -84,12 +77,13 @@
                 :placeholder="$t('common.description')"
               />
             </div>
-            <div class="flex flex-col w-28">
-              <input
-                v-model.number="item.amount"
-                type="number"
-                class="input-sm w-full"
-                :placeholder="$t('common.amount')"
+            <div class="w-28">
+              <UiAppNumberInput
+                v-model="item.amount"
+                :min="0"
+                :step="100"
+                size="sm"
+                layout="right"
               />
             </div>
             <button

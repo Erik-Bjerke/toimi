@@ -45,9 +45,9 @@
     <div v-if="step === 2" class="space-y-4">
       <h2 class="text-lg font-semibold">Select Date &amp; Time</h2>
 
-      <div class="flex flex-col">
-        <label class="label"><span class="text-sm">Date</span></label>
-        <input v-model="dateInput" type="date" class="input-sm w-full" />
+      <fieldset class="fieldset">
+        <legend class="fieldset-legend">Date</legend>
+        <UiAppDatePicker v-model="dateInput" size="sm" placeholder="Pick a date" />
         <button
           v-if="dateInput && !form.dates.includes(dateInput)"
           type="button"
@@ -56,7 +56,7 @@
         >
           + Add date
         </button>
-      </div>
+      </fieldset>
 
       <div v-if="form.dates.length" class="flex flex-wrap gap-2">
         <span v-for="(d, i) in form.dates" :key="d" class="badge badge-outline gap-1">
