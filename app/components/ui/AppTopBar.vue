@@ -13,14 +13,31 @@
       <Icon name="heroicons:chevron-left" class="w-5 h-5" />
     </button>
 
-    <!-- Section title -->
-    <h1 class="text-base font-semibold truncate select-none tracking-tight">{{ sectionTitle }}</h1>
-
-    <div class="flex-1" />
+    <!-- Section title + company context -->
+    <div class="min-w-0 flex-1">
+      <h1 class="text-base font-semibold truncate select-none tracking-tight leading-tight">{{ sectionTitle }}</h1>
+      <p
+        v-if="companyName && !isSuperAdminRoute"
+        class="text-[11px] text-base-content/40 truncate leading-tight"
+      >
+        {{ companyName }}
+      </p>
+    </div>
 
     <!-- Right actions -->
     <div class="flex items-center gap-1">
+      <!-- Notifications bell (non-super-admin) -->
+      <NuxtLink
+        v-if="!isSuperAdminRoute"
+        to="/settings/notifications"
+        class="btn btn-ghost btn-sm btn-circle"
+        aria-label="Notifications"
+      >
+        <Icon name="heroicons:bell" class="w-5 h-5" />
+      </NuxtLink>
+
       <UiThemeToggle />
+
       <button
         class="btn btn-ghost btn-sm btn-circle hidden lg:inline-flex"
         aria-label="Toggle sidebar"
@@ -36,9 +53,13 @@
 const router = useRouter()
 const route = useRoute()
 const { open, toggleSidebar } = useSidebar()
-const { isAdmin, isStaff, isClient, isGuest } = usePermissions()
+const { isAdmin, isStaff, isClient, isGuest, activeMembership } = usePermissions()
 const { navItems } = useNavigation()
 const isDesktop = useMediaQuery('(min-width: 1024px)')
+
+const isSuperAdminRoute = computed(() => route.path.startsWith('/super-admin'))
+
+const companyName = computed(() => activeMembership.value?.company_name || '')
 
 /** Super admin nav items (separate auth, not in useNavigation) */
 const superAdminNavItems = [
@@ -57,8 +78,7 @@ const superAdminNavItems = [
 /** Derive the current section title from nav items by matching the route */
 const sectionTitle = computed(() => {
   const path = route.path
-  const isSuperAdminRoute = path.startsWith('/super-admin')
-  const items = isSuperAdminRoute ? superAdminNavItems : navItems.value
+  const items = isSuperAdminRoute.value ? superAdminNavItems : navItems.value
   const sorted = [...items].sort((a, b) => b.to.length - a.to.length)
   const match = sorted.find((item) => path === item.to || path.startsWith(item.to + '/'))
   return match?.label || ''
@@ -67,14 +87,14 @@ const sectionTitle = computed(() => {
 const globalHomePaths = ['/', '/index']
 
 const mobileMainPaths = computed(() => {
-  if (route.path.startsWith('/super-admin')) return ['/super-admin', '/super-admin/companies', '/super-admin/users', '/super-admin/system']
+  if (isSuperAdminRoute.value) return ['/super-admin', '/super-admin/companies', '/super-admin/users', '/super-admin/system']
   if (isAdmin.value || isStaff.value) return ['/bookings', '/clients', '/services', '/staff']
   if (isClient.value || isGuest.value) return ['/bookings', '/bookings/new', '/resources', '/chat']
   return []
 })
 
 const desktopHomePaths = computed(() => {
-  if (route.path.startsWith('/super-admin')) return ['/super-admin']
+  if (isSuperAdminRoute.value) return ['/super-admin']
   return ['/bookings']
 })
 

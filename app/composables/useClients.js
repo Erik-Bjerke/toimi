@@ -109,7 +109,7 @@ export function useClients() {
    */
   async function deleteClient(clientId) {
     await $fetch(`/api/user/${clientId}`, { method: 'DELETE' })
-    clients.value = clients.value.filter((c) => c.id !== clientId && c.membership_id !== clientId)
+    clients.value = clients.value.filter((c) => c.user_id !== clientId && c.id !== clientId && c.membership_id !== clientId)
   }
 
   /**

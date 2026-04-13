@@ -41,7 +41,7 @@
           :events-on-month-view="false"
           :min-date="minDate"
           :max-date="maxDate"
-          locale="en"
+          :locale="vuecalEn"
           xsmall
           @cell-click="onCellClick"
         />
@@ -57,6 +57,7 @@
  */
 import VueCal from 'vue-cal'
 import 'vue-cal/dist/vuecal.css'
+import vuecalEn from 'vue-cal/dist/i18n/en.es.js'
 
 const props = defineProps({
   modelValue: { type: String, default: '' },

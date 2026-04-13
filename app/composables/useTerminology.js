@@ -17,7 +17,7 @@ export function useTerminology() {
    */
   function term(key, fallbackI18nKey) {
     if (overrides.value[key]) return overrides.value[key]
-    if (fallbackI18nKey) return t(fallbackI18nKey)
+    if (fallbackI18nKey) return fallbackI18nKey
     return t(key)
   }
 

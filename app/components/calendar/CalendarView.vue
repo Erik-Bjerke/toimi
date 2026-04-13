@@ -11,7 +11,7 @@
       :time-step="30"
       events-on-month-view="short"
       :transitions="true"
-      locale="en"
+      :locale="vuecalEn"
       @cell-click="onCellClick"
       @event-focus="onEventClick"
       @view-change="onViewChange"
@@ -51,6 +51,7 @@
  */
 import VueCal from 'vue-cal'
 import 'vue-cal/dist/vuecal.css'
+import vuecalEn from 'vue-cal/dist/i18n/en.es.js'
 
 const props = defineProps({
   sessions: { type: Array, default: () => [] },

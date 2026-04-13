@@ -93,6 +93,7 @@ definePageMeta({
 
 const { isAdmin } = usePermissions()
 const { payouts, incomingPayout, loading, fetchPayouts, fetchIncomingPayout, createPayout } = usePayouts()
+const toast = useToast()
 
 const pendingTotal = computed(() => {
   return payouts.value
@@ -106,6 +107,14 @@ const paidTotal = computed(() => {
     .reduce((sum, p) => sum + (p.amount || 0), 0)
 })
 
+// Refetch data when company changes
+useCompanyReactive(() => {
+  if (isAdmin.value) {
+    fetchPayouts()
+    fetchIncomingPayout()
+  }
+})
+
 onMounted(async () => {
   if (isAdmin.value) {
     await Promise.all([fetchPayouts(), fetchIncomingPayout()])
@@ -113,8 +122,13 @@ onMounted(async () => {
 })
 
 async function handleRequestPayout() {
-  await createPayout()
-  await Promise.all([fetchPayouts(), fetchIncomingPayout()])
+  try {
+    await createPayout()
+    await Promise.all([fetchPayouts(), fetchIncomingPayout()])
+    toast.success('Payout requested successfully')
+  } catch (err) {
+    toast.error(err?.data?.message || 'Failed to request payout')
+  }
 }
 
 function formatCurrency(amount) {

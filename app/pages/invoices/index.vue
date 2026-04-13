@@ -1,13 +1,17 @@
 <template>
   <div class="p-4 max-w-5xl mx-auto space-y-6">
     <div class="flex items-center justify-between">
-      <h1 class="text-2xl font-bold">{{ $t('invoice.invoices') }}</h1>
+      <div>
+        <h1 class="text-xl font-bold tracking-tight">{{ $t('invoice.invoices') }}</h1>
+        <p v-if="invoices.length" class="text-xs text-base-content/40 mt-0.5">{{ invoices.length }} invoices</p>
+      </div>
       <NuxtLink
         v-if="canCreate"
         to="/invoices/new"
-        class="btn btn-primary btn-sm"
+        class="btn btn-primary btn-sm gap-1"
       >
-        + {{ $t('invoice.createInvoice') }}
+        <Icon name="heroicons:plus" class="w-4 h-4" />
+        {{ $t('invoice.createInvoice') }}
       </NuxtLink>
     </div>
 
@@ -18,10 +22,10 @@
 
     <template v-else>
       <!-- Filters -->
-      <div class="flex flex-col sm:flex-row gap-3">
+      <div class="flex flex-col sm:flex-row gap-2">
         <select
           v-model="statusFilter"
-          class="select w-full sm:w-48"
+          class="select select-sm w-full sm:w-48"
           @change="loadInvoices"
         >
           <option value="">{{ $t('invoice.allStatuses') }}</option>
@@ -52,41 +56,54 @@
       </div>
 
       <!-- Empty state -->
-      <div v-else-if="!invoices.length" class="text-center py-12 text-base-content/50">
-        <p>{{ $t('common.noResults') }}</p>
+      <div v-else-if="!invoices.length" class="card bg-base-100 shadow-sm">
+        <div class="card-body items-center text-center py-16">
+          <div class="w-12 h-12 rounded-full bg-base-200 flex items-center justify-center mb-2">
+            <Icon name="heroicons:document-text" class="w-6 h-6 text-base-content/30" />
+          </div>
+          <p class="text-base-content/50 text-sm">{{ $t('common.noResults') }}</p>
+        </div>
       </div>
 
       <!-- Invoices table -->
-      <div v-else class="overflow-x-auto">
-        <table class="table table-zebra w-full">
-          <thead>
-            <tr>
-              <th>{{ $t('invoice.client') }}</th>
-              <th>{{ $t('common.status') }}</th>
-              <th>{{ $t('common.total') }}</th>
-              <th>{{ $t('invoice.dueDate') }}</th>
-              <th>{{ $t('invoice.createdDate') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="inv in invoices"
-              :key="inv.id"
-              class="hover:bg-base-200 cursor-pointer"
-              @click="navigateTo(`/invoices/${inv.id}`)"
-            >
-              <td class="font-medium">{{ inv.user_name || inv.user_id }}</td>
-              <td>
-                <span class="badge badge-sm" :class="statusBadgeClass(inv.status)">
-                  {{ $t(`invoice.${inv.status}`) }}
-                </span>
-              </td>
-              <td>{{ formatCurrency(inv.total) }}</td>
-              <td>{{ inv.due_date ? formatDate(inv.due_date) : '—' }}</td>
-              <td>{{ formatDate(inv.created_at) }}</td>
-            </tr>
-          </tbody>
-        </table>
+      <div v-else class="card bg-base-100 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="table table-sm">
+            <thead>
+              <tr class="text-xs text-base-content/50 uppercase tracking-wider">
+                <th>{{ $t('invoice.client') }}</th>
+                <th>{{ $t('common.status') }}</th>
+                <th>{{ $t('common.total') }}</th>
+                <th class="hidden sm:table-cell">{{ $t('invoice.dueDate') }}</th>
+                <th class="hidden md:table-cell">{{ $t('invoice.createdDate') }}</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="inv in invoices"
+                :key="inv.id"
+                class="hover:bg-base-200/50 transition-colors cursor-pointer"
+                @click="navigateTo(`/invoices/${inv.id}`)"
+              >
+                <td class="font-medium text-sm">{{ inv.user_name || inv.user_id }}</td>
+                <td>
+                  <span class="badge badge-xs badge-soft" :class="statusBadgeClass(inv.status)">
+                    {{ $t(`invoice.${inv.status}`) }}
+                  </span>
+                </td>
+                <td class="tabular-nums text-sm">{{ formatCurrency(inv.total) }}</td>
+                <td class="hidden sm:table-cell text-sm text-base-content/60">{{ inv.due_date ? formatDate(inv.due_date) : '—' }}</td>
+                <td class="hidden md:table-cell text-sm text-base-content/60">{{ formatDate(inv.created_at) }}</td>
+                <td>
+                  <NuxtLink :to="`/invoices/${inv.id}`" class="btn btn-ghost btn-xs">
+                    <Icon name="heroicons:chevron-right" class="w-4 h-4" />
+                  </NuxtLink>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </template>
   </div>
@@ -108,6 +125,13 @@ const canCreate = computed(() => canAccess(PERMISSIONS.INVOICES.CREATE))
 const statusFilter = ref('')
 const startDate = ref('')
 const endDate = ref('')
+
+// Refetch data when company changes
+useCompanyReactive(() => {
+  if (canView.value) {
+    loadInvoices()
+  }
+})
 
 onMounted(() => {
   if (canView.value) {

@@ -1,13 +1,14 @@
 <template>
   <div class="p-4 max-w-5xl mx-auto space-y-6">
     <div class="flex items-center justify-between">
-      <h1 class="text-2xl font-bold">{{ $t('recurring.recurringBookings') }}</h1>
+      <h1 class="text-xl font-bold tracking-tight">{{ $t('recurring.recurringBookings') }}</h1>
       <button
         v-if="canCreate && recurringEnabled"
-        class="btn btn-primary btn-sm"
+        class="btn btn-primary btn-sm gap-1"
         @click="showCreateForm = !showCreateForm"
       >
-        + {{ $t('recurring.createMandate') }}
+        <Icon name="heroicons:plus" class="w-4 h-4" />
+        {{ $t('recurring.createMandate') }}
       </button>
     </div>
 
@@ -30,10 +31,10 @@
       />
 
       <!-- Filters -->
-      <div class="flex flex-col sm:flex-row gap-3">
+      <div class="flex flex-col sm:flex-row gap-2">
         <select
           v-model="enabledFilter"
-          class="select w-full sm:w-48"
+          class="select select-sm w-full sm:w-48"
           @change="loadMandates"
         >
           <option value="">{{ $t('recurring.allStatuses') }}</option>
@@ -48,8 +49,13 @@
       </div>
 
       <!-- Empty state -->
-      <div v-else-if="!mandates.length" class="text-center py-12 text-base-content/50">
-        <p>{{ $t('common.noResults') }}</p>
+      <div v-else-if="!mandates.length" class="card bg-base-100 shadow-sm">
+        <div class="card-body items-center text-center py-16">
+          <div class="w-12 h-12 rounded-full bg-base-200 flex items-center justify-center mb-2">
+            <Icon name="heroicons:arrow-path" class="w-6 h-6 text-base-content/30" />
+          </div>
+          <p class="text-base-content/50 text-sm">{{ $t('common.noResults') }}</p>
+        </div>
       </div>
 
       <!-- Mandate cards -->
@@ -78,6 +84,7 @@ const { t } = useI18n()
 const { mandates, loading, fetchMandates, stopMandate, createMandate } = useRecurring()
 const { canAccess, PERMISSIONS } = usePermissions()
 const { company, fetchCompany } = useCompany()
+const toast = useToast()
 
 const canView = computed(() => canAccess(PERMISSIONS.RECURRING.VIEW))
 const canCreate = computed(() => canAccess(PERMISSIONS.RECURRING.CREATE))
@@ -88,6 +95,13 @@ const recurringEnabled = computed(() => company.value?.recurring_bookings_enable
 
 const enabledFilter = ref('')
 const showCreateForm = ref(false)
+
+// Refetch data when company changes
+useCompanyReactive(() => {
+  if (canView.value) {
+    loadMandates()
+  }
+})
 
 onMounted(async () => {
   if (!company.value) {
@@ -110,8 +124,9 @@ async function handleStop(id) {
   try {
     await stopMandate(id)
     await loadMandates()
+    toast.success('Recurring booking stopped')
   } catch (err) {
-    console.error('Failed to stop mandate:', err)
+    toast.error(err?.data?.message || 'Failed to stop recurring booking')
   }
 }
 
@@ -120,8 +135,9 @@ async function handleCreate(data) {
     await createMandate(data)
     showCreateForm.value = false
     await loadMandates()
+    toast.success('Recurring booking created')
   } catch (err) {
-    console.error('Failed to create mandate:', err)
+    toast.error(err?.data?.message || 'Failed to create recurring booking')
   }
 }
 </script>

@@ -205,14 +205,17 @@ export async function listClients(companyId, opts = {}) {
   `
 
   const rows = await sql`
-    SELECT u.id, u.name, u.phone, u.email, u.photo,
-           m.id AS membership_id, m.address, m.city, m.postcode,
+    SELECT u.id AS user_id, u.name AS user_name, u.phone AS user_phone,
+           u.email AS user_email, u.photo AS user_photo,
+           m.id AS membership_id, m.id AS id, m.address, m.city, m.postcode,
            m.emergency_name, m.emergency_number, m.emergency_email,
            m.can_book, m.default_staff_id, m.color, m.group_id,
            m.enabled, m.notes_searchable, m.notes_non_searchable,
-           m.created_at AS membership_created_at, m.updated_at AS membership_updated_at
+           m.created_at AS membership_created_at, m.updated_at AS membership_updated_at,
+           g.name AS group_name
     FROM auth.company_memberships m
     JOIN auth.users u ON u.id = m.user_id
+    LEFT JOIN app.clients_groups g ON g.id = m.group_id
     WHERE ${where}
     ORDER BY u.name ASC
     LIMIT ${limit} OFFSET ${offset}
@@ -304,8 +307,9 @@ export async function searchClients(companyId, query, opts = {}) {
 
   return sql`
     SELECT DISTINCT ON (u.id)
-      u.id, u.name, u.phone, u.email, u.photo,
-      m.id AS membership_id, m.address, m.city, m.postcode,
+      u.id AS user_id, u.name AS user_name, u.phone AS user_phone,
+      u.email AS user_email, u.photo AS user_photo,
+      m.id AS membership_id, m.id AS id, m.address, m.city, m.postcode,
       m.can_book, m.default_staff_id, m.group_id, m.enabled,
       GREATEST(
         similarity(u.name, ${query}),

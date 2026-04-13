@@ -1,6 +1,6 @@
 <template>
-  <div class="p-4 max-w-5xl mx-auto">
-    <h1 class="text-2xl font-bold mb-6">Settings</h1>
+  <div class="p-4 lg:p-6 max-w-5xl mx-auto">
+    <h1 class="text-xl font-bold tracking-tight mb-5">Settings</h1>
 
     <div class="flex flex-col lg:flex-row gap-6">
       <!-- Settings sub-navigation -->
@@ -34,22 +34,29 @@ definePageMeta({
   middleware: 'auth',
 })
 
-const { isAdmin } = usePermissions()
+const { isAdmin, canAccess, PERMISSIONS } = usePermissions()
 
 const settingsNav = computed(() => {
-  if (!isAdmin.value) {
-    return [
-      { label: 'Notifications', icon: 'heroicons:bell', to: '/settings/notifications' },
-    ]
+  const items = []
+
+  if (canAccess(PERMISSIONS.SETTINGS.EDIT_COMPANY)) {
+    items.push({ label: 'Business Details', icon: 'heroicons:building-storefront', to: '/settings/company' })
+  }
+  if (canAccess(PERMISSIONS.SETTINGS.EDIT_APP)) {
+    items.push({ label: 'Application', icon: 'heroicons:cog-6-tooth', to: '/settings/app' })
+  }
+  if (canAccess(PERMISSIONS.SETTINGS.VIEW)) {
+    items.push({ label: 'Chat', icon: 'heroicons:chat-bubble-left-right', to: '/settings/chat' })
   }
 
-  return [
-    { label: 'Business Details', icon: 'heroicons:building-storefront', to: '/settings/company' },
-    { label: 'Application', icon: 'heroicons:cog-6-tooth', to: '/settings/app' },
-    { label: 'Chat', icon: 'heroicons:chat-bubble-left-right', to: '/settings/chat' },
-    { label: 'Notifications', icon: 'heroicons:bell', to: '/settings/notifications' },
-    { label: 'Subscription', icon: 'heroicons:sparkles', to: '/settings/subscription' },
-  ]
+  // Notifications is always visible for authenticated users
+  items.push({ label: 'Notifications', icon: 'heroicons:bell', to: '/settings/notifications' })
+
+  if (canAccess(PERMISSIONS.SETTINGS.EDIT_SUBSCRIPTION)) {
+    items.push({ label: 'Subscription', icon: 'heroicons:sparkles', to: '/settings/subscription' })
+  }
+
+  return items
 })
 
 const route = useRoute()

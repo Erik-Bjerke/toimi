@@ -8,7 +8,7 @@
       </template>
       <!-- Non-admin: show disabled message -->
       <template v-else>
-        <p class="text-2xl font-bold">Chat disabled by company</p>
+        <p class="text-lg font-bold">Chat disabled by company</p>
       </template>
     </div>
   </div>

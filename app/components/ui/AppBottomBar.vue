@@ -36,11 +36,14 @@
 
 <script setup>
 const { toggleSidebar } = useSidebar()
-const { isAdmin, isStaff, isClient, isGuest } = usePermissions()
+const { isAdmin, isStaff, isClient, isGuest, canAccess, PERMISSIONS } = usePermissions()
 
 const route = useRoute()
 
-/** Bottom bar shows only the top 4 most-used items per role */
+/**
+ * Bottom bar shows only the top 4 most-used items per role.
+ * Staff members are filtered by their actual permissions.
+ */
 const bottomItems = computed(() => {
   if (route.path.startsWith('/super-admin')) {
     return [
@@ -50,13 +53,25 @@ const bottomItems = computed(() => {
       { label: 'System', icon: 'heroicons:server-stack', to: '/super-admin/system' },
     ]
   }
-  if (isAdmin.value || isStaff.value) {
+  if (isAdmin.value) {
     return [
       { label: 'Bookings', icon: 'heroicons:calendar-days', to: '/bookings' },
       { label: 'Clients', icon: 'heroicons:user-group', to: '/clients' },
       { label: 'Services', icon: 'heroicons:wrench-screwdriver', to: '/services' },
       { label: 'Team', icon: 'heroicons:users', to: '/staff' },
     ]
+  }
+  if (isStaff.value) {
+    // Staff: only show items they have permission for
+    const candidates = [
+      { label: 'Bookings', icon: 'heroicons:calendar-days', to: '/bookings', perm: PERMISSIONS.BOOKINGS.VIEW },
+      { label: 'Clients', icon: 'heroicons:user-group', to: '/clients', perm: PERMISSIONS.CLIENTS.VIEW },
+      { label: 'Services', icon: 'heroicons:wrench-screwdriver', to: '/services', perm: PERMISSIONS.SERVICES.VIEW },
+      { label: 'Team', icon: 'heroicons:users', to: '/staff', perm: PERMISSIONS.TEAM.VIEW },
+      { label: 'Invoices', icon: 'heroicons:document-text', to: '/invoices', perm: PERMISSIONS.INVOICES.VIEW },
+      { label: 'Chat', icon: 'heroicons:chat-bubble-left-right', to: '/chat', perm: PERMISSIONS.CHAT.VIEW },
+    ]
+    return candidates.filter((item) => canAccess(item.perm)).slice(0, 4)
   }
   if (isClient.value || isGuest.value) {
     return [

@@ -53,8 +53,8 @@
           <p class="text-sm">{{ session.assigned_staff_name }}</p>
         </div>
 
-        <!-- Payment info -->
-        <div v-if="session.payment_method || session.price != null" class="card bg-base-100 border border-base-300 p-4">
+        <!-- Payment info (permission-gated) -->
+        <div v-if="canViewPayments && (session.payment_method || session.price != null)" class="card bg-base-100 border border-base-300 p-4">
           <h3 class="text-sm font-semibold mb-2">Payment</h3>
           <div class="text-sm space-y-1">
             <p v-if="session.payment_method">Method: {{ session.payment_method }}</p>
@@ -138,13 +138,15 @@ const route = useRoute()
 const { fetchSession, currentSession, loading, transitionStatus, cancelSession } = useServiceSessions()
 const { canAccess, PERMISSIONS, isAdmin, isStaff } = usePermissions()
 const { flowTimeLabel, flowStatusLabel } = useTerminology()
+const toast = useToast()
 
 const session = computed(() => currentSession.value)
 const error = ref('')
 const transitioning = ref(false)
 const cancelling = ref(false)
 
-const canEdit = computed(() => isAdmin.value || isStaff.value || canAccess(PERMISSIONS.BOOKINGS.EDIT))
+const canEdit = computed(() => canAccess(PERMISSIONS.BOOKINGS.EDIT))
+const canViewPayments = computed(() => canAccess(PERMISSIONS.BOOKINGS.VIEW_PAYMENTS))
 const canCancel = computed(() => {
   if (!session.value) return false
   if (session.value.status === 'cancelled' || session.value.status === 'completed') return false
@@ -191,8 +193,9 @@ async function doTransition(newStatus) {
   transitioning.value = true
   try {
     await transitionStatus(session.value.id, newStatus)
+    toast.success(`Status updated to ${flowStatusLabel(session.value.booking_flow_type, newStatus)}`)
   } catch (err) {
-    error.value = err?.data?.message || err?.message || 'Transition failed.'
+    toast.error(err?.data?.message || err?.message || 'Transition failed')
   } finally {
     transitioning.value = false
   }
@@ -202,8 +205,9 @@ async function doCancel() {
   cancelling.value = true
   try {
     await cancelSession(session.value.id)
+    toast.success('Session cancelled')
   } catch (err) {
-    error.value = err?.data?.message || err?.message || 'Cancel failed.'
+    toast.error(err?.data?.message || err?.message || 'Cancel failed')
   } finally {
     cancelling.value = false
   }

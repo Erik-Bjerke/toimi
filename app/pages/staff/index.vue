@@ -1,7 +1,10 @@
 <template>
   <div class="p-4 lg:p-6 max-w-5xl mx-auto space-y-5">
     <div class="flex items-center justify-between">
-      <h1 class="text-xl font-bold tracking-tight">Team</h1>
+      <div>
+        <h1 class="text-xl font-bold tracking-tight">Team</h1>
+        <p v-if="staffTotal > 0" class="text-xs text-base-content/40 mt-0.5">{{ staffTotal }} members</p>
+      </div>
       <NuxtLink v-if="canCreate" to="/staff/new" class="btn btn-primary btn-sm gap-1">
         <Icon name="heroicons:plus" class="w-4 h-4" />
         New Staff
@@ -82,7 +85,7 @@
                   <span v-else class="badge badge-xs badge-soft badge-success">Active</span>
                 </td>
                 <td>
-                  <NuxtLink :to="`/staff/${member.id}`" class="btn btn-ghost btn-xs">
+                  <NuxtLink v-if="canEdit" :to="`/staff/${member.id}`" class="btn btn-ghost btn-xs">
                     <Icon name="heroicons:chevron-right" class="w-4 h-4" />
                   </NuxtLink>
                 </td>
@@ -119,6 +122,7 @@ const { canAccess, PERMISSIONS } = usePermissions()
 
 const canView = computed(() => canAccess(PERMISSIONS.TEAM.VIEW))
 const canCreate = computed(() => canAccess(PERMISSIONS.TEAM.CREATE))
+const canEdit = computed(() => canAccess(PERMISSIONS.TEAM.EDIT))
 
 const searchQuery = ref('')
 const pageSize = 50
@@ -127,6 +131,13 @@ const currentPage = ref(1)
 const totalPages = computed(() => Math.max(1, Math.ceil(staffTotal.value / pageSize)))
 
 let searchTimer = null
+
+// Refetch data when company changes
+useCompanyReactive(() => {
+  if (canView.value) {
+    loadStaff()
+  }
+})
 
 onMounted(async () => {
   if (canView.value) {

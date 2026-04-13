@@ -2,8 +2,15 @@
   <div class="p-4 lg:p-6 max-w-5xl mx-auto space-y-5">
     <!-- Header -->
     <div class="flex items-center justify-between">
-      <h1 class="text-xl font-bold tracking-tight">Clients</h1>
+      <div>
+        <h1 class="text-xl font-bold tracking-tight">Clients</h1>
+        <p v-if="clientsTotal > 0" class="text-xs text-base-content/40 mt-0.5">{{ clientsTotal }} total</p>
+      </div>
       <div class="flex gap-2">
+        <button v-if="canExport && clients.length" class="btn btn-ghost btn-sm gap-1" @click="handleExport">
+          <Icon name="heroicons:arrow-down-tray" class="w-4 h-4" />
+          Export
+        </button>
         <NuxtLink v-if="canCreate" to="/clients/bulk-add" class="btn btn-ghost btn-sm">Bulk Add</NuxtLink>
         <NuxtLink v-if="canCreate" to="/clients/new" class="btn btn-primary btn-sm gap-1">
           <Icon name="heroicons:plus" class="w-4 h-4" />
@@ -74,15 +81,15 @@
               </tr>
             </thead>
             <tbody>
-              <tr v-for="client in clients" :key="client.id || client.membership_id" class="hover:bg-base-200/50 transition-colors">
+              <tr v-for="client in clients" :key="client.membership_id || client.id" class="hover:bg-base-200/50 transition-colors">
                 <td>
                   <div class="flex items-center gap-3">
                     <div class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold shrink-0 overflow-hidden">
                       <img v-if="client.user_photo || client.photo" :src="client.user_photo || client.photo" class="w-full h-full object-cover" loading="lazy" alt="" />
                       <span v-else>{{ clientInitials(client) }}</span>
                     </div>
-                    <NuxtLink :to="`/clients/${client.id || client.membership_id}`" class="font-medium text-sm hover:text-primary transition-colors">
-                      {{ client.user_name || client.name }}
+                    <NuxtLink :to="`/clients/${client.user_id || client.id}`" class="font-medium text-sm hover:text-primary transition-colors">
+                      {{ client.user_name || client.name || 'Unnamed' }}
                     </NuxtLink>
                   </div>
                 </td>
@@ -93,10 +100,11 @@
                     <span v-if="client.enabled === false" class="badge badge-xs badge-soft badge-error">Disabled</span>
                     <span v-else class="badge badge-xs badge-soft badge-success">Active</span>
                     <span v-if="client.can_book === false" class="badge badge-xs badge-soft badge-warning">No booking</span>
+                    <span v-if="client.group_name" class="badge badge-xs badge-ghost">{{ client.group_name }}</span>
                   </div>
                 </td>
                 <td>
-                  <NuxtLink :to="`/clients/${client.id || client.membership_id}`" class="btn btn-ghost btn-xs">
+                  <NuxtLink v-if="canEdit" :to="`/clients/${client.user_id || client.id}`" class="btn btn-ghost btn-xs">
                     <Icon name="heroicons:chevron-right" class="w-4 h-4" />
                   </NuxtLink>
                 </td>
@@ -133,6 +141,8 @@ const { canAccess, PERMISSIONS } = usePermissions()
 
 const canView = computed(() => canAccess(PERMISSIONS.CLIENTS.VIEW))
 const canCreate = computed(() => canAccess(PERMISSIONS.CLIENTS.CREATE))
+const canEdit = computed(() => canAccess(PERMISSIONS.CLIENTS.EDIT))
+const canExport = computed(() => canAccess(PERMISSIONS.CLIENTS.EXPORT))
 
 const searchQuery = ref('')
 const selectedGroupId = ref('')
@@ -144,6 +154,14 @@ const groupOptions = computed(() => groups.value.map((g) => ({ value: g.id, labe
 const totalPages = computed(() => Math.max(1, Math.ceil(clientsTotal.value / pageSize)))
 
 let searchTimer = null
+
+// Refetch data when company changes
+useCompanyReactive(() => {
+  if (canView.value) {
+    loadClients()
+    fetchGroups()
+  }
+})
 
 onMounted(async () => {
   if (canView.value) {
@@ -180,5 +198,21 @@ function clientInitials(client) {
   const name = client.user_name || client.name || ''
   if (!name) return '?'
   return name.split(' ').map((w) => w[0]).join('').toUpperCase().slice(0, 2)
+}
+
+async function handleExport() {
+  const toast = useToast()
+  try {
+    const data = await $fetch('/api/user/export', { responseType: 'blob' })
+    const url = URL.createObjectURL(data)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'clients-export.csv'
+    a.click()
+    URL.revokeObjectURL(url)
+    toast.success('Clients exported successfully')
+  } catch (err) {
+    toast.error(err?.data?.message || 'Failed to export clients')
+  }
 }
 </script>

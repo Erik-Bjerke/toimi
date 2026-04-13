@@ -92,10 +92,18 @@ definePageMeta({
 
 const { services, loading, fetchServices, updateService, reorderServices } = useServices()
 const { canAccess, PERMISSIONS } = usePermissions()
+const toast = useToast()
 
 const canView = computed(() => canAccess(PERMISSIONS.SERVICES.VIEW))
 const canCreate = computed(() => canAccess(PERMISSIONS.SERVICES.CREATE))
 const canEdit = computed(() => canAccess(PERMISSIONS.SERVICES.EDIT))
+
+// Refetch data when company changes
+useCompanyReactive(() => {
+  if (canView.value) {
+    fetchServices()
+  }
+})
 
 onMounted(async () => {
   if (canView.value) {
@@ -133,8 +141,9 @@ async function toggleEnabled(svc) {
   try {
     await updateService(svc.id, { name: svc.name, enabled: !svc.enabled })
     svc.enabled = !svc.enabled
+    toast.success(`${svc.name} ${svc.enabled ? 'enabled' : 'disabled'}`)
   } catch (err) {
-    console.error('Failed to toggle service:', err)
+    toast.error(err?.data?.message || 'Failed to update service')
   }
 }
 
@@ -162,7 +171,7 @@ async function onDrop() {
   try {
     await reorderServices(items)
   } catch (err) {
-    console.error('Failed to reorder:', err)
+    toast.error('Failed to save order')
   }
 }
 </script>

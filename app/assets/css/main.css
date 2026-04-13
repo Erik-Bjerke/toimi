@@ -112,6 +112,36 @@ html {
   }
 }
 
+/* Smooth page content fade-in */
+@utility animate-fade-in {
+  animation: fadeIn 0.2s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Press-down effect for interactive cards */
+@utility press-scale {
+  transition: transform 0.1s ease, box-shadow 0.15s ease;
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+/* Subtle skeleton loading shimmer */
+@utility shimmer {
+  background: linear-gradient(90deg, transparent 0%, oklch(var(--b3) / 0.5) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
 /* ── vue-cal: minimal theme integration ── */
 /* Only override colors to match the app theme. Let vue-cal handle its own layout. */
 

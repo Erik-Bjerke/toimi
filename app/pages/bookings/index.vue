@@ -90,12 +90,23 @@ const {
 const { dayCounts, fetchDayCounts, dateRange } = useLineDayPicker()
 const { setContextualControls } = useSidebar()
 const { services, fetchServices } = useServices()
+const { canAccess, PERMISSIONS } = usePermissions()
+
+const canView = computed(() => canAccess(PERMISSIONS.BOOKINGS.VIEW))
 
 // Filter state
 const staffFilter = ref('')
 const serviceFilter = ref('')
 const showCancelled = ref(false)
 const stickyCalendar = ref(true)
+
+// Refetch data when company changes
+useCompanyReactive(() => {
+  if (canView.value) {
+    loadData()
+    fetchServices()
+  }
+})
 
 const isListMode = computed(() => viewMode.value === 'list' || viewMode.value === 'compact')
 

@@ -4,6 +4,7 @@
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>
+    <UiToastContainer />
     <UiOfflineIndicator />
     <UiGoToTop />
   </div>

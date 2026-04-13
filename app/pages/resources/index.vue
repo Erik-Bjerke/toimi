@@ -1,26 +1,33 @@
 <template>
-  <div class="p-4 max-w-4xl mx-auto space-y-6">
+  <div class="p-4 lg:p-6 max-w-4xl mx-auto space-y-5">
     <div class="flex items-center justify-between">
-      <h1 class="text-2xl font-bold">{{ term('resource_plural', 'Resources') }}</h1>
-      <NuxtLink v-if="canCreate" to="/resources/new" class="btn btn-primary btn-sm">
-        + New {{ term('resource', 'Resource') }}
+      <h1 class="text-xl font-bold tracking-tight">{{ term('resource_plural', 'Resources') }}</h1>
+      <NuxtLink v-if="canCreate" to="/resources/new" class="btn btn-primary btn-sm gap-1">
+        <Icon name="heroicons:plus" class="w-4 h-4" />
+        New {{ term('resource', 'Resource') }}
       </NuxtLink>
     </div>
 
     <!-- Forbidden -->
     <div v-if="!canView" class="alert alert-error">
+      <Icon name="heroicons:shield-exclamation" class="w-5 h-5" />
       <span>You do not have permission to view {{ term('resource_plural', 'resources') }}.</span>
     </div>
 
-    <div v-else-if="loading" class="flex justify-center py-12">
-      <span class="loading loading-spinner loading-lg" />
+    <div v-else-if="loading" class="flex justify-center py-16">
+      <span class="loading loading-spinner loading-md text-primary" />
     </div>
 
-    <div v-else-if="!resources.length" class="text-center py-12 text-base-content/50">
-      <p>No {{ term('resource_plural', 'resources') }} yet.</p>
-      <NuxtLink v-if="canCreate" to="/resources/new" class="btn btn-primary btn-sm mt-4">
-        Add your first {{ term('resource', 'resource') }}
-      </NuxtLink>
+    <div v-else-if="!resources.length" class="card bg-base-100 shadow-sm">
+      <div class="card-body items-center text-center py-16">
+        <div class="w-12 h-12 rounded-full bg-base-200 flex items-center justify-center mb-2">
+          <Icon name="heroicons:heart" class="w-6 h-6 text-base-content/30" />
+        </div>
+        <p class="text-base-content/50 text-sm">No {{ term('resource_plural', 'resources') }} yet.</p>
+        <NuxtLink v-if="canCreate" to="/resources/new" class="btn btn-primary btn-sm mt-3">
+          Add your first {{ term('resource', 'resource') }}
+        </NuxtLink>
+      </div>
     </div>
 
     <!-- Resource cards -->
@@ -69,6 +76,13 @@ const { term } = useTerminology()
 
 const canView = computed(() => canAccess(PERMISSIONS.RESOURCES.VIEW))
 const canCreate = computed(() => canAccess(PERMISSIONS.RESOURCES.CREATE))
+
+// Refetch data when company changes
+useCompanyReactive(() => {
+  if (canView.value) {
+    fetchResources()
+  }
+})
 
 onMounted(async () => {
   if (canView.value) {
